@@ -1,0 +1,24 @@
+# Sport & Health — P0
+
+Garmin Fenix 7 Pro / Garmin Connect is primary truth. Strava Premium optional, disabled pending terms and verified distinct value. Never merge by title alone; explicit provider ID linkage where possible, otherwise candidate same sport/start within 5 min + comparable duration/distance; ambiguous matches reviewed. Garmin activity takes precedence; duplicate records excluded from counts. Support running, trail, cycling indoor/outdoor, swimming, strength, walking, hiking, multisport and other. Map source taxonomy to canonical sport while preserving original subtype; multisport parent vs legs: count parent once, aggregate either legs or parent, never both (document provider shape).
+
+| Screen | Cards / charts / interaction |
+|---|---|
+| Overview | Week completed count/time/distance by sport, planned vs actual bars, 4-week avg hours, latest VO2max by sport, sleep duration/score, resting HR, stress, HRV, Body Battery if available, next workout, next race, annual totals |
+| Activities | List with date/type/period search, distance, duration, pace/speed, HR, elevation; detail summary, optional splits and chart if supported |
+| Training Plan | Week selector, day columns, workouts CRUD, rest days, JSON paste/file import preview, plan version and match to actual; overdue/missed/skipped/completed status |
+| Performance | VO2max running/cycling separate, pace/speed, HR and power trends with source, PRs optional; 7/28/90/365 days |
+| Recovery | Last completed sleep, sleep score, phases if available, RHR, HRV, avg stress, body battery with observation timestamp; rolling 7/28-day comparison |
+| Analytics | Weeks/months/years grouped by sport, duration/distance/count, yearly totals, previous comparable periods, coverage display |
+| Races | Title/date/location/sport/distance/target, countdown, status, result link; nearest future race on overview |
+
+## Calculation contract
+- Count canonical completed activities by local start date. Week Monday inclusive to next Monday exclusive; year Jan 1–Jan 1. Elapsed duration is default training volume; label clearly and show moving time separately. Never silently mix durations; if elapsed missing show incomplete coverage. Total distance sum known values with coverage; per-sport distance more meaningful, strength no distance not zero-valued activity. Average weekly hours last 4/12/52 completed calendar weeks with zero weeks included only if sync coverage confirms no activity; report denominator and coverage. Current week separately.
+- Running pace seconds/km = moving_sec / (distance_m/1000); cycling speed km/h; weighted aggregate by distance/time, not mean of activity pace. Null or zero denominator -> unavailable. Sport-specific VO2max latest valid measurement, not guessed from pace. Recovery average over available observations, show N; stress measured by Garmin not diagnosis; no interpolation of missing days. Sleep assigned to local wake date. Body Battery is time-specific; don't label morning value as current. Countdown local dates; today = 0, past race no negative countdown.
+- Planned volume uses target duration; actual matched volume from confirmed activities; distinguish total actual vs matched actual. Completion rate = completed scheduled non-rest sessions / scheduled non-rest sessions; show skipped and missed separately. Rest days not denominator. Match candidate by date, type and duration tolerance (default 30%, configurable), require review if ambiguous; allow manual link/unlink. No future event auto marked missed before day ends. Preserve versions and completed matches on replacement; preview differences.
+
+## AI workflow (manual)
+Export preview allows selecting date windows (7/28/90 days), Garmin activity summary, recovery metrics, race goals and weekly availability. Include coverage, units, dates and source; no GPS routes, IDs, financial/calendar content or Strava-derived fields. Owner copies chosen fields into chosen AI service after reviewing its privacy policy. Import strictly JSON matching `../training-plan.schema.json`, show all rows and validation messages before commit, no arbitrary code/markdown execution. Allow manual edit after preview. No AI API or automatic sending. Provide example and copyable instruction: produce valid JSON, no medical diagnosis, do not invent metrics, include rest days.
+
+## Acceptance
+Garmin account capability matrix records each field and history; import 30-day sample locally, compare week totals with Garmin; no fabricated live metrics. Tests: duplicate from Strava, multisport legs, DST week, missing HRV, sleep crossing midnight, zero distance, 4-week average denominator, plan JSON invalid/out-of-week/duplicate ref, ambiguous match, race today/past. Plan persists and projects into Planner once. Export preview contains only selected Garmin/local training data.

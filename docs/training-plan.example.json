@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "weekStart": "2027-01-04",
+  "title": "Example only — not a training recommendation",
+  "notes": "Synthetic fixture for import tests.",
+  "workouts": [
+    {"ref": "mon-run", "date": "2027-01-04", "startTime": "17:30", "sport": "running", "title": "Easy run", "durationMinutes": 45, "distanceKm": null, "intensity": "Easy", "outdoor": true},
+    {"ref": "tue-strength", "date": "2027-01-05", "sport": "strength", "title": "Strength", "durationMinutes": 40, "outdoor": false},
+    {"ref": "wed-rest", "date": "2027-01-06", "sport": "rest", "title": "Rest day", "durationMinutes": 0}
+  ]
+}
