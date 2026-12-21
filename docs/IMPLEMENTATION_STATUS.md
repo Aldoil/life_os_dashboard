@@ -78,5 +78,115 @@ shell/navigation, CI (lint/typecheck/test/build), and synthetic fixtures. No liv
 adapters created later gates stay disabled/stubbed. **Stopping here for owner review and approval before
 starting G1**, per `AGENTS.md` and `START_CURSOR.md`.
 
-## G1–G9
+## G1 — Foundation
+Status: **In progress, ready for owner review.** Real, buildable Next.js app exists now (not just
+documentation). No real provider credentials, no live sync, no deployment.
+
+Objective (docs/08_ROADMAP.md): Next app, private Git, PL/EN routing, Supabase local migrations,
+auth/MFA/RLS, tokens, shell, CI, fixtures.
+
+### What was built
+- **App scaffold**: `create-next-app@16.5.3` (TypeScript strict, Tailwind v4 via Turbopack loader, ESLint),
+  merged into the repo root (not a subfolder). Pinned versions re-resolved from `docs/adr/0002-*` at
+  scaffold time; see that ADR's "Resolved at G1 scaffold time" section for what actually got installed vs.
+  the G0 prediction (notably TypeScript 5.9.3, not 7.x; Node 24.24.0 via a manual install, not Homebrew).
+- **PL/EN routing**: `next-intl` with `localePrefix: "always"`, `defaultLocale: "pl"`, canonical
+  `/[locale]/...` routes, root `/` redirecting to the default locale (`src/i18n/*`, `messages/{pl,en}.json`).
+- **Auth + MFA**: Supabase email/password + **mandatory TOTP MFA** (`supabase/config.jsonc`: `enable_signup:
+  false`, `mfa.totp.enroll_enabled/verify_enabled: true`). Sign-in is a two-step server action
+  (`src/features/auth/actions.ts`): password → AAL1, then TOTP code → AAL2, implemented with React 19
+  `useActionState` (`src/features/auth/components/SignInForm.tsx`). Every protected route calls
+  `requireOwnerSession()` (`src/lib/auth/session.ts`), which independently re-checks AAL2 **and** that the
+  session's user id matches the single provisioned `OWNER_USER_ID` — any other authenticated user (including
+  one that completes MFA) is denied, not silently scoped. `src/proxy.ts` (Next 16's renamed middleware
+  convention) additionally redirects unauthenticated requests to `/login` at the edge as defense-in-depth.
+- **RLS + migrations**: `supabase/migrations/20261221220000_init_owner_and_connections.sql` creates
+  `owner_profile` and `integration_connections` (the adapter-health shape from `docs/02_ARCHITECTURE.md`),
+  both RLS-enabled with a permissive owner-scoped policy **and** a restrictive AAL2-required policy (the
+  pattern from Supabase's own MFA guide). `supabase/seed.sql` creates two synthetic local-only auth users
+  (owner + a second "intruder" user) for the RLS test.
+- **Tokens**: `integration_connections.encrypted_credentials` is a `bytea` column; no encryption/decryption
+  code exists yet (no adapter needs it until G3+) — intentionally out of scope here, not forgotten.
+- **Shell**: locale-aware sidebar nav (`src/components/dashboard/AppShell.tsx`) covering every P0 route from
+  `docs/01_PRODUCT.md` (overview, ambient, sport, planner, finance, markets, weather, settings), each
+  rendering a labelled "not built yet, see gate X" placeholder (`src/components/states/GatePlaceholder.tsx`)
+  — no fake data anywhere.
+- **CI**: `.github/workflows/ci.yml`, two jobs — `app` (lint, typecheck, unit tests, build, Playwright e2e
+  smoke) and `database` (supabase CLI, `supabase start`, RLS integration tests via `pnpm test:integration`).
+- **Fixtures**: `supabase/seed.sql` synthetic users only; no module-level fixture data yet (none of G2+'s
+  domains exist).
+
+### What was actually run, with real results (2026-12-21)
+- `pnpm lint` — **pass**, zero issues.
+- `pnpm typecheck` (`tsc --noEmit`) — **pass**, zero errors.
+- `pnpm build` (`next build`) — **pass**, all 11 routes compile (`/[locale]`, `/[locale]/{ambient,sport,
+  planner,finance,markets,weather,settings,login}`, `/api/v1/health`, `/api/internal/sync`).
+- `pnpm test` (Vitest, unit) — **29/29 pass**: `src/lib/dates.ts` (Warsaw/DST, Monday week start, strict ISO
+  date validation), `src/lib/money.ts` (integer minor-unit arithmetic, currency-mismatch rejection, no
+  floating-point drift), `src/lib/crypto.ts` (constant-time compare), `src/lib/env.ts` (fails closed on
+  missing/malformed env vars, incl. a non-RFC UUID `OWNER_USER_ID` and a too-short encryption key),
+  `src/features/auth/schemas.ts` (Zod validation). Two real bugs were caught and fixed by these tests before
+  they shipped: `isValidIsoDate` trusted `date-fns/parseISO`'s overflow behaviour instead of validating
+  explicitly (fixed to round-trip through `Date.UTC`), and the placeholder owner/intruder UUIDs
+  (`...0001`/`...0002`) were **not valid RFC 4122 UUIDs** per Zod's strict validator and were regenerated.
+- `pnpm test:e2e` (Playwright, Chromium, against `next start`) — **6/6 pass**: root `/` redirects straight to
+  `/pl/login`; a protected route (`/pl`) redirects to login instead of rendering (proves the edge auth gate
+  works even when Supabase itself is unreachable — `supabase-js` returns a null user rather than throwing on
+  network failure); the login page renders correctly in both PL and EN; submitting wrong credentials shows
+  the translated error instead of crashing; `/api/v1/health` responds unauthenticated. One real bug was
+  caught here too: `src/features/auth/actions.ts` initially re-exported `initialSignInState`/
+  `initialMfaState` plain objects from a `"use server"` file, which Next.js rejects at build/runtime
+  ("`use server` file can only export async functions") — moved those constants to `schemas.ts`.
+- `pnpm exec playwright install --with-deps chromium` — done, browser cached locally.
+
+### What was NOT verified, and why
+- **`supabase start` (local Postgres + GoTrue + full stack) could not be completed reliably in this sandbox.**
+  Docker is present and images pulled successfully, but the stack repeatedly went `unhealthy` across every
+  service (including Postgres itself after ~30 min) and `supabase start` eventually failed with
+  `HealthCheckTimeoutError` with internal containers reporting connection-refused on their own loopback
+  ports. This sandbox's Docker Desktop runs under Rosetta 2 (the whole toolchain here is x86_64 on arm64
+  hardware — see `docs/adr/0002-*`), which is the suspected cause; it is not a problem with the migration
+  SQL itself (unverifiable claim — see below).
+- Consequently, **the RLS/migration integration test (`tests/integration/rls.test.ts`) has not been executed
+  against a real database.** It type-checks and the file loads/skips cleanly via `describe.skipIf` when
+  `SUPABASE_URL`/`SUPABASE_ANON_KEY` are unset (confirmed), but its actual assertions (owner reads own row,
+  second user reads zero rows, anonymous reads zero rows, same for `integration_connections`) are unverified
+  until it runs against a live instance. The `.github/workflows/ci.yml` `database` job is written to do this
+  on a normal (non-Rosetta) Linux runner, but **has not yet been observed to pass** — it has never run (no
+  push to GitHub yet from this gate). **Action for the owner**: run `supabase start && pnpm test:integration`
+  locally (should work fine on a normal arm64/x64 machine or once pushed in CI) and report back pass/fail.
+- The `.github/workflows/ci.yml` workflow itself is new and has never executed on GitHub Actions.
+- MFA enrollment/challenge/verify code (`tests/integration/rls.test.ts`'s `enrollAndReachAal2` helper) is
+  written against Supabase's documented `auth.mfa.{enroll,challenge,verify}` API and the `otpauth` library,
+  but has likewise never actually run against live GoTrue.
+- The config comment in `supabase/config.jsonc` ("Multi-factor-authentication is available to Supabase Pro
+  plan") was not fully resolved — confirmed TOTP MFA is a standard, plan-independent feature per Supabase's
+  own public docs for local/self-hosted use, but whether a *hosted* Supabase Cloud project needs a paid plan
+  for it was not checked against the owner's actual (not-yet-created) cloud project dashboard.
+- Manual device testing (real iPad/iPhone/Mac, per `docs/07_SECURITY_TESTING.md`'s "Manual" test row) was not
+  done — no deployment exists yet; this is expected to land at G9, not G1.
+- The dev-machine's Rosetta/x86_64 toolchain situation is noted as an observation, not fixed — see ADR-0002.
+
+### Environment setup notes for continuing this gate (or re-running verification)
+- Repo now has `.nvmrc` (24.24.0) and `package.json engines.node`. The sandbox's system `node`/`npm` on
+  `PATH` is x86_64 Node 25.5.0 (outside the supported range for `vitest`/`jsdom` in this stack) — a separate
+  Node 24.24.0 was installed to `~/.local/node24` and used for everything above instead.
+- `supabase` CLI 3.7.0 and Docker 29.6.2 are installed in this sandbox.
+- A throwaway `.env.local` with well-formed-but-fake Supabase values was used to prove the build/e2e smoke
+  tests work without a live backend; it is git-ignored and must be replaced with real local values (from
+  `supabase status` after a successful `supabase start`) before testing real sign-in.
+
+### Decisions recorded as ADRs this gate
+- `docs/adr/0002-pinned-stack-versions.md` updated with a "Resolved at G1 scaffold time" section covering
+  the Node/TypeScript/Tailwind/cacheComponents/middleware-to-proxy deviations from the G0 prediction, plus
+  two additional dependencies (`@date-fns/tz`, `otpauth`) not foreseen in the original architecture doc.
+
+**Next gate proposed: G2 Dashboard + Weather.** Before starting it, the owner should ideally: (1) run
+`supabase start` + `pnpm test:integration` on a non-Rosetta machine (or push to trigger the `database` CI
+job) to get a real pass/fail on the RLS tests; (2) provision a real (or real-local) owner account with TOTP
+enrolled and confirm an actual sign-in end to end; (3) review the open stack-version items in ADR-0002.
+None of these strictly block starting G2's UI work, but they should happen before G1 is marked **accepted**.
+**Stopping here for owner review, per `AGENTS.md`.**
+
+## G2–G9
 Not started. See `docs/08_ROADMAP.md` for scope and acceptance criteria per gate.

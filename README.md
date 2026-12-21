@@ -27,3 +27,25 @@ Stan: 2026-12-21. Projekt prywatny, single-user, niekomercyjny. To pakiet dokume
 - [Format planu AI](docs/training-plan.schema.json) i [przykład](docs/training-plan.example.json)
 
 W razie konfliktu: wymagania bezpieczeństwa i warunki dostawców > zatwierdzony zakres > plan techniczny > przykłady UI. Wszelkie zmiany zakresu zapisywać jako ADR w `docs/adr/` i nie wdrażać bez akceptacji właściciela.
+
+## Stan implementacji
+Od bramki G1 to już działająca aplikacja, nie tylko dokumentacja. Zobacz `docs/IMPLEMENTATION_STATUS.md`
+(status per bramka, dowody testów, blokery) i `CHANGELOG.md`.
+
+## Lokalne uruchomienie (G1+)
+Wymagane: Node.js 24 LTS (patrz `.nvmrc`), pnpm, Docker (dla lokalnego Supabase).
+
+```bash
+pnpm install
+cp .env.example .env.local        # uzupełnij po `supabase start` (poniżej)
+supabase start                    # lokalny Postgres/Auth/Storage + migracje + seed.sql
+supabase status                   # odczytaj anon key / service role key do .env.local
+pnpm dev                          # http://localhost:3000 -> przekierowanie na /pl/login
+```
+
+Konta testowe z `supabase/seed.sql` (tylko lokalnie, syntetyczne):
+- właściciel: `owner@life-os.local.test` / `local-dev-only-owner-pw`
+- drugi użytkownik (do testu RLS): `intruder@life-os.local.test` / `local-dev-only-intruder-pw`
+
+Przydatne komendy: `pnpm lint`, `pnpm typecheck`, `pnpm test` (unit), `pnpm test:integration` (RLS, wymaga
+`supabase start`), `pnpm test:e2e` (Playwright), `pnpm build`.

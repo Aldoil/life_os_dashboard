@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+:root {
+  --background: #0a0a0c;
+  --foreground: #e8e8ec;
+  --surface: #131317;
+  --surface-muted: #1b1b21;
+  --border: #27272f;
+  --accent: #7c8cff;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html,
+body {
+  height: 100%;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/*
+ * Product vision (docs/01_PRODUCT.md) fixes "premium dark" as the baseline
+ * theme. Full design tokens/components land in the design-system gate
+ * (docs/06_DESIGN_SYSTEM.md); this file only sets the G1 baseline so the
+ * shell isn't unstyled white-on-white.
+ */

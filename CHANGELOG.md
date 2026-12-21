@@ -3,6 +3,34 @@
 All notable decisions and deliverables per gate are recorded here, newest first. See
 `docs/08_ROADMAP.md` for gate scope and `docs/IMPLEMENTATION_STATUS.md` for current status/blockers.
 
+## [G1] 2026-12-21 — Foundation: Next.js app, PL/EN routing, auth+MFA+RLS, shell, CI, fixtures
+- Scaffolded the real Next.js 16 / React 19 / TypeScript strict app at the repo root (pinned versions,
+  `docs/adr/0002-*` updated with what actually got installed vs. the G0 prediction).
+- PL/EN routing via `next-intl`, canonical `/[locale]/...`, root redirect to default locale.
+- Supabase local project (`supabase/`): migration creating `owner_profile` + `integration_connections`
+  with RLS (owner-scoped + AAL2-restrictive policies), `seed.sql` with two synthetic local auth users
+  (owner + a second "intruder" user for the RLS test).
+- Two-step password + mandatory TOTP MFA sign-in (server actions + `useActionState`), single-owner
+  enforcement independent of Supabase's own auth check (`requireOwnerSession`), edge-layer unauthenticated
+  redirect (`src/proxy.ts`, Next 16's middleware→proxy rename).
+- App shell with nav for every P0 route from `docs/01_PRODUCT.md`, each a labelled not-yet-built placeholder
+  (no fake data).
+- `src/lib/dates.ts` (Warsaw/DST, Monday week start) and `src/lib/money.ts` (integer-minor-unit arithmetic)
+  foundational utilities with unit tests.
+- Test setup: Vitest (unit, 29 tests passing), a real RLS/MFA integration test written against Supabase's
+  documented API (not yet executed against a live instance — see blockers), Playwright e2e smoke suite for
+  unauthenticated flows (6 tests passing against a real `next start` server).
+- `.github/workflows/ci.yml`: lint/typecheck/unit/build/e2e job + a separate Supabase-start/RLS-integration
+  job (never yet run on GitHub Actions — added, not verified).
+- Real, run-and-observed results: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm test:e2e`
+  all pass locally (Node 24.24.0). `supabase start` could not complete reliably in this sandbox (Docker under
+  Rosetta 2) — RLS integration tests are written but unexecuted; flagged clearly in
+  `docs/IMPLEMENTATION_STATUS.md`, not claimed as passing.
+- Found and fixed three real bugs via the tests above before they shipped: an unsafe `isValidIsoDate`
+  implementation, non-RFC-4122 placeholder UUIDs in the fixtures/env example, and a `"use server"` file
+  illegally re-exporting plain objects.
+- Stopped for owner review before G2, per `AGENTS.md`.
+
 ## [G0] 2026-12-21 — Discovery and technical baseline
 - Flattened the delivered `LIFE_OS_Cursor_Spec_v1/` package to the repository root (`.cursor/rules/`,
   `AGENTS.md`, `README.md`, `START_CURSOR.md`, `docs/`) per the project's own setup instructions. See
