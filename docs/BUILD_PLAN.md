@@ -22,8 +22,10 @@ zatwierdzonego magazynu sekretów.
   lokalnym podglądem.
 - [x] Właściciel utworzył ręcznie prywatny projekt Supabase Free (bez przekazywania sekretów).
 - [x] Aplikacja używa aktualnych kluczy Supabase `publishable` / `secret`.
-- [ ] Właściciel uzupełnia ignorowany `.env.local`.
-- [ ] Połączyć CLI z projektem i uruchomić migracje (bez lokalnego `seed.sql` na hostowanej bazie).
+- [x] Właściciel uzupełnia ignorowany `.env.local` (URL + publishable + secret + `CREDENTIALS_ENCRYPTION_KEY`;
+  `OWNER_USER_ID` — gdy dodasz użytkownika w Auth; preview opcjonalnie).
+- [x] Połączyć CLI z projektem i uruchomić migracje na chmurze (`supabase db push --remote`);
+  `20261221220000_init_owner_and_connections.sql` zastosowana na projekcie hostowanym (2026-12-22).
 - [ ] Sprawdzić workflow CI w PR.
 - [ ] Akceptacja właściciela — dopiero wtedy G2.
 
