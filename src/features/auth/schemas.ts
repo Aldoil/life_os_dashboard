@@ -23,10 +23,14 @@ export type MfaChallengeInput = z.infer<typeof mfaChallengeSchema>;
 // "use server" file may only export async functions — plain object exports
 // (like these initial states) are rejected by Next.js at build time.
 export type SignInActionState = {
-  status: "idle" | "error" | "mfa_required";
+  status: "idle" | "error" | "mfa_required" | "mfa_enrollment_required";
   errorKey?: "invalidCredentials" | "accessDenied" | "genericError";
   factorId?: string;
   challengeId?: string;
+  /** SVG data URL from Supabase MFA enroll — shown once during first-time setup. */
+  qrCode?: string;
+  /** Manual TOTP secret if QR scan is unavailable — never log or persist server-side. */
+  totpSecret?: string;
 };
 
 export const initialSignInState: SignInActionState = { status: "idle" };

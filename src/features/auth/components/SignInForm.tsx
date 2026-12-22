@@ -2,7 +2,11 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
-import { signInAction, verifyMfaAction } from "@/features/auth/actions";
+import {
+  signInAction,
+  verifyMfaAction,
+  verifyMfaEnrollAction,
+} from "@/features/auth/actions";
 import { initialSignInState, initialMfaState } from "@/features/auth/schemas";
 
 export function SignInForm({ locale }: { locale: string }) {
@@ -15,6 +19,58 @@ export function SignInForm({ locale }: { locale: string }) {
     verifyMfaAction,
     initialMfaState,
   );
+  const [enrollState, enrollFormAction, enrollPending] = useActionState(
+    verifyMfaEnrollAction,
+    initialMfaState,
+  );
+
+  if (signInState.status === "mfa_enrollment_required") {
+    return (
+      <form action={enrollFormAction} className="flex flex-col gap-4">
+        <h1 className="text-lg font-semibold">{t("mfaEnrollTitle")}</h1>
+        <p className="text-sm text-foreground/70">{t("mfaEnrollHint")}</p>
+        {signInState.qrCode ? (
+          // eslint-disable-next-line @next/next/no-img-element -- Supabase returns an SVG data URL.
+          <img
+            src={signInState.qrCode}
+            alt=""
+            className="mx-auto h-48 w-48 rounded-md border border-border bg-white p-2"
+          />
+        ) : null}
+        {signInState.totpSecret ? (
+          <p className="break-all font-mono text-xs text-foreground/60">
+            {t("mfaManualSecret")}: {signInState.totpSecret}
+          </p>
+        ) : null}
+        <input type="hidden" name="locale" value={locale} />
+        <input type="hidden" name="factorId" value={signInState.factorId} />
+        <label className="flex flex-col gap-1 text-sm">
+          {t("mfaCode")}
+          <input
+            name="code"
+            inputMode="numeric"
+            pattern="\d{6}"
+            maxLength={6}
+            autoComplete="one-time-code"
+            required
+            className="rounded-md border border-border bg-surface-muted px-3 py-2 tracking-widest"
+          />
+        </label>
+        {enrollState.status === "error" && (
+          <p className="text-sm text-danger">
+            {t(enrollState.errorKey ?? "genericError")}
+          </p>
+        )}
+        <button
+          type="submit"
+          disabled={enrollPending}
+          className="rounded-md bg-accent px-4 py-2 font-medium text-background disabled:opacity-60"
+        >
+          {t("mfaEnrollConfirm")}
+        </button>
+      </form>
+    );
+  }
 
   if (signInState.status === "mfa_required") {
     return (
@@ -40,7 +96,9 @@ export function SignInForm({ locale }: { locale: string }) {
           />
         </label>
         {mfaState.status === "error" && (
-          <p className="text-sm text-danger">{t(mfaState.errorKey ?? "genericError")}</p>
+          <p className="text-sm text-danger">
+            {t(mfaState.errorKey ?? "genericError")}
+          </p>
         )}
         <button
           type="submit"

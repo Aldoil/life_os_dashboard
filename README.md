@@ -44,6 +44,8 @@ supabase status                   # odczytaj publishable key / secret key do .en
 pnpm dev                          # http://localhost:3000 -> przekierowanie na /pl/login
 ```
 
+Logowanie na hostowanym Supabase (jeden właściciel, TOTP): [docs/OWNER_LOGIN.md](docs/OWNER_LOGIN.md).
+
 Konta testowe z `supabase/seed.sql` (tylko lokalnie, syntetyczne):
 - właściciel: `owner@life-os.local.test` / `local-dev-only-owner-pw`
 - drugi użytkownik (do testu RLS): `intruder@life-os.local.test` / `local-dev-only-intruder-pw`

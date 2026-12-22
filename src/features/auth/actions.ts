@@ -55,12 +55,29 @@ export async function signInAction(
 
   const verifiedTotp = factorsData?.totp.find((f) => f.status === "verified");
 
-  if (factorsError || !verifiedTotp) {
-    // MFA is mandatory for the owner account (docs/07_SECURITY_TESTING.md).
-    // An owner session without a verified TOTP factor is a provisioning
-    // error, not a degraded-but-valid login path.
+  if (factorsError) {
     await supabase.auth.signOut();
     return { status: "error", errorKey: "genericError" };
+  }
+
+  if (!verifiedTotp) {
+    const { data: enrollData, error: enrollError } =
+      await supabase.auth.mfa.enroll({
+        factorType: "totp",
+        friendlyName: "LIFE OS owner",
+      });
+
+    if (enrollError || !enrollData?.totp) {
+      await supabase.auth.signOut();
+      return { status: "error", errorKey: "genericError" };
+    }
+
+    return {
+      status: "mfa_enrollment_required",
+      factorId: enrollData.id,
+      qrCode: enrollData.totp.qr_code,
+      totpSecret: enrollData.totp.secret,
+    };
   }
 
   const { data: challengeData, error: challengeError } =
@@ -114,6 +131,44 @@ export async function verifyMfaAction(
   });
 
   if (error) {
+    return { status: "error", errorKey: "invalidMfaCode" };
+  }
+
+  redirect(`/${locale}`);
+}
+
+/** After first-time enroll, challenge + verify upgrades the session to AAL2. */
+export async function verifyMfaEnrollAction(
+  _prevState: MfaActionState,
+  formData: FormData,
+): Promise<MfaActionState> {
+  const parsed = mfaChallengeSchema.safeParse({
+    code: formData.get("code"),
+    factorId: formData.get("factorId"),
+    locale: formData.get("locale"),
+  });
+
+  if (!parsed.success) {
+    return { status: "error", errorKey: "invalidMfaCode" };
+  }
+
+  const { code, factorId, locale } = parsed.data;
+  const supabase = await createClient();
+
+  const { data: challengeData, error: challengeError } =
+    await supabase.auth.mfa.challenge({ factorId });
+
+  if (challengeError || !challengeData) {
+    return { status: "error", errorKey: "genericError" };
+  }
+
+  const { error: verifyError } = await supabase.auth.mfa.verify({
+    factorId,
+    challengeId: challengeData.id,
+    code,
+  });
+
+  if (verifyError) {
     return { status: "error", errorKey: "invalidMfaCode" };
   }
 
