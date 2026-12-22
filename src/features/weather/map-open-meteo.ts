@@ -1,5 +1,6 @@
 import type { OpenMeteoBundle } from "@/lib/integrations/open-meteo/fetch-weather";
 import type { WeatherLocation } from "./locations";
+import { mapRoadConditions } from "./road-conditions";
 import type {
   AirQualitySnapshot,
   WeatherCurrent,
@@ -21,7 +22,10 @@ function latestAirQualityIndex(
       pm25: null,
       pm10: null,
       observedAt: null,
-      isModelForecast: true,
+      dataKind: "model",
+      stationName: null,
+      stationDistanceKm: null,
+      category: null,
     };
   }
 
@@ -38,7 +42,10 @@ function latestAirQualityIndex(
     pm25: hourly.pm2_5?.[last] ?? null,
     pm10: hourly.pm10?.[last] ?? null,
     observedAt: hourly.time[last] ?? null,
-    isModelForecast: true,
+    dataKind: "model",
+    stationName: null,
+    stationDistanceKm: null,
+    category: null,
   };
 }
 
@@ -88,10 +95,12 @@ export function mapOpenMeteoToSnapshot(
 
   return {
     locationId: location.id,
+    locationLabel: location.label,
     timezone: bundle.forecast.timezone,
     current,
     hourly,
     daily,
     airQuality: latestAirQualityIndex(bundle),
+    roadConditions: mapRoadConditions(bundle.roadForecast, bundle.fetchedAt),
   };
 }

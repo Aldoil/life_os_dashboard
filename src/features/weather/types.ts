@@ -1,4 +1,4 @@
-import type { WeatherLocationId } from "./locations";
+import type { RoadConditionsSnapshot } from "./road-conditions";
 
 export type MetricStatus = "fresh" | "stale" | "missing" | "partial";
 
@@ -37,26 +37,33 @@ export type AirQualitySnapshot = {
   pm25: number | null;
   pm10: number | null;
   observedAt: string | null;
-  isModelForecast: true;
+  dataKind: "measurement" | "model";
+  stationName: string | null;
+  stationDistanceKm: number | null;
+  category: string | null;
 };
 
 export type WeatherSnapshot = {
-  locationId: WeatherLocationId;
+  locationId: string;
+  locationLabel: string;
   timezone: string;
   current: WeatherCurrent;
   hourly: WeatherHourlyPoint[];
   daily: WeatherDailyPoint[];
   airQuality: AirQualitySnapshot;
+  roadConditions: RoadConditionsSnapshot;
 };
 
 export type WeatherResponseMeta = {
   asOf: string;
   source: string;
   airQualitySource: string | null;
+  roadConditionsSource: string | null;
   status: MetricStatus;
   coverage: {
     hourlyHours: number;
     dailyDays: number;
     airQuality: boolean;
+    roadConditions: boolean;
   };
 };

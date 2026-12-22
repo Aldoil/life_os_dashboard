@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { AmbientShell } from "@/features/ambient/AmbientShell";
 import { getWeatherSnapshot } from "@/features/weather/get-weather-snapshot";
 import { weatherSummaryKey } from "@/features/weather/format-weather-summary";
+import { getActiveWeatherLocation } from "@/features/weather/get-active-weather-location";
 
 export default async function AmbientPage({
   params,
@@ -10,10 +11,12 @@ export default async function AmbientPage({
 }) {
   const { locale } = await params;
   const tWeather = await getTranslations("weather");
-  const result = await getWeatherSnapshot();
+  const location = await getActiveWeatherLocation();
+  const result = await getWeatherSnapshot(location);
 
-  const cityLabel =
-    result.ok ? tWeather(`cities.${result.data.locationId}`) : tWeather("unavailable");
+  const cityLabel = result.ok
+    ? result.data.locationLabel
+    : tWeather("unavailable");
   const temperatureC = result.ok ? result.data.current.temperatureC : null;
   const aqi = result.ok ? result.data.airQuality.index : null;
   const code = result.ok ? result.data.current.weatherCode : null;
@@ -22,7 +25,7 @@ export default async function AmbientPage({
     ? tWeather("unavailable")
     : summaryKey === "unknownCondition"
       ? tWeather("unknownCondition")
-      : tWeather(summaryKey as "codes.0");
+      : tWeather(summaryKey);
 
   return (
     <AmbientShell

@@ -17,6 +17,29 @@ export const mfaChallengeSchema = z.object({
   locale: z.string().min(2).max(5),
 });
 
+export const passwordResetRequestSchema = z.object({
+  email: z.string().trim().min(1).max(254).email(),
+  locale: z.enum(["pl", "en"]),
+});
+
+const strongPasswordSchema = z
+  .string()
+  .min(12)
+  .max(200)
+  .regex(/[A-Za-z]/)
+  .regex(/\d/);
+
+export const updatePasswordSchema = z
+  .object({
+    password: strongPasswordSchema,
+    confirmPassword: z.string(),
+    locale: z.enum(["pl", "en"]),
+  })
+  .refine((value) => value.password === value.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords do not match",
+  });
+
 export type MfaChallengeInput = z.infer<typeof mfaChallengeSchema>;
 
 // Action state shapes + initial values. Kept out of actions.ts because a
@@ -34,6 +57,28 @@ export type SignInActionState = {
 };
 
 export const initialSignInState: SignInActionState = { status: "idle" };
+
+export type PasswordResetRequestState = {
+  status: "idle" | "success" | "error";
+  errorKey?: "invalidEmail" | "emailRateLimited" | "genericError";
+};
+
+export const initialPasswordResetRequestState: PasswordResetRequestState = {
+  status: "idle",
+};
+
+export type UpdatePasswordState = {
+  status: "idle" | "error";
+  errorKey?:
+    | "invalidPassword"
+    | "passwordsDoNotMatch"
+    | "recoverySessionExpired"
+    | "genericError";
+};
+
+export const initialUpdatePasswordState: UpdatePasswordState = {
+  status: "idle",
+};
 
 export type MfaActionState = {
   status: "idle" | "error" | "success";

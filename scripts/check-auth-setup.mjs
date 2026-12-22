@@ -22,6 +22,12 @@ function maskUuid(id) {
   return `${id.slice(0, 8)}…${id.slice(-4)}`;
 }
 
+function maskEmail(email) {
+  if (!email || !email.includes("@")) return "(none)";
+  const [local, domain] = email.split("@");
+  return `${local?.slice(0, 2) ?? ""}***@${domain}`;
+}
+
 const env = loadEnvLocal();
 const preview = env.LIFE_OS_LOCAL_PREVIEW === "true";
 const url = env.NEXT_PUBLIC_SUPABASE_URL;
@@ -54,7 +60,7 @@ if (userError || !userData?.user) {
 }
 
 console.log("Auth user: found");
-console.log("  email:", userData.user.email ?? "(none)");
+console.log("  email:", maskEmail(userData.user.email));
 console.log("  confirmed:", Boolean(userData.user.email_confirmed_at));
 
 const { data: profile, error: profileError } = await admin
@@ -87,8 +93,5 @@ console.log("Auth API reachable (publishable key):", authReachable ? "yes" : "no
 
 console.log("");
 console.log(
-  "Note: app login also requires a verified TOTP factor on this user.",
-);
-console.log(
-  "If none enrolled yet, correct password shows a generic error until MFA is set up (G9 enrollment UI).",
+  "Note: app login also requires TOTP; the first successful password login starts enrollment.",
 );

@@ -1,36 +1,29 @@
-/**
- * G2: verified default city (docs/modules/weather.md — Poznań). Additional
- * cities require geocoding discovery before expansion (no invented coords).
- */
-export type WeatherLocationId = "poznan";
+import {
+  DEFAULT_WEATHER_LOCATION,
+  type WeatherLocationPreference,
+} from "./location-schema";
 
-export type WeatherLocation = {
-  id: WeatherLocationId;
-  latitude: number;
-  longitude: number;
-  timezone: string;
+export type WeatherLocation = WeatherLocationPreference & {
+  /** Stable local identity for response/UI keys; not an upstream provider id. */
+  id: string;
 };
 
-export const DEFAULT_WEATHER_LOCATION_ID: WeatherLocationId = "poznan";
+export const DEFAULT_WEATHER_LOCATION_ID = "poznan";
 
-const LOCATIONS: Record<WeatherLocationId, WeatherLocation> = {
-  poznan: {
-    id: "poznan",
-    latitude: 52.4064,
-    longitude: 16.9252,
-    timezone: "Europe/Warsaw",
-  },
-};
-
-export function resolveWeatherLocation(
-  locationId: string | null | undefined,
-): WeatherLocation | null {
-  if (!locationId || locationId === DEFAULT_WEATHER_LOCATION_ID) {
-    return LOCATIONS.poznan;
-  }
-  return LOCATIONS[locationId as WeatherLocationId] ?? null;
+export function toWeatherLocation(
+  preference: WeatherLocationPreference,
+): WeatherLocation {
+  return {
+    ...preference,
+    id:
+      preference.source === "manual" &&
+      preference.latitude === DEFAULT_WEATHER_LOCATION.latitude &&
+      preference.longitude === DEFAULT_WEATHER_LOCATION.longitude
+        ? DEFAULT_WEATHER_LOCATION_ID
+        : `${preference.latitude.toFixed(4)},${preference.longitude.toFixed(4)}`,
+  };
 }
 
-export function listWeatherLocationIds(): WeatherLocationId[] {
-  return Object.keys(LOCATIONS) as WeatherLocationId[];
+export function defaultWeatherLocation(): WeatherLocation {
+  return toWeatherLocation(DEFAULT_WEATHER_LOCATION);
 }

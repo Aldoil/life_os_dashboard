@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { signInSchema, mfaChallengeSchema } from "@/features/auth/schemas";
+import {
+  mfaChallengeSchema,
+  passwordResetRequestSchema,
+  signInSchema,
+  updatePasswordSchema,
+} from "@/features/auth/schemas";
 
 describe("signInSchema", () => {
   it("accepts a well-formed sign-in payload", () => {
@@ -65,5 +70,61 @@ describe("mfaChallengeSchema", () => {
       locale: "en",
     });
     expect(result.success).toBe(true);
+  });
+});
+
+describe("password recovery schemas", () => {
+  it("accepts a reset request without exposing account existence", () => {
+    expect(
+      passwordResetRequestSchema.safeParse({
+        email: "owner@example.test",
+        locale: "pl",
+      }).success,
+    ).toBe(true);
+  });
+
+  it("rejects unsupported locales and malformed email", () => {
+    expect(
+      passwordResetRequestSchema.safeParse({
+        email: "bad",
+        locale: "de",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("accepts matching strong passwords", () => {
+    expect(
+      updatePasswordSchema.safeParse({
+        password: "long-secure-passphrase-2027",
+        confirmPassword: "long-secure-passphrase-2027",
+        locale: "en",
+      }).success,
+    ).toBe(true);
+  });
+
+  it("rejects short, digit-free and mismatched passwords", () => {
+    const payload = {
+      confirmPassword: "abcdefghijkl",
+      locale: "pl",
+    };
+    expect(
+      updatePasswordSchema.safeParse({
+        ...payload,
+        password: "short1",
+        confirmPassword: "short1",
+      }).success,
+    ).toBe(false);
+    expect(
+      updatePasswordSchema.safeParse({
+        ...payload,
+        password: "abcdefghijkl",
+      }).success,
+    ).toBe(false);
+    expect(
+      updatePasswordSchema.safeParse({
+        ...payload,
+        password: "abcdefghijkl1",
+      }).success,
+    ).toBe(false);
   });
 });

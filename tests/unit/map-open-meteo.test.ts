@@ -8,9 +8,12 @@ import {
 
 const location = {
   id: "poznan" as const,
+  source: "manual" as const,
+  label: "Poznań",
   latitude: 52.4064,
   longitude: 16.9252,
   timezone: "Europe/Warsaw",
+  countryCode: "PL",
 };
 
 describe("mapOpenMeteoToSnapshot", () => {
@@ -24,6 +27,7 @@ describe("mapOpenMeteoToSnapshot", () => {
     const snapshot = mapOpenMeteoToSnapshot(location, {
       forecast,
       airQuality: null,
+      roadForecast: null,
       fetchedAt: "2026-12-22T12:00:00.000Z",
     });
 
@@ -54,11 +58,12 @@ describe("mapOpenMeteoToSnapshot", () => {
     const snapshot = mapOpenMeteoToSnapshot(location, {
       forecast,
       airQuality: air,
+      roadForecast: null,
       fetchedAt: "2026-12-22T12:00:00.000Z",
     });
 
     expect(snapshot.airQuality.index).toBe(55);
     expect(snapshot.airQuality.scale).toBe("european_aqi");
-    expect(snapshot.airQuality.isModelForecast).toBe(true);
+    expect(snapshot.airQuality.dataKind).toBe("model");
   });
 });

@@ -3,18 +3,22 @@ import "server-only";
 import {
   openMeteoAirQualitySchema,
   openMeteoForecastSchema,
+  openMeteoRoadForecastSchema,
   type OpenMeteoAirQuality,
   type OpenMeteoForecast,
+  type OpenMeteoRoadForecast,
 } from "./schemas";
 import type { WeatherLocation } from "@/features/weather/locations";
 
 const FORECAST_BASE = "https://api.open-meteo.com/v1/forecast";
 const AIR_QUALITY_BASE = "https://air-quality-api.open-meteo.com/v1/air-quality";
+const ECMWF_BASE = "https://api.open-meteo.com/v1/ecmwf";
 const FETCH_TIMEOUT_MS = 12_000;
 
 export type OpenMeteoBundle = {
   forecast: OpenMeteoForecast;
   airQuality: OpenMeteoAirQuality | null;
+  roadForecast: OpenMeteoRoadForecast | null;
   fetchedAt: string;
 };
 
@@ -73,15 +77,34 @@ function buildAirQualityUrl(location: WeatherLocation): string {
   return `${AIR_QUALITY_BASE}?${params}`;
 }
 
+function buildRoadForecastUrl(location: WeatherLocation): string {
+  const params = new URLSearchParams({
+    latitude: String(location.latitude),
+    longitude: String(location.longitude),
+    timezone: location.timezone,
+    forecast_days: "2",
+    hourly: [
+      "surface_temperature",
+      "precipitation_type",
+      "precipitation",
+      "snowfall",
+      "wind_gusts_10m",
+    ].join(","),
+  });
+  return `${ECMWF_BASE}?${params}`;
+}
+
 export async function fetchOpenMeteoBundle(
   location: WeatherLocation,
 ): Promise<OpenMeteoBundle> {
   const forecastUrl = buildForecastUrl(location);
   const airUrl = buildAirQualityUrl(location);
+  const roadUrl = buildRoadForecastUrl(location);
 
-  const [forecastRes, airRes] = await Promise.all([
+  const [forecastRes, airRes, roadRes] = await Promise.all([
     fetchWithTimeout(forecastUrl),
     fetchWithTimeout(airUrl).catch(() => null),
+    fetchWithTimeout(roadUrl).catch(() => null),
   ]);
 
   if (!forecastRes.ok) {
@@ -97,9 +120,17 @@ export async function fetchOpenMeteoBundle(
     airQuality = openMeteoAirQualitySchema.parse(airJson);
   }
 
+  let roadForecast: OpenMeteoRoadForecast | null = null;
+  if (roadRes && roadRes.ok) {
+    const roadJson: unknown = await roadRes.json();
+    const parsed = openMeteoRoadForecastSchema.safeParse(roadJson);
+    if (parsed.success) roadForecast = parsed.data;
+  }
+
   return {
     forecast,
     airQuality,
+    roadForecast,
     fetchedAt: new Date().toISOString(),
   };
 }

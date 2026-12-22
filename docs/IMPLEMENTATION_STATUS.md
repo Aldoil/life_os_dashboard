@@ -191,6 +191,25 @@ auth/MFA/RLS, tokens, shell, CI, fixtures.
   the Node/TypeScript/Tailwind/cacheComponents/middleware-to-proxy deviations from the G0 prediction, plus
   two additional dependencies (`@date-fns/tz`, `otpauth`) not foreseen in the original architecture doc.
 
+### Owner auth recovery hardening (2026-12-22)
+
+Added complete PL/EN password recovery: generic reset request, Supabase SSR `token_hash`/PKCE callback,
+strict redirect allow-list, owner-ID verification, recovery-only cookie, strong matching password update,
+global sign-out and mandatory password + TOTP login afterward. Confirmation and expired-link states are
+visible. `docs/OWNER_LOGIN.md` now contains local/Vercel URLs, hosted email templates and SMTP guidance.
+
+Live read-only setup check: the configured hosted Auth user exists, its e-mail is confirmed, the
+`OWNER_USER_ID` profile exists and the publishable Auth API is reachable. E-mail and identifiers were
+masked. `LIFE_OS_LOCAL_PREVIEW` is still `true` in the ignored local file and must be changed manually to
+`false` to exercise the real gate; no secret file was read or modified by the agent.
+
+Validation: `pnpm lint` pass; `pnpm typecheck` pass; `pnpm test` **61/61 pass** across 13 files;
+`pnpm build` pass with `/auth/confirm`, localized forgot/update routes; `pnpm test:e2e`
+**15 passed, 2 skipped**, including the recommended TokenHash callback and Supabase's default direct
+`?code=` recovery redirect. The skipped cases are the existing proxy redirect tests under E2E preview.
+Actual hosted reset-mail delivery remains a manual owner test after applying the documented TokenHash
+template and Site/Redirect URLs in Supabase Dashboard.
+
 **Next gate proposed: G2 Dashboard + Weather.** By explicit owner decision (ADR-0003), hosted Supabase
 provisioning, first-owner TOTP enrollment and final live auth/RLS validation are deferred to G9. G2–G8 may
 be reviewed through the development-only local preview with synthetic data; no live provider may be
@@ -200,15 +219,32 @@ connected in that mode. The `database` CI job should still be observed and fixed
 ## G2 — Dashboard + Weather
 Status: **In progress** on branch `g2-dashboard-weather` (2026-12-22).
 
-Delivered so far: workspace overview grid with live Open-Meteo/CAMS weather widget and explicit
-unavailable tiles for not-yet-built modules; `/weather` detail; Ambient clock + weather + privacy
-banner; basic read-only settings; `GET /api/v1/weather`; PWA manifest.
+Delivered so far: clean workspace weather hero + SVG charts; `/weather` detail; Ambient clock;
+Open-Meteo forecast; configurable location via manual search or explicit one-shot browser geolocation;
+owner-scoped location persistence; nearest current GIOŚ PM station within 50 km with station distance and
+labelled CAMS fallback (ADR-0005); compact modelled road conditions from ECMWF/Open-Meteo, isolated from
+the main forecast and explicitly not a road measurement (ADR-0006); PWA manifest. G4's future
+training-plan import is now specified as `.json` upload/paste with preview and versioned atomic commit;
+`docs/TRAINING_PLAN_IMPORT.md` contains the manual external-AI prompt and PDF is display-only.
 
-Tests run locally: `pnpm test` **37/37**; `pnpm build` pass; `pnpm test:e2e` **6 passed, 2 skipped**
-(auth redirect tests skipped when `LIFE_OS_LOCAL_PREVIEW` + `LIFE_OS_E2E_PREVIEW` for e2e).
+After explicit owner confirmation, `supabase db push --remote --yes` applied
+`20261222144500_add_weather_location_preferences.sql` successfully to the linked hosted production
+project. The command reported exactly one applied migration and no seed or role changes.
 
-Remaining for gate acceptance: widget layout persistence, per-user city storage, iPad owner smoke,
-full G2 checklist in `docs/BUILD_PLAN.md`.
+Validation on 2026-12-22:
+- `pnpm lint` — pass, zero issues.
+- `pnpm typecheck` — pass, zero errors.
+- `pnpm test` — **53/53 pass** across 12 files, including road schema, null fallback, timezone selection
+  and every road-condition rule.
+- `pnpm build` — pass, including both new weather/settings API routes.
+- `pnpm test:e2e` — **9 passed, 2 skipped**; manual search/persistence/dashboard update, geolocation
+  success and denied flows pass. The two auth redirect cases are intentionally skipped in E2E preview.
+- `pnpm test:integration` — **7 skipped** because the local Supabase test environment variables/stack are
+  not active; owner/intruder weather-preference RLS assertions were added but not claimed as executed.
+- `supabase migration list --linked` — local and remote migration versions both include
+  `20261222144500`.
+
+Remaining for gate acceptance: widget layout persistence, iPad owner smoke, and owner review.
 
 ## G3–G9
 Not started (except items noted above). See `docs/08_ROADMAP.md`.

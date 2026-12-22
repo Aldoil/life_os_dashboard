@@ -9,7 +9,11 @@ const handleI18nRouting = createMiddleware(routing);
 // Paths (locale-stripped) reachable without an authenticated session.
 // The MFA challenge is a second step within the /login page itself (client
 // component state), not a separate route, so it needs no extra entry here.
-const PUBLIC_PATHS = [/^\/login$/];
+const PUBLIC_PATHS = [
+  /^\/login$/,
+  /^\/forgot-password$/,
+  /^\/update-password$/,
+];
 
 /**
  * Edge-layer gate: redirects fully-unauthenticated requests to /login before
@@ -77,5 +81,9 @@ export default async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)"],
+  // /auth/confirm is a locale-independent Supabase email callback and handles
+  // its own owner check before redirecting into a localized page.
+  matcher: [
+    "/((?!api|auth/confirm|_next/static|_next/image|favicon.ico|.*\\..*).*)",
+  ],
 };

@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import {
   signInAction,
   verifyMfaAction,
@@ -140,6 +141,12 @@ export function SignInForm({ locale }: { locale: string }) {
           {t(signInState.errorKey ?? "genericError")}
         </p>
       )}
+      <Link
+        href="/forgot-password"
+        className="text-sm text-accent hover:underline"
+      >
+        {t("forgotPasswordLink")}
+      </Link>
       <button
         type="submit"
         disabled={signInPending}

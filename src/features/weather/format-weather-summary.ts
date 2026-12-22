@@ -1,10 +1,5 @@
-import { isKnownWeatherCode } from "./weather-codes";
+import { weatherConditionKey } from "./presentation";
 
-export function weatherSummaryKey(
-  code: number | null,
-): "unknownCondition" | `codes.${number}` {
-  if (code == null || !isKnownWeatherCode(code)) {
-    return "unknownCondition";
-  }
-  return `codes.${code}`;
+export function weatherSummaryKey(code: number | null) {
+  return weatherConditionKey(code);
 }

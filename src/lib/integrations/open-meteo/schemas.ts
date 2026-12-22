@@ -55,5 +55,24 @@ export const openMeteoAirQualitySchema = z.object({
     .optional(),
 });
 
+export const openMeteoRoadForecastSchema = z.object({
+  latitude: z.number(),
+  longitude: z.number(),
+  timezone: z.string(),
+  hourly: z
+    .object({
+      time: z.array(z.string()),
+      surface_temperature: z.array(nullableNumber).optional(),
+      precipitation_type: z.array(nullableNumber).optional(),
+      precipitation: z.array(nullableNumber).optional(),
+      snowfall: z.array(nullableNumber).optional(),
+      wind_gusts_10m: z.array(nullableNumber).optional(),
+    })
+    .optional(),
+});
+
 export type OpenMeteoForecast = z.infer<typeof openMeteoForecastSchema>;
 export type OpenMeteoAirQuality = z.infer<typeof openMeteoAirQualitySchema>;
+export type OpenMeteoRoadForecast = z.infer<
+  typeof openMeteoRoadForecastSchema
+>;
