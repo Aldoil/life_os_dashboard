@@ -3,6 +3,47 @@
 All notable decisions and deliverables per gate are recorded here, newest first. See
 `docs/08_ROADMAP.md` for gate scope and `docs/IMPLEMENTATION_STATUS.md` for current status/blockers.
 
+## [G3] 2026-12-22 — Race legs (triathlon)
+- Races can be any discipline; multisport races take per-discipline goals (swim/bike/run distance + target time)
+  with Sprint/Olympic/70.3/Ironman presets. Migration 20261222223000 (`races.legs jsonb`) applied to hosted Supabase
+  with owner consent. Multisport is labelled "Triathlon / multisport".
+
+## [G3] 2026-12-22 — Daily steps
+- Garmin daily summary `movement.steps` (value/goal/distanceInMeters, verified structure-only) stored in
+  `health_daily` (migration 20261222210000, applied to hosted Supabase with owner consent); Steps card on Sport overview
+  and a Steps widget on the home dashboard. 0 steps = unknown (null). Intraday step curve is not available via the API.
+
+## [G3] 2026-12-22 — Zwift path decided, Strava not integrated
+- Read the Strava API Policy (7-day cache, no analytics/aggregation/AI); decided Zwift comes via Garmin Connect.
+- Sport kinds: snowboard/ski/soccer/etc. merged and translated, per-sport stats with switcher, month-over-month
+  comparison, boating added.
+
+## [G3] 2026-12-22 — Interactive Sport charts
+- Hover/focus/touch tooltips on line charts, bar charts and the year heatmap; sleep bars are stacked (deep/REM/light)
+  with a legend and per-phase tooltip; trends now keep calendar gaps (missing days are gaps, not skipped).
+
+## [G3] 2026-12-22 — Live Garmin sync for Sport
+- Added server-only Garmin Personal API adapter, sync + races routes, sync panel, race form, live/empty/error states;
+  removed charts Garmin cannot supply (splits, curves). Migration for sport tables applied to hosted Supabase.
+- Validation: lint, typecheck, 95 unit tests, build, 20 Playwright passed. Live sync not yet run by the owner.
+
+## [G3] 2026-12-22 — Live Garmin sync for Sport
+- Added server-only Garmin Personal API adapter, sync + races routes, sync panel, race form, live/empty/error states;
+  removed charts Garmin cannot supply (splits, curves). Migration for sport tables applied to hosted Supabase.
+- Validation: lint, typecheck, 95 unit tests, build, 20 Playwright passed. Live sync not yet run by the owner.
+
+## [UI] 2026-12-22 — Glass template applied app-wide
+- Sport's look is now the mandatory app template: translucent tokens, gradient backdrop, frosted cards,
+  floating icon sidebar, shared `GlassCard`/`BigNumber`/`PageHero`. Recorded in `AGENTS.md`, the Cursor
+  rule and `docs/06_DESIGN_SYSTEM.md`.
+
+## [G3, partial] 2026-12-22 — Sport module UI and calculation layer
+- Added Sport views (overview, activities with HR/pace/elevation chart, splits and zones, recovery,
+  analytics with year heatmap, races) in a glass style; PL/EN keys; SVG charts without new dependencies.
+- Added pure, tested calculation layer and a data-source seam. No Garmin adapter yet: the page shows a
+  "not connected" state, plus an isolated, labeled demo mode with synthetic data.
+- Blocked on owner: Garmin Personal API key and field/history verification before the live adapter.
+
 ## [G2] 2026-12-22 — Weather location moved to the weather page
 - City search, "use my location" and "restore Poznań" now live in a collapsible picker at the top of
   `/weather` (`WeatherLocationPicker`); removed from Settings. Added a specific message when Supabase's

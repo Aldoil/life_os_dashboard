@@ -12,7 +12,7 @@ export async function WeatherWidget({
 
   if (!result.ok) {
     return (
-      <section className="rounded-3xl border border-white/5 bg-surface p-5">
+      <section className="rounded-3xl border border-white/10 bg-surface p-5">
         <span className="text-4xl">🌥️</span>
         <h2 className="mt-4 text-base font-semibold">{t("title")}</h2>
         <p className="mt-2 text-sm text-foreground/60">{t("unavailable")}</p>
@@ -26,7 +26,7 @@ export async function WeatherWidget({
   const airTone = airQualityTone(data.airQuality.index);
 
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-white/5 bg-gradient-to-br from-indigo-500/20 via-surface to-cyan-500/10 p-5 sm:p-6">
+    <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-indigo-500/20 via-surface to-cyan-500/10 p-5 sm:p-6">
       <div className="absolute -right-12 -top-16 h-48 w-48 rounded-full bg-accent/10 blur-3xl" />
       <div className="relative">
         <p className="text-xs font-medium uppercase tracking-wider text-foreground/45">

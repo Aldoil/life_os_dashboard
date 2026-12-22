@@ -27,14 +27,14 @@ export default async function AppLayout({
   const t = await getTranslations("nav");
 
   const navItems = [
-    { href: `/${locale}`, label: t("overview") },
-    { href: `/${locale}/ambient`, label: t("ambient") },
-    { href: `/${locale}/sport`, label: t("sport") },
-    { href: `/${locale}/planner`, label: t("planner") },
-    { href: `/${locale}/finance`, label: t("finance") },
-    { href: `/${locale}/markets`, label: t("markets") },
-    { href: `/${locale}/weather`, label: t("weather") },
-    { href: `/${locale}/settings`, label: t("settings") },
+    { href: `/${locale}`, label: t("overview"), icon: "🏠" },
+    { href: `/${locale}/ambient`, label: t("ambient"), icon: "🌙" },
+    { href: `/${locale}/sport`, label: t("sport"), icon: "🏃" },
+    { href: `/${locale}/planner`, label: t("planner"), icon: "🗓️" },
+    { href: `/${locale}/finance`, label: t("finance"), icon: "💳" },
+    { href: `/${locale}/markets`, label: t("markets"), icon: "📈" },
+    { href: `/${locale}/weather`, label: t("weather"), icon: "⛅" },
+    { href: `/${locale}/settings`, label: t("settings"), icon: "⚙️" },
   ];
 
   return (

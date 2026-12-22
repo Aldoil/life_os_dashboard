@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { GlassCard, PageHero } from "@/components/ui/glass";
 
 /**
  * Standard placeholder for a route whose module gate hasn't been built yet.
@@ -17,12 +18,12 @@ export async function GatePlaceholder({
   const t = await getTranslations("placeholder");
 
   return (
-    <div className="flex flex-col gap-2">
-      <h1 className="text-xl font-semibold">{title}</h1>
-      <p className="text-sm text-foreground/60">{t("emptyState")}</p>
-      <p className="text-xs text-foreground/40">
-        {t("gateNotice")} ({gate})
-      </p>
+    <div className="mx-auto max-w-4xl">
+      <PageHero headline={title} />
+      <GlassCard title={gate}>
+        <p className="text-sm text-foreground/70">{t("emptyState")}</p>
+        <p className="mt-2 text-xs text-foreground/45">{t("gateNotice")}</p>
+      </GlassCard>
     </div>
   );
 }

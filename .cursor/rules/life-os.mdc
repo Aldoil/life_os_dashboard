@@ -3,3 +3,4 @@ description: Mandatory LIFE OS engineering and security rules
 alwaysApply: true
 ---
 Read AGENTS.md and docs/08_ROADMAP.md before any implementation. Implement only the approved gate. Use strict TypeScript, server-only integration adapters, RLS and migrations, bilingual translation keys, synthetic fixtures, no secrets. Do not assume upstream endpoints or paid access. Do not send live data to AI, place trades, initiate bank transactions, or write external calendars. Unknown values stay null; all data shows source and freshness. Test and report actual results; update docs/IMPLEMENTATION_STATUS.md; stop at gate boundary. See docs/07_SECURITY_TESTING.md.
+UI: always use the owner-approved Glass template (docs/06_DESIGN_SYSTEM.md, src/components/ui/glass.tsx, tokens in globals.css) for every new screen/module; do not invent a new style.
