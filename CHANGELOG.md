@@ -3,6 +3,20 @@
 All notable decisions and deliverables per gate are recorded here, newest first. See
 `docs/08_ROADMAP.md` for gate scope and `docs/IMPLEMENTATION_STATUS.md` for current status/blockers.
 
+## [G1] 2026-12-22 — Local UI preview and operational build plan
+- Migrated hosted-project configuration from Supabase's deprecated legacy `anon` / `service_role`
+  environment names to current `publishable` / `secret` keys, with prefix validation and updated tests/CI.
+- Recorded that the owner manually created a private Supabase Free project; no credentials entered Git/chat.
+- Added `LIFE_OS_LOCAL_PREVIEW=true`: an explicit login bypass limited in code to
+  `NODE_ENV=development`, with a permanent PL/EN warning and no sign-out action.
+- Production and test builds continue to enforce the existing owner/MFA gate even if the flag is set.
+- Added regression tests for the environment boundary.
+- Added `docs/BUILD_PLAN.md`, a single followable checklist for G1–G9 including owner inputs,
+  secret-handling rules and pending decisions; linked it from `README.md`.
+- Documented the local-preview exception in `docs/08_ROADMAP.md`; it does not relax production auth/RLS.
+- Added ADR-0003: owner-approved deferral of hosted Supabase provisioning, first TOTP enrollment and final
+  live auth/RLS validation to G9; G2–G8 remain synthetic/local-preview only until then.
+
 ## [G1] 2026-12-21 — Foundation: Next.js app, PL/EN routing, auth+MFA+RLS, shell, CI, fixtures
 - Scaffolded the real Next.js 16 / React 19 / TypeScript strict app at the repo root (pinned versions,
   `docs/adr/0002-*` updated with what actually got installed vs. the G0 prediction).

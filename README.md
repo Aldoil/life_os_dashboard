@@ -17,6 +17,7 @@ Stan: 2026-12-21. Projekt prywatny, single-user, niekomercyjny. To pakiet dokume
 - [Design system i UX](docs/06_DESIGN_SYSTEM.md)
 - [Bezpieczeństwo, testy i operacje](docs/07_SECURITY_TESTING.md)
 - [Roadmap i kryteria akceptacji](docs/08_ROADMAP.md)
+- [Plan budowy i bieżąca checklista](docs/BUILD_PLAN.md)
 - [Overview i Ambient](docs/modules/overview.md)
 - [Sport](docs/modules/sport.md)
 - [Planner](docs/modules/planner.md)
@@ -39,7 +40,7 @@ Wymagane: Node.js 24 LTS (patrz `.nvmrc`), pnpm, Docker (dla lokalnego Supabase)
 pnpm install
 cp .env.example .env.local        # uzupełnij po `supabase start` (poniżej)
 supabase start                    # lokalny Postgres/Auth/Storage + migracje + seed.sql
-supabase status                   # odczytaj anon key / service role key do .env.local
+supabase status                   # odczytaj publishable key / secret key do .env.local
 pnpm dev                          # http://localhost:3000 -> przekierowanie na /pl/login
 ```
 

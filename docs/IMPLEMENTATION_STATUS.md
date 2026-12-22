@@ -110,22 +110,29 @@ auth/MFA/RLS, tokens, shell, CI, fixtures.
 - **Shell**: locale-aware sidebar nav (`src/components/dashboard/AppShell.tsx`) covering every P0 route from
   `docs/01_PRODUCT.md` (overview, ambient, sport, planner, finance, markets, weather, settings), each
   rendering a labelled "not built yet, see gate X" placeholder (`src/components/states/GatePlaceholder.tsx`)
-  — no fake data anywhere.
+  — no fake data anywhere. An explicit `LIFE_OS_LOCAL_PREVIEW=true` mode allows the owner to inspect this
+  shell without logging in, but only under `NODE_ENV=development`; it shows a permanent PL/EN warning,
+  contains no live integrations and remains impossible to enable in production/test builds.
 - **CI**: `.github/workflows/ci.yml`, two jobs — `app` (lint, typecheck, unit tests, build, Playwright e2e
   smoke) and `database` (supabase CLI, `supabase start`, RLS integration tests via `pnpm test:integration`).
 - **Fixtures**: `supabase/seed.sql` synthetic users only; no module-level fixture data yet (none of G2+'s
   domains exist).
+- **Hosted project setup (2026-12-22)**: owner manually created a private Supabase Free project. Application
+  env access was migrated to Supabase's current `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` /
+  `SUPABASE_SECRET_KEY` model (including prefix validation, tests and CI placeholders). The project is not
+  linked and migrations have not yet been applied; no key or project credential entered Git or chat.
 
 ### What was actually run, with real results (2026-12-21)
 - `pnpm lint` — **pass**, zero issues.
 - `pnpm typecheck` (`tsc --noEmit`) — **pass**, zero errors.
 - `pnpm build` (`next build`) — **pass**, all 11 routes compile (`/[locale]`, `/[locale]/{ambient,sport,
   planner,finance,markets,weather,settings,login}`, `/api/v1/health`, `/api/internal/sync`).
-- `pnpm test` (Vitest, unit) — **30/30 pass**: `src/lib/dates.ts` (Warsaw/DST, Monday week start, strict ISO
+- `pnpm test` (Vitest, unit) — **34/34 pass**: `src/lib/dates.ts` (Warsaw/DST, Monday week start, strict ISO
   date validation), `src/lib/money.ts` (integer minor-unit arithmetic, currency-mismatch rejection, no
   floating-point drift; Polish display as `1 234,56 zł`), `src/lib/crypto.ts` (constant-time compare), `src/lib/env.ts` (fails closed on
   missing/malformed env vars, incl. a non-RFC UUID `OWNER_USER_ID` and a too-short encryption key),
-  `src/features/auth/schemas.ts` (Zod validation). Two real bugs were caught and fixed by these tests before
+  `src/features/auth/schemas.ts` (Zod validation), and the local-preview environment boundary (enabled
+  explicitly in development only; denied in production/test). Two real bugs were caught and fixed by these tests before
   they shipped: `isValidIsoDate` trusted `date-fns/parseISO`'s overflow behaviour instead of validating
   explicitly (fixed to round-trip through `Date.UTC`), and the placeholder owner/intruder UUIDs
   (`...0001`/`...0002`) were **not valid RFC 4122 UUIDs** per Zod's strict validator and were regenerated.
@@ -138,6 +145,9 @@ auth/MFA/RLS, tokens, shell, CI, fixtures.
   `initialMfaState` plain objects from a `"use server"` file, which Next.js rejects at build/runtime
   ("`use server` file can only export async functions") — moved those constants to `schemas.ts`.
 - `pnpm exec playwright install --with-deps chromium` — done, browser cached locally.
+- Revalidation after adding local preview (2026-12-22): `pnpm lint`, `pnpm typecheck`, `pnpm test`
+  (**34/34**) and `pnpm build` all pass. A live `next dev` smoke check with
+  `LIFE_OS_LOCAL_PREVIEW=true` returned **HTTP 200** for `/pl` and rendered the permanent Polish warning.
 
 ### What was NOT verified, and why
 - **`supabase start` (local Postgres + GoTrue + full stack) could not be completed reliably in this sandbox.**
@@ -181,11 +191,10 @@ auth/MFA/RLS, tokens, shell, CI, fixtures.
   the Node/TypeScript/Tailwind/cacheComponents/middleware-to-proxy deviations from the G0 prediction, plus
   two additional dependencies (`@date-fns/tz`, `otpauth`) not foreseen in the original architecture doc.
 
-**Next gate proposed: G2 Dashboard + Weather.** Before starting it, the owner should ideally: (1) run
-`supabase start` + `pnpm test:integration` on a non-Rosetta machine (or push to trigger the `database` CI
-job) to get a real pass/fail on the RLS tests; (2) provision a real (or real-local) owner account with TOTP
-enrolled and confirm an actual sign-in end to end; (3) review the open stack-version items in ADR-0002.
-None of these strictly block starting G2's UI work, but they should happen before G1 is marked **accepted**.
+**Next gate proposed: G2 Dashboard + Weather.** By explicit owner decision (ADR-0003), hosted Supabase
+provisioning, first-owner TOTP enrollment and final live auth/RLS validation are deferred to G9. G2–G8 may
+be reviewed through the development-only local preview with synthetic data; no live provider may be
+connected in that mode. The `database` CI job should still be observed and fixed if needed now.
 **Stopping here for owner review, per `AGENTS.md`.**
 
 ## G2–G9

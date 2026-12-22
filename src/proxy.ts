@@ -2,6 +2,7 @@ import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { routing } from "@/i18n/routing";
+import { isLocalPreviewMode } from "@/lib/auth/local-preview";
 
 const handleI18nRouting = createMiddleware(routing);
 
@@ -21,17 +22,22 @@ const PUBLIC_PATHS = [/^\/login$/];
 export default async function proxy(request: NextRequest) {
   const response = handleI18nRouting(request);
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (isLocalPreviewMode()) {
+    return response;
+  }
 
-  if (!supabaseUrl || !supabaseAnonKey) {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabasePublishableKey =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+  if (!supabaseUrl || !supabasePublishableKey) {
     // Misconfigured environment: fail open to the i18n-routed response so
     // the app renders a visible configuration error instead of a silent
     // middleware crash. Server-side checks still deny access to data.
     return response;
   }
 
-  const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+  const supabase = createServerClient(supabaseUrl, supabasePublishableKey, {
     cookies: {
       getAll() {
         return request.cookies.getAll();

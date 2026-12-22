@@ -1,0 +1,116 @@
+# LIFE OS — plan budowy i bieżąca checklista
+
+Ten plik jest krótkim, operacyjnym planem projektu. Szczegółowe kryteria bramek są w
+`docs/08_ROADMAP.md`, a dowody wykonania i wyniki testów w `docs/IMPLEMENTATION_STATUS.md`.
+
+Zasada pracy: realizujemy jedną bramkę, uruchamiamy testy, właściciel akceptuje wynik i dopiero
+potem rozpoczynamy kolejną. Nie podajemy sekretów, tokenów, danych bankowych, zdrowotnych ani
+kalendarzy w czacie lub Git. Sekrety trafiają wyłącznie do ignorowanego `.env.local` albo
+zatwierdzonego magazynu sekretów.
+
+## Teraz
+
+### G1 — Foundation (w przeglądzie)
+
+- [x] Next.js, TypeScript strict, PL/EN i podstawowy shell aplikacji.
+- [x] Supabase SSR, logowanie właściciela, TOTP MFA i polityki RLS.
+- [x] Testy unit, E2E, build i workflow CI.
+- [x] Lokalny podgląd UI bez logowania, dostępny wyłącznie w `next dev` przez
+  `LIFE_OS_LOCAL_PREVIEW=true`, stale oznaczony i bez danych live.
+- [x] Decyzja właściciela: aktywację realnego konta Supabase, enrollment TOTP i końcowy test
+  logowania odłożyć do G9; kod auth/RLS pozostaje w fundamencie i jest domyślnie aktywny poza
+  lokalnym podglądem.
+- [x] Właściciel utworzył ręcznie prywatny projekt Supabase Free (bez przekazywania sekretów).
+- [x] Aplikacja używa aktualnych kluczy Supabase `publishable` / `secret`.
+- [ ] Właściciel uzupełnia ignorowany `.env.local`.
+- [ ] Połączyć CLI z projektem i uruchomić migracje (bez lokalnego `seed.sql` na hostowanej bazie).
+- [ ] Sprawdzić workflow CI w PR.
+- [ ] Akceptacja właściciela — dopiero wtedy G2.
+
+Tryb lokalnego podglądu nie usuwa zabezpieczeń produktu. Pełna autoryzacja pozostaje domyślna
+i obowiązkowa dla każdego środowiska poza lokalnym `development`; przed G9 musi przejść ponowny
+test logowania, MFA, RLS i sesji na urządzeniach właściciela.
+
+## Kolejne bramki
+
+### G2 — Dashboard + Weather
+
+- [ ] Workspace: główny układ, widgety i czytelne stany `missing` / `stale` / `error`.
+- [ ] Ambient: duży zegar, prywatność domyślna i wybrane kafle.
+- [ ] Open-Meteo forecast + air quality, źródło i czas aktualizacji, wymagane atrybucje.
+- [ ] Podstawowe ustawienia: PL/EN, Europe/Warsaw, poniedziałek, jednostki metryczne, miasto.
+- [ ] PWA shell, responsywność i smoke test tabletowy.
+- [ ] Syntetyczne dane demonstracyjne wyraźnie oznaczone i odizolowane od danych live.
+
+Od właściciela: potwierdzenie miasta startowego (specyfikacja zakłada Poznań) oraz wybór
+domyślnych kafli. Open-Meteo nie wymaga klucza API.
+
+### G3 — Garmin Sport
+
+- [ ] Zweryfikować aktualny Swagger i dokładne pola Personal API.
+- [ ] Server-only adapter, bezpieczne przechowywanie klucza, token 24h, retry/backoff.
+- [ ] Backfill, aktywności, tydzień/rok, recovery i wyścigi.
+- [ ] Porównać realne liczby aktywności/czasy z Garmin Connect; test deduplikacji i `null`.
+
+Od właściciela: prywatnie utworzony Garmin Personal API key z
+`https://developer.garmin.com/gc-developer-program/personal/personal-api`, zapisany w magazynie
+sekretów (nigdy w czacie). Strava pozostaje wyłączona w v1.
+
+### G4 — Training Plan
+
+- [ ] CRUD tygodnia, import JSON preview/validate/commit i bezpieczne wersjonowanie.
+- [ ] Dopasowanie planowanych treningów do Garmin z przeglądem niejednoznaczności.
+- [ ] Ręczny eksport wybranego kontekstu Garmin, bez automatycznych wywołań AI.
+
+Od właściciela: przykładowy plan zgodny ze schematem, wyłącznie bez danych wrażliwych.
+
+### G5 — Planner
+
+- [ ] Google Calendar read-only, incremental sync i recurrence/DST.
+- [ ] iCloud CalDAV read-only albo zatwierdzony fallback ICS.
+- [ ] Lokalne zadania, cele i przypomnienia; brak zapisów do zewnętrznych kalendarzy.
+
+Od właściciela: Google OAuth client skonfigurowany do prywatnego konta oraz później hasło
+aplikacyjne Apple zapisane wyłącznie w magazynie sekretów. Bez kalendarza pracodawcy.
+
+### G6 — Finance
+
+- [ ] Zatwierdzić Lunch Flow / Enable Banking albo CSV-first.
+- [ ] Konta, transakcje, kategorie, transfery, refundy i podsumowania PLN.
+- [ ] Rekonsyliacja, deduplikacja, waluty i brakujące kursy; zero operacji bankowych.
+
+Od właściciela: decyzja o adapterze po prywatnym teście dostępności Erste/PKO/Revolut oraz
+potwierdzenie ceny do limitu 50 PLN/mies. Nie przekazywać loginów bankowych.
+
+### G7 — Markets
+
+- [ ] Watchlist i notowania z widocznym opóźnieniem/źródłem.
+- [ ] Ręczny ledger i import CSV XTB; FIFO, FX, dywidendy i opłaty.
+- [ ] Brak zleceń, rekomendacji i starego xAPI XTB.
+
+Od właściciela: darmowy klucz Twelve Data zapisany jako sekret i zanonimizowany przykład
+struktury eksportu XTB, bez realnych kwot/pozycji w repo lub czacie.
+
+### G8 — Integration
+
+- [ ] Regułowy briefing, powiązania celów, pogody i treningów.
+- [ ] Tygodniowy przegląd oraz finalny polish dashboardu.
+- [ ] Brak zduplikowanych rekordów i poprawne daty/coverage między modułami.
+
+### G9 — Release
+
+- [ ] Dodać pierwszy enrollment TOTP (QR) dla konta właściciela.
+- [ ] Wyłączyć lokalny preview i zweryfikować pełny login/MFA/RLS, w tym odrzucenie drugiego
+  użytkownika, na docelowym środowisku.
+- [ ] Bezpieczny deployment po osobnej zgodzie właściciela.
+- [ ] Backup/restore, limity, monitoring i runbook incydentów.
+- [ ] Rzeczywisty test iPad/iPhone/Mac oraz zainstalowanej PWA.
+- [ ] Potwierdzić koszty, prywatność i wszystkie fallbacki P0.
+
+## Decyzje oczekujące na właściciela
+
+- [ ] Poznań jako domyślne miasto G2: potwierdzić lub zmienić.
+- [ ] Supabase: utworzyć prywatny projekt Free; żadnych kluczy w czacie.
+- [ ] Garmin G3: potwierdzić gotowość do utworzenia Personal API key dopiero po G2.
+- [ ] Finance G6: później wybrać adapter lub CSV-first po weryfikacji ceny i pokrycia banków.
+- [ ] Markets G7: zaakceptować ręczny fallback dla instrumentów niedostępnych w darmowych API.

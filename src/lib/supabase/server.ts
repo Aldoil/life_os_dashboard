@@ -6,7 +6,7 @@ import { publicEnv } from "@/lib/env";
 
 /**
  * Server Component / Route Handler / Server Action Supabase client. Reads
- * the user's session from cookies via @supabase/ssr. Uses the public anon
+ * the user's session from cookies via @supabase/ssr. Uses the publishable
  * key + the user's own session, so Postgres RLS is what actually protects
  * data — this client has no elevated privileges.
  *
@@ -21,7 +21,7 @@ export async function createClient() {
 
   return createServerClient(
     env.NEXT_PUBLIC_SUPABASE_URL,
-    env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     {
       cookies: {
         getAll() {

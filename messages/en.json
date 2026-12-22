@@ -7,6 +7,7 @@
     "source": "Source",
     "lastUpdated": "Last updated",
     "demoMode": "Demo data — not live",
+    "localPreview": "Local preview without sign-in — development only, no live data",
     "save": "Save",
     "cancel": "Cancel",
     "signOut": "Sign out"

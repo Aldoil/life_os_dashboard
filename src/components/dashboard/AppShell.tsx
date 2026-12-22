@@ -9,10 +9,12 @@ type NavItem = { href: string; label: string };
 export function AppShell({
   locale,
   navItems,
+  localPreview,
   children,
 }: {
   locale: string;
   navItems: NavItem[];
+  localPreview: boolean;
   children: React.ReactNode;
 }) {
   const t = useTranslations("common");
@@ -60,18 +62,30 @@ export function AppShell({
           >
             {locale === "pl" ? "EN" : "PL"}
           </button>
-          <form action={signOutAction} className="flex-1">
-            <input type="hidden" name="locale" value={locale} />
-            <button
-              type="submit"
-              className="w-full rounded-md px-2 py-1 text-left text-xs text-foreground/70 hover:bg-surface-muted"
-            >
-              {t("signOut")}
-            </button>
-          </form>
+          {!localPreview && (
+            <form action={signOutAction} className="flex-1">
+              <input type="hidden" name="locale" value={locale} />
+              <button
+                type="submit"
+                className="w-full rounded-md px-2 py-1 text-left text-xs text-foreground/70 hover:bg-surface-muted"
+              >
+                {t("signOut")}
+              </button>
+            </form>
+          )}
         </div>
       </aside>
-      <main className="flex-1 overflow-y-auto p-6">{children}</main>
+      <div className="flex min-w-0 flex-1 flex-col">
+        {localPreview && (
+          <div
+            role="status"
+            className="border-b border-warning/40 bg-warning/10 px-6 py-2 text-sm text-warning"
+          >
+            {t("localPreview")}
+          </div>
+        )}
+        <main className="flex-1 overflow-y-auto p-6">{children}</main>
+      </div>
     </div>
   );
 }
