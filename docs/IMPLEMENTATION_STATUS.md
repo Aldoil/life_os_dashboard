@@ -121,9 +121,9 @@ auth/MFA/RLS, tokens, shell, CI, fixtures.
 - `pnpm typecheck` (`tsc --noEmit`) — **pass**, zero errors.
 - `pnpm build` (`next build`) — **pass**, all 11 routes compile (`/[locale]`, `/[locale]/{ambient,sport,
   planner,finance,markets,weather,settings,login}`, `/api/v1/health`, `/api/internal/sync`).
-- `pnpm test` (Vitest, unit) — **29/29 pass**: `src/lib/dates.ts` (Warsaw/DST, Monday week start, strict ISO
+- `pnpm test` (Vitest, unit) — **30/30 pass**: `src/lib/dates.ts` (Warsaw/DST, Monday week start, strict ISO
   date validation), `src/lib/money.ts` (integer minor-unit arithmetic, currency-mismatch rejection, no
-  floating-point drift), `src/lib/crypto.ts` (constant-time compare), `src/lib/env.ts` (fails closed on
+  floating-point drift; Polish display as `1 234,56 zł`), `src/lib/crypto.ts` (constant-time compare), `src/lib/env.ts` (fails closed on
   missing/malformed env vars, incl. a non-RFC UUID `OWNER_USER_ID` and a too-short encryption key),
   `src/features/auth/schemas.ts` (Zod validation). Two real bugs were caught and fixed by these tests before
   they shipped: `isValidIsoDate` trusted `date-fns/parseISO`'s overflow behaviour instead of validating
