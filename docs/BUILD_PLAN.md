@@ -14,6 +14,8 @@ zatwierdzonego magazynu sekretów.
 
 - [x] Next.js, TypeScript strict, PL/EN i podstawowy shell aplikacji.
 - [x] Supabase SSR, logowanie właściciela, TOTP MFA i polityki RLS.
+- [x] Bezpieczny reset hasła Supabase SSR: generic request, token-hash callback, owner check,
+  jednorazowa sesja recovery i ponowne logowanie z TOTP.
 - [x] Testy unit, E2E, build i workflow CI.
 - [x] Lokalny podgląd UI bez logowania, dostępny wyłącznie w `next dev` przez
   `LIFE_OS_LOCAL_PREVIEW=true`, stale oznaczony i bez danych live.
@@ -41,10 +43,15 @@ test logowania, MFA, RLS i sesji na urządzeniach właściciela.
 - [x] Ambient: duży zegar, miasto/temp/AQI (model), banner prywatności, wake lock best-effort.
 - [x] Open-Meteo forecast + GIOŚ rzeczywiste PM2.5/PM10 i Polski indeks (ADR-0004);
   CAMS wyłącznie jako oznaczony fallback.
-- [x] `GET /api/v1/weather?locationId=poznan` z meta `source` / `asOf` / `status`.
-- [x] Podstawowe ustawienia (G2): Poznań, Europe/Warsaw, poniedziałek, metryczne (read-only UI).
+- [x] Dynamiczna lokalizacja: wyszukiwanie miasta lub jednorazowa geolokalizacja po kliknięciu;
+  Poznań pozostaje domyślnym resetem (ADR-0005).
+- [x] Najbliższa stacja GIOŚ z aktualnym PM w promieniu 50 km; jawny fallback CAMS.
+- [x] Kompaktowa prognoza warunków drogowych z ECMWF/Open-Meteo: temperatura powierzchni,
+  marznący opad, śnieg i porywy; jawnie oznaczony model, nie pomiar drogi (ADR-0006).
+- [x] `GET /api/v1/weather` z walidowanymi współrzędnymi i meta `source` / `asOf` / `status`.
+- [x] Ustawienia G2: lokalizacja zapisywana per właściciel, Europe/Warsaw, poniedziałek, metryczne.
 - [x] `manifest.webmanifest` + metadata PWA.
-- [ ] Drag/drop widgetów, konfiguracja miasta w DB, pełny smoke iPad (właściciel) — reszta G2/G9.
+- [ ] Drag/drop widgetów i pełny smoke iPad (właściciel) — reszta G2/G9.
 - [ ] Akceptacja właściciela po review.
 
 Od właściciela: potwierdzenie miasta startowego (specyfikacja zakłada Poznań) oraz wybór
@@ -63,7 +70,10 @@ sekretów (nigdy w czacie). Strava pozostaje wyłączona w v1.
 
 ### G4 — Training Plan
 
-- [ ] CRUD tygodnia, import JSON preview/validate/commit i bezpieczne wersjonowanie.
+- [ ] CRUD tygodnia; upload `.json` lub wklejenie treści; pełny preview/validate i atomowy,
+  bezpiecznie wersjonowany commit bez duplikatów.
+- [ ] Udostępnić szablon i prompt z `docs/TRAINING_PLAN_IMPORT.md`; PDF tylko do czytania,
+  bez automatycznego parsowania i bez wbudowanego AI.
 - [ ] Dopasowanie planowanych treningów do Garmin z przeglądem niejednoznaczności.
 - [ ] Ręczny eksport wybranego kontekstu Garmin, bez automatycznych wywołań AI.
 
@@ -114,8 +124,8 @@ struktury eksportu XTB, bez realnych kwot/pozycji w repo lub czacie.
 
 ## Decyzje oczekujące na właściciela
 
-- [ ] Poznań jako domyślne miasto G2: potwierdzić lub zmienić.
-- [ ] Supabase: utworzyć prywatny projekt Free; żadnych kluczy w czacie.
+- [x] Poznań pozostaje domyślnym miastem i opcją resetu; lokalizację można zmienić.
+- [x] Supabase: prywatny projekt Free utworzony; żadnych kluczy w czacie.
 - [ ] Garmin G3: potwierdzić gotowość do utworzenia Personal API key dopiero po G2.
 - [ ] Finance G6: później wybrać adapter lub CSV-first po weryfikacji ceny i pokrycia banków.
 - [ ] Markets G7: zaakceptować ręczny fallback dla instrumentów niedostępnych w darmowych API.

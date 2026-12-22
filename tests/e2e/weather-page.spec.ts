@@ -14,4 +14,11 @@ test("weather page renders live forecast or a clear unavailable state", async ({
   await expect(attribution.or(unavailable).first()).toBeVisible({
     timeout: 15_000,
   });
+
+  await expect(page.getByText("Warunki na drodze")).toBeVisible();
+  await expect(
+    page
+      .getByText(/Open-Meteo · ECMWF|Prognoza drogowa chwilowo niedostępna/i)
+      .first(),
+  ).toBeVisible();
 });

@@ -38,7 +38,7 @@ export async function WeatherDetail({
         <div className="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div>
             <p className="text-sm font-medium text-foreground/55">
-              {t(`cities.${data.locationId}`)}
+              {data.locationLabel}
             </p>
             <div className="mt-4 flex items-center gap-5">
               <span className="text-6xl sm:text-7xl" aria-hidden>
@@ -155,12 +155,77 @@ export async function WeatherDetail({
           <p className="mt-4 text-xs leading-relaxed text-foreground/50">
             {data.airQuality.dataKind === "measurement"
               ? t("aqMeasured", {
-                  station: data.airQuality.stationName ?? "GIOŚ",
+                  station:
+                    data.airQuality.stationDistanceKm == null
+                      ? (data.airQuality.stationName ?? "GIOŚ")
+                      : `${data.airQuality.stationName ?? "GIOŚ"} · ${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(data.airQuality.stationDistanceKm)} km`,
+                  observed:
+                    formatObservationTime(
+                      data.airQuality.observedAt,
+                      locale,
+                    ) ?? t("observationTimeUnknown"),
                 })
               : t("aqiModelNote")}
           </p>
         </section>
       </div>
+
+      <section
+        className={`rounded-3xl border p-5 sm:p-6 ${roadTone(data.roadConditions.riskLevel)}`}
+      >
+        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+          <div className="max-w-lg">
+            <p className="text-xs font-medium uppercase tracking-wider text-foreground/45">
+              {t("roadTitle")}
+            </p>
+            <div className="mt-2 flex items-center gap-3">
+              <span className="text-3xl" aria-hidden>
+                🛣️
+              </span>
+              <div>
+                <h2 className="text-xl font-semibold">
+                  {t(`roadCondition.${data.roadConditions.condition}`)}
+                </h2>
+                <p className="mt-1 text-xs text-foreground/45">
+                  {data.roadConditions.forecastAt
+                    ? t("roadForecastAt", {
+                        time:
+                          formatObservationTime(
+                            data.roadConditions.forecastAt,
+                            locale,
+                          ) ?? t("observationTimeUnknown"),
+                      })
+                    : t("roadUnavailable")}
+                </p>
+              </div>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <RoadMetric
+              label={t("roadSurface")}
+              value={formatMetric(
+                data.roadConditions.surfaceTemperatureC,
+                "°C",
+              )}
+            />
+            <RoadMetric
+              label={t("roadPrecipitation")}
+              value={formatMetric(data.roadConditions.precipitationMm, "mm")}
+            />
+            <RoadMetric
+              label={t("roadSnowfall")}
+              value={formatMetric(data.roadConditions.snowfallCm, "cm")}
+            />
+            <RoadMetric
+              label={t("roadGusts")}
+              value={formatMetric(data.roadConditions.windGustKmh, "km/h")}
+            />
+          </div>
+        </div>
+        <p className="mt-4 text-[11px] leading-relaxed text-foreground/40">
+          {t("roadModelNote", { source: data.roadConditions.source })}
+        </p>
+      </section>
 
       <footer className="flex flex-wrap justify-between gap-2 px-1 text-[11px] text-foreground/35">
         <span>{t("sourceShort", { weather: meta.source })}</span>
@@ -202,6 +267,26 @@ function AirMetric({ label, value }: { label: string; value: number | null }) {
   );
 }
 
+function RoadMetric({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="min-w-24 rounded-2xl bg-black/10 px-3 py-2.5">
+      <p className="text-[10px] text-foreground/45">{label}</p>
+      <p className="mt-1 text-sm font-semibold tabular-nums">{value}</p>
+    </div>
+  );
+}
+
+function roadTone(level: "low" | "caution" | "high" | "unknown"): string {
+  if (level === "high") return "border-rose-400/20 bg-rose-500/10";
+  if (level === "caution") return "border-amber-400/20 bg-amber-500/10";
+  if (level === "low") return "border-emerald-400/15 bg-emerald-500/5";
+  return "border-white/5 bg-surface";
+}
+
+function formatMetric(value: number | null, unit: string): string {
+  return value == null ? "—" : `${Math.round(value * 10) / 10} ${unit}`;
+}
+
 function formatOptionalTemp(value: number | null): string {
   return value != null ? `${Math.round(value)}°C` : "—";
 }
@@ -215,6 +300,19 @@ function formatUpdated(iso: string, locale: string): string {
   return new Date(iso).toLocaleString(locale, {
     day: "numeric",
     month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function formatObservationTime(
+  value: string | null,
+  locale: string,
+): string | null {
+  if (!value) return null;
+  const parsed = new Date(value.replace(" ", "T"));
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed.toLocaleTimeString(locale, {
     hour: "2-digit",
     minute: "2-digit",
   });

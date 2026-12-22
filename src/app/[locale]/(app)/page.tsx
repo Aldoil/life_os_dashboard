@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { getWeatherSnapshot } from "@/features/weather/get-weather-snapshot";
 import { HourlyWeatherChart } from "@/features/weather/components/HourlyWeatherChart";
 import { WeatherWidget } from "@/features/weather/components/WeatherWidget";
+import { getActiveWeatherLocation } from "@/features/weather/get-active-weather-location";
 
 export default async function OverviewPage({
   params,
@@ -12,7 +13,8 @@ export default async function OverviewPage({
   const t = await getTranslations("dashboard");
   const tNav = await getTranslations("nav");
   const tWeather = await getTranslations("weather");
-  const weather = await getWeatherSnapshot();
+  const location = await getActiveWeatherLocation();
+  const weather = await getWeatherSnapshot(location);
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-5">

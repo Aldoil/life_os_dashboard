@@ -3,7 +3,35 @@
 All notable decisions and deliverables per gate are recorded here, newest first. See
 `docs/08_ROADMAP.md` for gate scope and `docs/IMPLEMENTATION_STATUS.md` for current status/blockers.
 
+## [G2] 2026-12-22 — Weather location moved to the weather page
+- City search, "use my location" and "restore Poznań" now live in a collapsible picker at the top of
+  `/weather` (`WeatherLocationPicker`); removed from Settings. Added a specific message when Supabase's
+  email rate limit blocks a password reset, plus `scripts/set-owner-password.mjs` for a mail-free reset.
+- Validation: lint, typecheck, 61 unit tests, build and 15 Playwright tests passed (2 skipped).
+
+## [G1] 2026-12-22 — Complete owner auth recovery
+- Added public PL/EN forgot-password pages, generic reset responses and an official Supabase SSR
+  token-hash/PKCE callback with strict same-origin redirect validation; both the recommended TokenHash
+  template and Supabase's default direct `?code=` recovery redirect are supported.
+- Added a short-lived recovery-only cookie, owner-ID check, strong new-password validation, global
+  sign-out after update and mandatory password + TOTP login afterward.
+- Added confirmation/recovery status messages and fixed the setup checker so it masks the owner email.
+- Documented exact Supabase Site URL, Redirect URLs, TokenHash email templates, SMTP and Vercel steps.
+- Hardened local Supabase defaults to 12-character letter+digit passwords and secure password changes.
+
 ## [G2] 2026-12-22 — Dashboard workspace, Ambient, Open-Meteo weather (in progress)
+- Added a compact modelled road-conditions card (ADR-0006) using Open-Meteo ECMWF surface temperature,
+  precipitation type, precipitation, snowfall and gusts; missing road data cannot fail normal weather.
+- Documented G4's canonical training-plan workflow: `.json` upload or paste, validated preview,
+  versioned atomic commit and a copyable external-AI prompt. PDF remains display-only.
+- Added configurable weather location (ADR-0005): manual Open-Meteo city search, explicit one-shot
+  browser geolocation, Poznań reset and owner-scoped Supabase persistence.
+- Dashboard, Weather and Ambient now use the saved location; local preview persists only in the browser
+  and does not write anonymously to hosted Supabase.
+- Replaced the fixed Poznań GIOŚ station with nearest-station discovery: current PM measurements within
+  50 km, visible station distance, and labelled CAMS fallback when no qualifying measurement exists.
+- Added protected weather-location settings API, database migration, PL/EN UI, unit tests for validation,
+  geocoding and station selection, plus Playwright coverage for search/persistence/geolocation.
 - Redesigned dashboard/weather for visual hierarchy: compact weather hero, emoji conditions, SVG
   temperature/precipitation charts, 7-day cards, and one compact “coming modules” strip.
 - Promoted GIOŚ measured air quality to G2 (ADR-0004): official Polish index plus hourly PM2.5/PM10

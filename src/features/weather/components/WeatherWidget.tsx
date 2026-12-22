@@ -30,7 +30,7 @@ export async function WeatherWidget({
       <div className="absolute -right-12 -top-16 h-48 w-48 rounded-full bg-accent/10 blur-3xl" />
       <div className="relative">
         <p className="text-xs font-medium uppercase tracking-wider text-foreground/45">
-          {t(`cities.${data.locationId}`)}
+          {data.locationLabel}
         </p>
         <div className="mt-4 flex items-center gap-4">
           <span className="text-5xl" aria-hidden>

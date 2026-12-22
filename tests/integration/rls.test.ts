@@ -112,6 +112,31 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_ANON_KEY)(
       expect(data).toHaveLength(0);
     });
 
+    it("lets only the owner update weather location preferences", async () => {
+      const ownerUpdate = await ownerClient
+        .from("owner_profile")
+        .update({
+          weather_location_source: "manual",
+          weather_location_label: "Synthetic Test City",
+          weather_latitude: 51.1,
+          weather_longitude: 17.03,
+          weather_timezone: "Europe/Warsaw",
+          weather_country_code: "PL",
+        })
+        .select("weather_location_label");
+      expect(ownerUpdate.error).toBeNull();
+      expect(ownerUpdate.data).toEqual([
+        { weather_location_label: "Synthetic Test City" },
+      ]);
+
+      const intruderUpdate = await intruderClient
+        .from("owner_profile")
+        .update({ weather_location_label: "Forbidden Change" })
+        .select("weather_location_label");
+      expect(intruderUpdate.error).toBeNull();
+      expect(intruderUpdate.data).toHaveLength(0);
+    });
+
     it("lets the owner create and read their own integration_connections row", async () => {
       const ownerUser = await ownerClient.auth.getUser();
       const ownerId = ownerUser.data.user?.id;

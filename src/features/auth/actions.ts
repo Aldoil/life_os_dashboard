@@ -1,12 +1,19 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { cookies, headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { serverEnv } from "@/lib/env";
+import { PASSWORD_RECOVERY_COOKIE } from "./redirects";
 import {
   signInSchema,
   mfaChallengeSchema,
+  passwordResetRequestSchema,
+  updatePasswordSchema,
   type SignInActionState,
   type MfaActionState,
+  type PasswordResetRequestState,
+  type UpdatePasswordState,
 } from "./schemas";
 
 /**
@@ -45,7 +52,7 @@ export async function signInAction(
     return { status: "error", errorKey: "invalidCredentials" };
   }
 
-  if (data.user.id !== process.env.OWNER_USER_ID) {
+  if (data.user.id !== serverEnv().OWNER_USER_ID) {
     await supabase.auth.signOut();
     return { status: "error", errorKey: "accessDenied" };
   }
@@ -93,6 +100,125 @@ export async function signInAction(
     factorId: verifiedTotp.id,
     challengeId: challengeData.id,
   };
+}
+
+export async function requestPasswordResetAction(
+  _prevState: PasswordResetRequestState,
+  formData: FormData,
+): Promise<PasswordResetRequestState> {
+  const parsed = passwordResetRequestSchema.safeParse({
+    email: formData.get("email"),
+    locale: formData.get("locale"),
+  });
+  if (!parsed.success) {
+    return { status: "error", errorKey: "invalidEmail" };
+  }
+
+  const origin = await requestOrigin();
+  if (!origin) {
+    return { status: "error", errorKey: "genericError" };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(
+    parsed.data.email,
+    {
+      redirectTo: `${origin}/${parsed.data.locale}/update-password`,
+    },
+  );
+
+  if (error) {
+    if (
+      error.code === "over_email_send_rate_limit" ||
+      error.status === 429
+    ) {
+      return { status: "error", errorKey: "emailRateLimited" };
+    }
+    console.error("password reset request failed", {
+      status: error.status,
+      code: error.code,
+    });
+    return { status: "error", errorKey: "genericError" };
+  }
+
+  // Supabase deliberately returns the same outcome for unknown addresses.
+  return { status: "success" };
+}
+
+export async function updatePasswordAction(
+  _prevState: UpdatePasswordState,
+  formData: FormData,
+): Promise<UpdatePasswordState> {
+  const input = {
+    password: formData.get("password"),
+    confirmPassword: formData.get("confirmPassword"),
+    locale: formData.get("locale"),
+  };
+  const parsed = updatePasswordSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      status: "error",
+      errorKey:
+        input.password !== input.confirmPassword
+          ? "passwordsDoNotMatch"
+          : "invalidPassword",
+    };
+  }
+
+  const supabase = await createClient();
+  const cookieStore = await cookies();
+  if (cookieStore.get(PASSWORD_RECOVERY_COOKIE)?.value !== "1") {
+    return { status: "error", errorKey: "recoverySessionExpired" };
+  }
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+  if (
+    userError ||
+    !user ||
+    user.id !== serverEnv().OWNER_USER_ID
+  ) {
+    await supabase.auth.signOut();
+    return { status: "error", errorKey: "recoverySessionExpired" };
+  }
+
+  const { error: updateError } = await supabase.auth.updateUser({
+    password: parsed.data.password,
+  });
+  if (updateError) {
+    return { status: "error", errorKey: "genericError" };
+  }
+
+  await supabase.auth.signOut({ scope: "global" });
+  cookieStore.delete(PASSWORD_RECOVERY_COOKIE);
+  redirect(`/${parsed.data.locale}/login?passwordUpdated=1`);
+}
+
+async function requestOrigin(): Promise<string | null> {
+  const requestHeaders = await headers();
+  const rawOrigin = requestHeaders.get("origin");
+  if (rawOrigin) {
+    try {
+      const origin = new URL(rawOrigin);
+      if (origin.protocol === "http:" || origin.protocol === "https:") {
+        return origin.origin;
+      }
+    } catch {
+      return null;
+    }
+  }
+
+  const host =
+    requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
+  if (!host) return null;
+  const protocol = requestHeaders.get("x-forwarded-proto") ?? "http";
+  if (protocol !== "http" && protocol !== "https") return null;
+  try {
+    return new URL(`${protocol}://${host}`).origin;
+  } catch {
+    return null;
+  }
 }
 
 /**

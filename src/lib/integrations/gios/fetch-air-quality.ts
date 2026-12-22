@@ -3,29 +3,24 @@ import "server-only";
 import {
   giosAqIndexResponseSchema,
   giosDataResponseSchema,
+  giosSensorListResponseSchema,
+  giosStationListResponseSchema,
   type GiosMeasurement,
 } from "./schemas";
+import {
+  findNearbyGiosStations,
+  type GiosStation,
+} from "./station-selection";
 
-const GIOS_BASE = "https://api.gios.gov.pl/pjp-api/v1/rest/data/getData";
-const GIOS_INDEX_BASE = "https://api.gios.gov.pl/pjp-api/v1/rest/aqindex/getIndex";
+const GIOS_API = "https://api.gios.gov.pl/pjp-api/v1/rest";
 const FETCH_TIMEOUT_MS = 10_000;
-
-/**
- * Verified against the official GIOŚ v1 API on 2026-12-22.
- * Station: WpPoznDabrow — Poznań, ul. Dąbrowskiego 169.
- * Automatic one-hour PM10 and PM2.5 measurements.
- */
-const POZNAN_DABROWSKIEGO = {
-  stationId: 944,
-  stationName: "Poznań, ul. Dąbrowskiego",
-  stationCode: "WpPoznDabrow",
-  pm10SensorId: 6085,
-  pm25SensorId: 20176,
-} as const;
+const STATION_CACHE_SECONDS = 24 * 60 * 60;
+const MAX_STATION_DISTANCE_KM = 50;
 
 export type GiosAirQuality = {
   stationName: string;
   stationCode: string;
+  stationDistanceKm: number;
   observedAt: string | null;
   pm10: number | null;
   pm25: number | null;
@@ -35,23 +30,69 @@ export type GiosAirQuality = {
   isVerifiedMeasurement: true;
 };
 
-async function fetchSensor(sensorId: number): Promise<GiosMeasurement[]> {
+async function fetchJson(url: string, revalidate?: number): Promise<unknown> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
-    const response = await fetch(`${GIOS_BASE}/${sensorId}`, {
+    const response = await fetch(url, {
       signal: controller.signal,
-      cache: "no-store",
+      ...(revalidate == null
+        ? { cache: "no-store" as const }
+        : { next: { revalidate } }),
       headers: { Accept: "application/ld+json, application/json" },
     });
     if (!response.ok) {
       throw new Error(`GIOŚ HTTP ${response.status}`);
     }
-    const json: unknown = await response.json();
-    return giosDataResponseSchema.parse(json)["Lista danych pomiarowych"];
+    return response.json();
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function fetchStations(): Promise<GiosStation[]> {
+  const json = await fetchJson(
+    `${GIOS_API}/station/findAll?size=500`,
+    STATION_CACHE_SECONDS,
+  );
+  const stations =
+    giosStationListResponseSchema.parse(json)["Lista stacji pomiarowych"];
+  return stations.map((station) => ({
+    id: station["Identyfikator stacji"],
+    code: station["Kod stacji"],
+    name: station["Nazwa stacji"],
+    latitude: station["WGS84 φ N"],
+    longitude: station["WGS84 λ E"],
+  }));
+}
+
+async function fetchPmSensorIds(stationId: number): Promise<{
+  pm10: number | null;
+  pm25: number | null;
+}> {
+  const json = await fetchJson(
+    `${GIOS_API}/station/sensors/${stationId}?size=100`,
+    STATION_CACHE_SECONDS,
+  );
+  const sensors =
+    giosSensorListResponseSchema.parse(json)[
+      "Lista stanowisk pomiarowych dla podanej stacji"
+    ];
+  return {
+    pm10:
+      sensors.find((sensor) => sensor["Wskaźnik - kod"] === "PM10")?.[
+        "Identyfikator stanowiska"
+      ] ?? null,
+    pm25:
+      sensors.find((sensor) => sensor["Wskaźnik - kod"] === "PM2.5")?.[
+        "Identyfikator stanowiska"
+      ] ?? null,
+  };
+}
+
+async function fetchSensor(sensorId: number): Promise<GiosMeasurement[]> {
+  const json = await fetchJson(`${GIOS_API}/data/getData/${sensorId}`);
+  return giosDataResponseSchema.parse(json)["Lista danych pomiarowych"];
 }
 
 function latestValue(
@@ -64,54 +105,66 @@ function latestValue(
   };
 }
 
-async function fetchOfficialIndex(): Promise<{
+async function fetchOfficialIndex(stationId: number): Promise<{
   index: number | null;
   category: string | null;
 }> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-  try {
-    const response = await fetch(
-      `${GIOS_INDEX_BASE}/${POZNAN_DABROWSKIEGO.stationId}`,
-      {
-        signal: controller.signal,
-        cache: "no-store",
-        headers: { Accept: "application/ld+json, application/json" },
-      },
-    );
-    if (!response.ok) {
-      throw new Error(`GIOŚ index HTTP ${response.status}`);
-    }
-    const json: unknown = await response.json();
-    const parsed = giosAqIndexResponseSchema.parse(json).AqIndex;
-    return {
-      index: parsed["Wartość indeksu"],
-      category: parsed["Nazwa kategorii indeksu"],
-    };
-  } finally {
-    clearTimeout(timer);
-  }
+  const json = await fetchJson(`${GIOS_API}/aqindex/getIndex/${stationId}`);
+  const parsed = giosAqIndexResponseSchema.parse(json).AqIndex;
+  return {
+    index: parsed["Wartość indeksu"],
+    category: parsed["Nazwa kategorii indeksu"],
+  };
 }
 
-export async function fetchPoznanGiosAirQuality(): Promise<GiosAirQuality> {
-  const [pm10Values, pm25Values, officialIndex] = await Promise.all([
-    fetchSensor(POZNAN_DABROWSKIEGO.pm10SensorId),
-    fetchSensor(POZNAN_DABROWSKIEGO.pm25SensorId),
-    fetchOfficialIndex().catch(() => ({ index: null, category: null })),
-  ]);
+export async function fetchNearestGiosAirQuality(
+  latitude: number,
+  longitude: number,
+): Promise<GiosAirQuality | null> {
+  const stations = findNearbyGiosStations(
+    await fetchStations(),
+    latitude,
+    longitude,
+    MAX_STATION_DISTANCE_KM,
+  );
 
-  const pm10 = latestValue(pm10Values);
-  const pm25 = latestValue(pm25Values);
+  for (const station of stations) {
+    const sensorIds = await fetchPmSensorIds(station.id).catch(() => null);
+    if (!sensorIds || (sensorIds.pm10 == null && sensorIds.pm25 == null)) {
+      continue;
+    }
 
-  return {
-    stationName: POZNAN_DABROWSKIEGO.stationName,
-    stationCode: POZNAN_DABROWSKIEGO.stationCode,
-    observedAt: pm25.observedAt ?? pm10.observedAt,
-    pm10: pm10.value,
-    pm25: pm25.value,
-    index: officialIndex.index,
-    category: officialIndex.category,
-    source: "GIOŚ",
-    isVerifiedMeasurement: true,
-  };
+    const [pm10Values, pm25Values, officialIndex] = await Promise.all([
+      sensorIds.pm10 == null
+        ? Promise.resolve([])
+        : fetchSensor(sensorIds.pm10).catch(() => []),
+      sensorIds.pm25 == null
+        ? Promise.resolve([])
+        : fetchSensor(sensorIds.pm25).catch(() => []),
+      fetchOfficialIndex(station.id).catch(() => ({
+        index: null,
+        category: null,
+      })),
+    ]);
+    const pm10 = latestValue(pm10Values);
+    const pm25 = latestValue(pm25Values);
+    if (pm10.value == null && pm25.value == null) {
+      continue;
+    }
+
+    return {
+      stationName: station.name,
+      stationCode: station.code,
+      stationDistanceKm: station.distanceKm,
+      observedAt: pm25.observedAt ?? pm10.observedAt,
+      pm10: pm10.value,
+      pm25: pm25.value,
+      index: officialIndex.index,
+      category: officialIndex.category,
+      source: "GIOŚ",
+      isVerifiedMeasurement: true,
+    };
+  }
+
+  return null;
 }

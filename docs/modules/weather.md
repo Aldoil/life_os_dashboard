@@ -4,4 +4,12 @@ Open-Meteo forecast; GIOŚ measured PM2.5/PM10 + official Polish index for Pozna
 
 Outdoor conditions: match scheduled outdoor workout location (default city if not specified, labeled) and local start hour to forecast valid time. If no start/time/forecast coverage, show unavailable. Show temperature, rain probability, wind/gust and AQI; descriptive rules with thresholds clearly documented/configurable, not safety guarantees. No official severe warning claims unless official warning source integrated. Never present model AQ as measured. Forecast horizon and issued date labeled.
 
-Acceptance: 2 cities, hourly chart, daily table, AQ source/scale, timezone, DST, past/future workout outside horizon, missing model field, stale cache, weather provider failure. Weather accessible independent of sport.
+Road conditions: a separate Open-Meteo ECMWF model forecast uses surface temperature, precipitation type,
+precipitation, snowfall and gusts. Deterministic labels and thresholds are recorded in ADR-0006. It is not
+a road-station measurement or safety guarantee. Missing fields remain unknown and this optional request
+must not fail the main weather response. Actual GDDKiA DATEX II conditions are deferred until registered
+client-certificate access is available.
+
+Acceptance: 2 cities, hourly chart, daily table, AQ source/scale, timezone, DST, road model source/time and
+null fallback, past/future workout outside horizon, missing model field, stale cache, weather provider
+failure. Weather accessible independent of sport.
