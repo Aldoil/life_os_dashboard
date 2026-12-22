@@ -4,6 +4,10 @@ All notable decisions and deliverables per gate are recorded here, newest first.
 `docs/08_ROADMAP.md` for gate scope and `docs/IMPLEMENTATION_STATUS.md` for current status/blockers.
 
 ## [G2] 2026-12-22 — Dashboard workspace, Ambient, Open-Meteo weather (in progress)
+- Redesigned dashboard/weather for visual hierarchy: compact weather hero, emoji conditions, SVG
+  temperature/precipitation charts, 7-day cards, and one compact “coming modules” strip.
+- Promoted GIOŚ measured air quality to G2 (ADR-0004): official Polish index plus hourly PM2.5/PM10
+  from verified Poznań Dąbrowskiego station; CAMS remains a labelled fallback.
 - Open-Meteo forecast + CAMS air-quality adapter (`src/lib/integrations/open-meteo/`), `GET /api/v1/weather`.
 - Workspace overview grid: live weather widget + explicit unavailable tiles for G3–G7 modules.
 - Weather detail page (current, hourly, daily, AQI model) with required attributions.

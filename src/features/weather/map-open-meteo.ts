@@ -21,7 +21,9 @@ function latestAirQualityIndex(
       pm25: null,
       pm10: null,
       observedAt: null,
-      isModelForecast: true,
+      dataKind: "model",
+      stationName: null,
+      category: null,
     };
   }
 
@@ -38,7 +40,9 @@ function latestAirQualityIndex(
     pm25: hourly.pm2_5?.[last] ?? null,
     pm10: hourly.pm10?.[last] ?? null,
     observedAt: hourly.time[last] ?? null,
-    isModelForecast: true,
+    dataKind: "model",
+    stationName: null,
+    category: null,
   };
 }
 

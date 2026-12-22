@@ -160,6 +160,16 @@ sub-indices, PM10/PM2.5/CO/NO2/SO2/O3/pollen/UV, hourly resolution, up to 7-day 
 CAMS European domain resolution ~11km from Oct 2023 onward, global domain from Aug 2022. Attribution to CAMS
 + Open-Meteo is mandatory in the UI (footer/about), not just internal docs.
 
+### 10b. GIOŚ — measured air quality (promoted to G2 by ADR-0004)
+`provider=GIOŚ | feature=measured PM2.5/PM10 + Polish AQ index | url=https://powietrze.gios.gov.pl/pjp/content/api | checked_on=2026-12-22 | access_state=verified_public + live-read verified | cost=free | fallback=Open-Meteo/CAMS model`
+
+Official v1 endpoints and live responses were verified for Poznań station `WpPoznDabrow` (ID 944):
+automatic hourly PM10 sensor 6085, PM2.5 sensor 20176, and the official Polish station index. The
+pre-2025 endpoint family is retired; only `/pjp-api/v1/rest/...` is used. Current measurements are
+preliminary and may be corrected after GIOŚ verification. The UI must identify the station and never
+present CAMS model output as a measured value. Limits published by GIOŚ: current-data/index services
+1500 requests/min; metadata/archival services can be as low as 2 requests/min.
+
 ## 11. Hosting — Vercel Hobby + Supabase Free
 `provider=Vercel | feature=hosting+cron | url=https://vercel.com/docs/cron-jobs/usage-and-pricing | checked_on=2026-12-21 | access_state=verified_public`
 `provider=Supabase | feature=Postgres+Auth | url=https://supabase.com/pricing | checked_on=2026-12-21 | access_state=verified_public`

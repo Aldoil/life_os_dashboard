@@ -22,7 +22,7 @@ export default async function AmbientPage({
     ? tWeather("unavailable")
     : summaryKey === "unknownCondition"
       ? tWeather("unknownCondition")
-      : tWeather(summaryKey as "codes.0");
+      : tWeather(summaryKey);
 
   return (
     <AmbientShell

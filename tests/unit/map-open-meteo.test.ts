@@ -59,6 +59,6 @@ describe("mapOpenMeteoToSnapshot", () => {
 
     expect(snapshot.airQuality.index).toBe(55);
     expect(snapshot.airQuality.scale).toBe("european_aqi");
-    expect(snapshot.airQuality.isModelForecast).toBe(true);
+    expect(snapshot.airQuality.dataKind).toBe("model");
   });
 });

@@ -48,7 +48,8 @@
     "gateLabel": "Gate {gate}",
     "workspaceTitle": "Overview",
     "lastSync": "Last sync",
-    "lastSyncNone": "No external modules synced yet."
+    "lastSyncNone": "No external modules synced yet.",
+    "comingNext": "Coming next"
   },
   "weather": {
     "title": "Weather",
@@ -59,9 +60,15 @@
     "feelsLike": "Feels like",
     "humidity": "Humidity",
     "wind": "Wind",
-    "hourly": "Hourly (24 h)",
+    "hourly": "Next 24 hours",
+    "nextHours": "Next hours",
+    "chartLegend": "Temperature · blue bars indicate precipitation chance",
     "daily": "7 days",
-    "airQuality": "Air quality (model)",
+    "airQuality": "Air quality",
+    "airShort": "Air",
+    "airUnknown": "No current index",
+    "aqMeasured": "Measured hourly value · {station}. GIOŚ may verify the readings later.",
+    "sourceShort": "Weather: {weather} · air: GIOŚ",
     "aqiLabel": "AQI",
     "aqiEuropean": "European",
     "aqiUs": "US",
@@ -69,6 +76,17 @@
     "attributionForecast": "Forecast data: Open-Meteo (CC BY 4.0).",
     "attributionAirQuality": "Air quality: Open-Meteo Air Quality API / CAMS.",
     "cities": { "poznan": "Poznan" },
+    "condition": {
+      "clear": "Clear",
+      "mainlyClear": "Mainly clear",
+      "partlyCloudy": "Partly cloudy",
+      "overcast": "Overcast",
+      "fog": "Fog",
+      "drizzle": "Drizzle",
+      "rain": "Rain",
+      "snow": "Snow",
+      "storm": "Thunderstorm"
+    },
     "codes": {
       "0": "Clear sky",
       "1": "Mainly clear",
@@ -91,7 +109,7 @@
   "ambient": {
     "privacyBanner": "Privacy mode — no balances or calendar titles",
     "exit": "Exit to workspace",
-    "aqi": "AQI (model)",
+    "aqi": "Air quality index",
     "wakeLockUnavailable": "Wake Lock unavailable — lengthen iPad auto-lock in Settings if needed."
   },
   "settings": {

@@ -37,9 +37,10 @@ test logowania, MFA, RLS i sesji na urządzeniach właściciela.
 
 ### G2 — Dashboard + Weather (w toku)
 
-- [x] Workspace: siatka widgetów; pogoda na żywo (Open-Meteo), pozostałe moduły ze stanem „brak danych” + bramka.
+- [x] Workspace: czysty weather hero + wykres 12 h; przyszłe moduły w jednym kompaktowym pasku.
 - [x] Ambient: duży zegar, miasto/temp/AQI (model), banner prywatności, wake lock best-effort.
-- [x] Open-Meteo forecast + air quality, źródło/czas aktualizacji, atrybucje CC BY / CAMS.
+- [x] Open-Meteo forecast + GIOŚ rzeczywiste PM2.5/PM10 i Polski indeks (ADR-0004);
+  CAMS wyłącznie jako oznaczony fallback.
 - [x] `GET /api/v1/weather?locationId=poznan` z meta `source` / `asOf` / `status`.
 - [x] Podstawowe ustawienia (G2): Poznań, Europe/Warsaw, poniedziałek, metryczne (read-only UI).
 - [x] `manifest.webmanifest` + metadata PWA.

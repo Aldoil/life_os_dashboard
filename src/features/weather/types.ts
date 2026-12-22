@@ -37,7 +37,9 @@ export type AirQualitySnapshot = {
   pm25: number | null;
   pm10: number | null;
   observedAt: string | null;
-  isModelForecast: true;
+  dataKind: "measurement" | "model";
+  stationName: string | null;
+  category: string | null;
 };
 
 export type WeatherSnapshot = {

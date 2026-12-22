@@ -48,7 +48,8 @@
     "gateLabel": "Bramka {gate}",
     "workspaceTitle": "Przegląd",
     "lastSync": "Ostatnia synchronizacja",
-    "lastSyncNone": "Jeszcze nie synchronizowano modułów zewnętrznych."
+    "lastSyncNone": "Jeszcze nie synchronizowano modułów zewnętrznych.",
+    "comingNext": "Kolejne moduły"
   },
   "weather": {
     "title": "Pogoda",
@@ -59,9 +60,15 @@
     "feelsLike": "Odczuwalna",
     "humidity": "Wilgotność",
     "wind": "Wiatr",
-    "hourly": "Godzinowa (24 h)",
+    "hourly": "Najbliższe 24 godziny",
+    "nextHours": "Najbliższe godziny",
+    "chartLegend": "Temperatura · niebieskie słupki oznaczają ryzyko opadów",
     "daily": "7 dni",
-    "airQuality": "Jakość powietrza (model)",
+    "airQuality": "Jakość powietrza",
+    "airShort": "Powietrze",
+    "airUnknown": "Brak bieżącego indeksu",
+    "aqMeasured": "Rzeczywisty pomiar godzinowy · {station}. Dane mogą zostać później zweryfikowane przez GIOŚ.",
+    "sourceShort": "Pogoda: {weather} · powietrze: GIOŚ",
     "aqiLabel": "AQI",
     "aqiEuropean": "Europejski",
     "aqiUs": "US",
@@ -69,6 +76,17 @@
     "attributionForecast": "Dane prognozy: Open-Meteo (CC BY 4.0).",
     "attributionAirQuality": "Jakość powietrza: Open-Meteo Air Quality API / CAMS.",
     "cities": { "poznan": "Poznań" },
+    "condition": {
+      "clear": "Bezchmurnie",
+      "mainlyClear": "Przeważnie pogodnie",
+      "partlyCloudy": "Częściowe zachmurzenie",
+      "overcast": "Pochmurno",
+      "fog": "Mgła",
+      "drizzle": "Mżawka",
+      "rain": "Deszcz",
+      "snow": "Śnieg",
+      "storm": "Burza"
+    },
     "codes": {
       "0": "Bezchmurnie",
       "1": "Przeważnie bezchmurnie",
@@ -91,7 +109,7 @@
   "ambient": {
     "privacyBanner": "Tryb prywatny — bez kwot i tytułów kalendarza",
     "exit": "Wyjdź do workspace",
-    "aqi": "AQI (model)",
+    "aqi": "Indeks jakości powietrza",
     "wakeLockUnavailable": "Wake Lock niedostępny — ustaw dłuższy auto-blok ekranu w iPadzie, jeśli potrzebujesz."
   },
   "settings": {

@@ -5,7 +5,9 @@ test("weather page renders live forecast or a clear unavailable state", async ({
 }) => {
   const response = await page.goto("/pl/weather");
   expect(response?.status()).toBe(200);
-  await expect(page.getByRole("heading", { name: "Pogoda" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Najbliższe 24 godziny" }),
+  ).toBeVisible();
 
   const attribution = page.getByText(/Open-Meteo/i);
   const unavailable = page.getByText(/Pogoda jest chwilowo niedostępna/i);
