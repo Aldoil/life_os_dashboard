@@ -11,6 +11,8 @@ All notable decisions and deliverables per gate are recorded here, newest first.
 - Added `docs/BUILD_PLAN.md`, a single followable checklist for G1–G9 including owner inputs,
   secret-handling rules and pending decisions; linked it from `README.md`.
 - Documented the local-preview exception in `docs/08_ROADMAP.md`; it does not relax production auth/RLS.
+- Added ADR-0003: owner-approved deferral of hosted Supabase provisioning, first TOTP enrollment and final
+  live auth/RLS validation to G9; G2–G8 remain synthetic/local-preview only until then.
 
 ## [G1] 2026-12-21 — Foundation: Next.js app, PL/EN routing, auth+MFA+RLS, shell, CI, fixtures
 - Scaffolded the real Next.js 16 / React 19 / TypeScript strict app at the repo root (pinned versions,

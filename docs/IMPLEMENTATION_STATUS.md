@@ -187,11 +187,10 @@ auth/MFA/RLS, tokens, shell, CI, fixtures.
   the Node/TypeScript/Tailwind/cacheComponents/middleware-to-proxy deviations from the G0 prediction, plus
   two additional dependencies (`@date-fns/tz`, `otpauth`) not foreseen in the original architecture doc.
 
-**Next gate proposed: G2 Dashboard + Weather.** Before starting it, the owner should ideally: (1) run
-`supabase start` + `pnpm test:integration` on a non-Rosetta machine (or push to trigger the `database` CI
-job) to get a real pass/fail on the RLS tests; (2) provision a real (or real-local) owner account with TOTP
-enrolled and confirm an actual sign-in end to end; (3) review the open stack-version items in ADR-0002.
-None of these strictly block starting G2's UI work, but they should happen before G1 is marked **accepted**.
+**Next gate proposed: G2 Dashboard + Weather.** By explicit owner decision (ADR-0003), hosted Supabase
+provisioning, first-owner TOTP enrollment and final live auth/RLS validation are deferred to G9. G2–G8 may
+be reviewed through the development-only local preview with synthetic data; no live provider may be
+connected in that mode. The `database` CI job should still be observed and fixed if needed now.
 **Stopping here for owner review, per `AGENTS.md`.**
 
 ## G2–G9

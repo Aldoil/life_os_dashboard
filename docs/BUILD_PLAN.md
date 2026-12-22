@@ -17,12 +17,10 @@ zatwierdzonego magazynu sekretów.
 - [x] Testy unit, E2E, build i workflow CI.
 - [x] Lokalny podgląd UI bez logowania, dostępny wyłącznie w `next dev` przez
   `LIFE_OS_LOCAL_PREVIEW=true`, stale oznaczony i bez danych live.
+- [x] Decyzja właściciela: aktywację realnego konta Supabase, enrollment TOTP i końcowy test
+  logowania odłożyć do G9; kod auth/RLS pozostaje w fundamencie i jest domyślnie aktywny poza
+  lokalnym podglądem.
 - [ ] Sprawdzić workflow CI w PR.
-- [ ] Dodać pierwszy enrollment TOTP (QR) dla konta właściciela.
-- [ ] Przejść z wycofywanych nazw kluczy Supabase `anon` / `service_role` na
-  `publishable` / `secret`.
-- [ ] Podłączyć projekt Supabase właściciela, uruchomić migracje i prawdziwy test RLS.
-- [ ] Potwierdzić logowanie właściciela i odrzucenie drugiego użytkownika.
 - [ ] Akceptacja właściciela — dopiero wtedy G2.
 
 Tryb lokalnego podglądu nie usuwa zabezpieczeń produktu. Pełna autoryzacja pozostaje domyślna
@@ -97,7 +95,12 @@ struktury eksportu XTB, bez realnych kwot/pozycji w repo lub czacie.
 
 ### G9 — Release
 
-- [ ] Ponownie włączyć i zweryfikować pełny login/MFA/RLS na docelowym środowisku.
+- [ ] Przejść z wycofywanych nazw kluczy Supabase `anon` / `service_role` na
+  `publishable` / `secret`.
+- [ ] Podłączyć prywatny projekt Supabase właściciela i uruchomić migracje.
+- [ ] Dodać pierwszy enrollment TOTP (QR) dla konta właściciela.
+- [ ] Wyłączyć lokalny preview i zweryfikować pełny login/MFA/RLS, w tym odrzucenie drugiego
+  użytkownika, na docelowym środowisku.
 - [ ] Bezpieczny deployment po osobnej zgodzie właściciela.
 - [ ] Backup/restore, limity, monitoring i runbook incydentów.
 - [ ] Rzeczywisty test iPad/iPhone/Mac oraz zainstalowanej PWA.
