@@ -1,0 +1,20 @@
+# Markets — watchlist and actual portfolio (P0)
+
+No XTB API, no orders or recommendations. Manual ledger and reviewed XTB CSV import. Provider abstraction for market prices. Initial candidates: AFRM, AAPL, AMZN, NVDA, AMD, AVGO, TSM; S&P 500, Nasdaq 100, WIG20, mWIG40 (assumption: user meant mid-cap mWIG40), gold, silver, semiconductor ETF/benchmark. US proxy tickers optional monitoring only, never silently replace index or owned UCITS fund. Exact ISIN, exchange/MIC, currency and provider symbol of held ETFs verified with statement. No actual holdings assumed.
+
+| Screen | Content |
+|---|---|
+| Overview | Index groups, selected quotes/change, portfolio valuation, data freshness |
+| Watchlist | Add/remove/reorder by group, search, symbol/exchange/currency, daily/YTD changes if data supports |
+| Instrument | Line/candlestick charts, 1D (only if intraday), 1W/1M/3M/6M/1Y/MAX, OHLCV, high/low, delay/as-of, company metadata if licensed |
+| Portfolio | Holdings, quantity, average/lot cost, current price, PLN value, unrealized/realized gain, dividends and cash movements, allocation, history if reliable |
+| News (P1) | Public/provider licensed headlines + outbound links, date/source; no full article scraping; earnings/alerts P1 if permitted |
+
+## Quote coverage & frequency
+Start daily end-of-day for watchlist; optional 30-min refresh for selected US instruments, stagger under 8/min and 800/day credits after actual per-request weights validated. Exchange timezone/calendar (holidays and DST) not local device date. Display close vs delayed vs real-time label per provider, last observed quote. No invented intraday. Polish index/UCITS/metals unsupported -> unavailable or manually entered dated reference prices; user may choose a clearly labeled proxy explicitly. Store only data and history permitted by license. No Stooq scraping without permission.
+
+## Ledger and valuation
+Event types buy/sell/dividend/fee/deposit/withdrawal/split/opening_balance. CSV column mapping preview, broker event ID or reviewed fingerprint dedup, quantities fractional, original currency, execution timestamp, fees and cash effects. Do not infer holdings or initial capital from incomplete exports; allow opening balance with marked cost basis unknown. Long-only cash portfolio first; unsupported CFD, leverage or short positions flag for manual handling, not false accounting. For buys: lot cost = gross purchase + attributable fee, convert with trade date FX if settlement PLN absent. FIFO for analytical realized P/L (not tax advice); sells reduce lots, realized P/L = net proceeds minus allocated cost. Dividends net/gross distinguish if known, fees not double counted. Splits adjust quantity and unit cost without gain; unsupported corporate actions flag manual correction. Holdings qty=sum buys/sells adjusted for splits; disallow negative holdings unless explicit supported feature later. Current value = quantity * latest valid quote * valuation-date FX. Cash = opening cash + deposits - withdrawals - purchases + sales + dividends - fees (avoid subtracting fees included in net amounts). For multi-currency use per-currency ledger. P/L in PLN uses historical FX for cost and current FX for value. Missing basis -> no P/L; missing prices -> known subtotal plus missing list, no full value claim. No percentage return if denominator absent/zero; distinguish simple position return from portfolio return. P1 time-weighted return with external cash flows and complete historical snapshots; otherwise no misleading all-time percentage. No tax calculations.
+
+## Acceptance
+Exact held instrument identity and quote test, XTB export mapping privately reviewed. Tests: fractional buy/sell FIFO, fees, dividend, deposit/withdrawal not gain, split, historical FX, missing FX/quote/basis, duplicate import, exchange holiday, unsupported CFD. Example synthetic buy 2 shares at 100 USD + fee 2 USD, sell 1 at 120 USD with fee 1 USD => remaining cost 101 USD, realized P/L 18 USD before FX. Compare positions and cash against broker statement, reconcile discrepancies; no account secrets. Charts and quotes clearly label delay and source.

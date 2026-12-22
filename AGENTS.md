@@ -1,0 +1,10 @@
+# LIFE OS — instructions for coding agents
+
+Read README, product, architecture, data model, API contracts, security and roadmap before editing. Read the relevant module spec. Deliver one gate at a time; stop after reporting validation, risks and manual setup needed. Do not generate the entire product at once.
+
+- TypeScript strict; modular monolith; PostgreSQL/Supabase migrations; Next.js App Router; PL/EN UI with translation keys. Keep business logic out of React components. No new dependencies without rationale and compatibility check. Pin compatible stable versions and commit lockfile.
+- Single private user. Authentication and RLS are mandatory from foundation; admin/service key server-only; owner checks on every route; integrations use server-only credentials. No live secrets, real account samples, PII or employer data in prompts, fixtures, logs or Git. Use synthetic fixtures. Do not request real credentials in chat.
+- Never invent upstream endpoints or assume data availability. Verify official docs and discovery evidence. Disable integrations until configured. No scraping or unofficial login emulation, no trading or bank writes, no external calendar writes in v1, no embedded AI API. Respect provider terms and retention; Strava disabled by default; no Strava-derived AI export.
+- Every metric must have units, source, timestamp, missing/stale state. Unknown != zero. Idempotent imports/sync, deduplication, cursor/checkpoints, retries with limits, safe errors. Never fake live data; demo mode visibly labeled and isolated.
+- Run lint, typecheck, unit and relevant Playwright tests. Add regression tests for new logic. Do not claim tests passed without running. Report exact commands/results and known limitations. No production deployment or paid subscriptions without owner's explicit approval.
+- Maintain CHANGELOG.md and docs/IMPLEMENTATION_STATUS.md with gate status, decisions, test evidence, blockers and next gate. Do not silently relax acceptance criteria.

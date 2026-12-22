@@ -1,0 +1,41 @@
+import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { requireOwnerSession } from "@/lib/auth/session";
+import { AppShell } from "@/components/dashboard/AppShell";
+
+export default async function AppLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+
+  await requireOwnerSession(() => {
+    // Any non-"ok" outcome (unauthenticated, mfa not yet completed, or a
+    // non-owner session) sends the request back to /login. There is no
+    // separate "forbidden" page: showing one would confirm to an
+    // unauthorized caller that *something* exists behind it.
+    redirect(`/${locale}/login`);
+  });
+
+  const t = await getTranslations("nav");
+
+  const navItems = [
+    { href: `/${locale}`, label: t("overview") },
+    { href: `/${locale}/ambient`, label: t("ambient") },
+    { href: `/${locale}/sport`, label: t("sport") },
+    { href: `/${locale}/planner`, label: t("planner") },
+    { href: `/${locale}/finance`, label: t("finance") },
+    { href: `/${locale}/markets`, label: t("markets") },
+    { href: `/${locale}/weather`, label: t("weather") },
+    { href: `/${locale}/settings`, label: t("settings") },
+  ];
+
+  return (
+    <AppShell locale={locale} navItems={navItems}>
+      {children}
+    </AppShell>
+  );
+}

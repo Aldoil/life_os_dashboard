@@ -1,0 +1,41 @@
+{
+  "common": {
+    "appName": "LIFE OS",
+    "loading": "Loading…",
+    "unknown": "Unknown",
+    "stale": "Stale",
+    "source": "Source",
+    "lastUpdated": "Last updated",
+    "demoMode": "Demo data — not live",
+    "save": "Save",
+    "cancel": "Cancel",
+    "signOut": "Sign out"
+  },
+  "nav": {
+    "overview": "Overview",
+    "ambient": "Ambient",
+    "sport": "Sport",
+    "planner": "Planner",
+    "finance": "Finance",
+    "markets": "Markets",
+    "weather": "Weather",
+    "settings": "Settings"
+  },
+  "auth": {
+    "signInTitle": "Sign in to LIFE OS",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "mfaTitle": "Enter your authenticator code",
+    "mfaCode": "6-digit code",
+    "verify": "Verify",
+    "invalidCredentials": "Invalid email or password.",
+    "invalidMfaCode": "Invalid or expired code.",
+    "accessDenied": "This application is restricted to a single approved owner account.",
+    "genericError": "Something went wrong. Please try again."
+  },
+  "placeholder": {
+    "gateNotice": "This module is documented in docs/08_ROADMAP.md and will be implemented in a later gate.",
+    "emptyState": "No data yet. Connect this module in Settings once its gate is implemented."
+  }
+}

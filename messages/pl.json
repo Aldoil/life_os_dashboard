@@ -1,0 +1,41 @@
+{
+  "common": {
+    "appName": "LIFE OS",
+    "loading": "Wczytywanie…",
+    "unknown": "Nieznane",
+    "stale": "Nieaktualne",
+    "source": "Źródło",
+    "lastUpdated": "Ostatnia aktualizacja",
+    "demoMode": "Dane demonstracyjne — nie na żywo",
+    "save": "Zapisz",
+    "cancel": "Anuluj",
+    "signOut": "Wyloguj"
+  },
+  "nav": {
+    "overview": "Przegląd",
+    "ambient": "Ambient",
+    "sport": "Sport",
+    "planner": "Planer",
+    "finance": "Finanse",
+    "markets": "Rynki",
+    "weather": "Pogoda",
+    "settings": "Ustawienia"
+  },
+  "auth": {
+    "signInTitle": "Zaloguj się do LIFE OS",
+    "email": "E-mail",
+    "password": "Hasło",
+    "signIn": "Zaloguj się",
+    "mfaTitle": "Podaj kod z aplikacji uwierzytelniającej",
+    "mfaCode": "Kod 6-cyfrowy",
+    "verify": "Zweryfikuj",
+    "invalidCredentials": "Nieprawidłowy e-mail lub hasło.",
+    "invalidMfaCode": "Nieprawidłowy lub wygasły kod.",
+    "accessDenied": "Ta aplikacja jest ograniczona do jednego zatwierdzonego konta właściciela.",
+    "genericError": "Coś poszło nie tak. Spróbuj ponownie."
+  },
+  "placeholder": {
+    "gateNotice": "Ten moduł jest opisany w docs/08_ROADMAP.md i zostanie zaimplementowany w kolejnej bramce.",
+    "emptyState": "Brak danych. Połącz ten moduł w Ustawieniach, gdy jego bramka zostanie zaimplementowana."
+  }
+}
