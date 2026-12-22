@@ -1,0 +1,11 @@
+{
+  "name": "LIFE OS",
+  "short_name": "LIFE OS",
+  "description": "Private life dashboard. Single owner.",
+  "start_url": "/pl",
+  "display": "standalone",
+  "background_color": "#0a0a0b",
+  "theme_color": "#0a0a0b",
+  "lang": "pl",
+  "orientation": "any"
+}

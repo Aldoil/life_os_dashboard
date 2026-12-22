@@ -20,6 +20,12 @@ export const metadata: Metadata = {
   title: "LIFE OS",
   description: "Private life dashboard. Single owner. Not a public product.",
   robots: { index: false, follow: false },
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "LIFE OS",
+  },
 };
 
 export function generateStaticParams() {

@@ -38,5 +38,67 @@
   "placeholder": {
     "gateNotice": "Ten moduł jest opisany w docs/08_ROADMAP.md i zostanie zaimplementowany w kolejnej bramce.",
     "emptyState": "Brak danych. Połącz ten moduł w Ustawieniach, gdy jego bramka zostanie zaimplementowana."
+  },
+  "dashboard": {
+    "moduleUnavailable": "Brak danych z tego modułu.",
+    "gateLabel": "Bramka {gate}",
+    "workspaceTitle": "Przegląd",
+    "lastSync": "Ostatnia synchronizacja",
+    "lastSyncNone": "Jeszcze nie synchronizowano modułów zewnętrznych."
+  },
+  "weather": {
+    "title": "Pogoda",
+    "openDetail": "Szczegóły",
+    "unavailable": "Pogoda jest chwilowo niedostępna.",
+    "unknownCondition": "Warunki nieznane",
+    "current": "Teraz",
+    "feelsLike": "Odczuwalna",
+    "humidity": "Wilgotność",
+    "wind": "Wiatr",
+    "hourly": "Godzinowa (24 h)",
+    "daily": "7 dni",
+    "airQuality": "Jakość powietrza (model)",
+    "aqiLabel": "AQI",
+    "aqiEuropean": "Europejski",
+    "aqiUs": "US",
+    "aqiModelNote": "Prognoza modelowa CAMS — nie pomiar ze stacji.",
+    "attributionForecast": "Dane prognozy: Open-Meteo (CC BY 4.0).",
+    "attributionAirQuality": "Jakość powietrza: Open-Meteo Air Quality API / CAMS.",
+    "cities": { "poznan": "Poznań" },
+    "codes": {
+      "0": "Bezchmurnie",
+      "1": "Przeważnie bezchmurnie",
+      "2": "Częściowe zachmurzenie",
+      "3": "Pochmurno",
+      "45": "Mgła",
+      "48": "Szron na mgle",
+      "51": "Mżawka słaba",
+      "53": "Mżawka umiarkowana",
+      "55": "Mżawka silna",
+      "61": "Deszcz słaby",
+      "63": "Deszcz umiarkowany",
+      "65": "Deszcz silny",
+      "71": "Śnieg słaby",
+      "73": "Śnieg umiarkowany",
+      "80": "Przelotne opady słabe",
+      "95": "Burza"
+    }
+  },
+  "ambient": {
+    "privacyBanner": "Tryb prywatny — bez kwot i tytułów kalendarza",
+    "exit": "Wyjdź do workspace",
+    "aqi": "AQI (model)",
+    "wakeLockUnavailable": "Wake Lock niedostępny — ustaw dłuższy auto-blok ekranu w iPadzie, jeśli potrzebujesz."
+  },
+  "settings": {
+    "title": "Ustawienia",
+    "basicsTitle": "Podstawowe",
+    "defaultCity": "Domyślne miasto pogody",
+    "timezone": "Strefa czasowa",
+    "weekStart": "Początek tygodnia",
+    "units": "Jednostki",
+    "monday": "Poniedziałek",
+    "metric": "Metryczne",
+    "g2Note": "Więcej preferencji (widgety, integracje) w kolejnych bramkach."
   }
 }

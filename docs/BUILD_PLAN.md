@@ -27,7 +27,7 @@ zatwierdzonego magazynu sekretów.
 - [x] Połączyć CLI z projektem i uruchomić migracje na chmurze (`supabase db push --remote`);
   `20261221220000_init_owner_and_connections.sql` zastosowana na projekcie hostowanym (2026-12-22).
 - [ ] Sprawdzić workflow CI w PR.
-- [ ] Akceptacja właściciela — dopiero wtedy G2.
+- [ ] Akceptacja właściciela — dopiero wtedy G2 (w toku na branchu `g2-dashboard-weather`).
 
 Tryb lokalnego podglądu nie usuwa zabezpieczeń produktu. Pełna autoryzacja pozostaje domyślna
 i obowiązkowa dla każdego środowiska poza lokalnym `development`; przed G9 musi przejść ponowny
@@ -35,14 +35,16 @@ test logowania, MFA, RLS i sesji na urządzeniach właściciela.
 
 ## Kolejne bramki
 
-### G2 — Dashboard + Weather
+### G2 — Dashboard + Weather (w toku)
 
-- [ ] Workspace: główny układ, widgety i czytelne stany `missing` / `stale` / `error`.
-- [ ] Ambient: duży zegar, prywatność domyślna i wybrane kafle.
-- [ ] Open-Meteo forecast + air quality, źródło i czas aktualizacji, wymagane atrybucje.
-- [ ] Podstawowe ustawienia: PL/EN, Europe/Warsaw, poniedziałek, jednostki metryczne, miasto.
-- [ ] PWA shell, responsywność i smoke test tabletowy.
-- [ ] Syntetyczne dane demonstracyjne wyraźnie oznaczone i odizolowane od danych live.
+- [x] Workspace: siatka widgetów; pogoda na żywo (Open-Meteo), pozostałe moduły ze stanem „brak danych” + bramka.
+- [x] Ambient: duży zegar, miasto/temp/AQI (model), banner prywatności, wake lock best-effort.
+- [x] Open-Meteo forecast + air quality, źródło/czas aktualizacji, atrybucje CC BY / CAMS.
+- [x] `GET /api/v1/weather?locationId=poznan` z meta `source` / `asOf` / `status`.
+- [x] Podstawowe ustawienia (G2): Poznań, Europe/Warsaw, poniedziałek, metryczne (read-only UI).
+- [x] `manifest.webmanifest` + metadata PWA.
+- [ ] Drag/drop widgetów, konfiguracja miasta w DB, pełny smoke iPad (właściciel) — reszta G2/G9.
+- [ ] Akceptacja właściciela po review.
 
 Od właściciela: potwierdzenie miasta startowego (specyfikacja zakłada Poznań) oraz wybór
 domyślnych kafli. Open-Meteo nie wymaga klucza API.
