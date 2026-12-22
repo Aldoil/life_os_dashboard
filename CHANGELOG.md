@@ -4,6 +4,9 @@ All notable decisions and deliverables per gate are recorded here, newest first.
 `docs/08_ROADMAP.md` for gate scope and `docs/IMPLEMENTATION_STATUS.md` for current status/blockers.
 
 ## [G1] 2026-12-22 — Local UI preview and operational build plan
+- Migrated hosted-project configuration from Supabase's deprecated legacy `anon` / `service_role`
+  environment names to current `publishable` / `secret` keys, with prefix validation and updated tests/CI.
+- Recorded that the owner manually created a private Supabase Free project; no credentials entered Git/chat.
 - Added `LIFE_OS_LOCAL_PREVIEW=true`: an explicit login bypass limited in code to
   `NODE_ENV=development`, with a permanent PL/EN warning and no sign-out action.
 - Production and test builds continue to enforce the existing owner/MFA gate even if the flag is set.

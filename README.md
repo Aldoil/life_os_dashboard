@@ -40,7 +40,7 @@ Wymagane: Node.js 24 LTS (patrz `.nvmrc`), pnpm, Docker (dla lokalnego Supabase)
 pnpm install
 cp .env.example .env.local        # uzupełnij po `supabase start` (poniżej)
 supabase start                    # lokalny Postgres/Auth/Storage + migracje + seed.sql
-supabase status                   # odczytaj anon key / service role key do .env.local
+supabase status                   # odczytaj publishable key / secret key do .env.local
 pnpm dev                          # http://localhost:3000 -> przekierowanie na /pl/login
 ```
 

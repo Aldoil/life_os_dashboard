@@ -2,6 +2,10 @@
 
 Status: accepted by owner, 2026-12-22.
 
+Amendment (2026-12-22): the owner subsequently created the hosted Supabase Free project and chose to
+configure its keys/migrations during G1. First-owner TOTP enrollment and final live auth/RLS validation
+remain deferred to G9. This does not enable live provider integrations in local preview.
+
 ## Context
 
 The owner needs to inspect and iterate on the dashboard throughout G2–G8 without provisioning a hosted
@@ -15,8 +19,8 @@ easy to deploy private health, finance or calendar data without protection.
   `NODE_ENV=development` and `LIFE_OS_LOCAL_PREVIEW=true`.
 - Show a permanent bilingual warning; do not allow live integrations or real personal data in this mode.
 - Make production and test builds ignore the flag and enforce authentication.
-- Defer hosted Supabase provisioning, first-owner TOTP enrollment and final live RLS/auth validation to
-  G9, before any production deployment.
+- Configure the hosted Supabase project and migrations during G1, but defer first-owner TOTP enrollment
+  and final live RLS/auth validation to G9, before any production deployment.
 
 ## Consequences
 

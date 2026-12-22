@@ -20,6 +20,10 @@ zatwierdzonego magazynu sekretów.
 - [x] Decyzja właściciela: aktywację realnego konta Supabase, enrollment TOTP i końcowy test
   logowania odłożyć do G9; kod auth/RLS pozostaje w fundamencie i jest domyślnie aktywny poza
   lokalnym podglądem.
+- [x] Właściciel utworzył ręcznie prywatny projekt Supabase Free (bez przekazywania sekretów).
+- [x] Aplikacja używa aktualnych kluczy Supabase `publishable` / `secret`.
+- [ ] Właściciel uzupełnia ignorowany `.env.local`.
+- [ ] Połączyć CLI z projektem i uruchomić migracje (bez lokalnego `seed.sql` na hostowanej bazie).
 - [ ] Sprawdzić workflow CI w PR.
 - [ ] Akceptacja właściciela — dopiero wtedy G2.
 
@@ -95,9 +99,6 @@ struktury eksportu XTB, bez realnych kwot/pozycji w repo lub czacie.
 
 ### G9 — Release
 
-- [ ] Przejść z wycofywanych nazw kluczy Supabase `anon` / `service_role` na
-  `publishable` / `secret`.
-- [ ] Podłączyć prywatny projekt Supabase właściciela i uruchomić migracje.
 - [ ] Dodać pierwszy enrollment TOTP (QR) dla konta właściciela.
 - [ ] Wyłączyć lokalny preview i zweryfikować pełny login/MFA/RLS, w tym odrzucenie drugiego
   użytkownika, na docelowym środowisku.

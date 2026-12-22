@@ -117,6 +117,10 @@ auth/MFA/RLS, tokens, shell, CI, fixtures.
   smoke) and `database` (supabase CLI, `supabase start`, RLS integration tests via `pnpm test:integration`).
 - **Fixtures**: `supabase/seed.sql` synthetic users only; no module-level fixture data yet (none of G2+'s
   domains exist).
+- **Hosted project setup (2026-12-22)**: owner manually created a private Supabase Free project. Application
+  env access was migrated to Supabase's current `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` /
+  `SUPABASE_SECRET_KEY` model (including prefix validation, tests and CI placeholders). The project is not
+  linked and migrations have not yet been applied; no key or project credential entered Git or chat.
 
 ### What was actually run, with real results (2026-12-21)
 - `pnpm lint` — **pass**, zero issues.
