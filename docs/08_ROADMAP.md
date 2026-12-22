@@ -15,6 +15,11 @@ Dependencies: G0 before G1, G1 before any module, G2 before module polish. G3–
 | G8 Integration | Rule-based briefing, goal links, weather/workout, weekly review P1, dashboard polish | No duplicate records, correct cross-module dates/coverage, all P0 metrics visible, no AI calls | M |
 | G9 Release | Secure deploy, backup/restore, iPad PWA actual device, limits, monitoring, documentation | Owner accepts all P0/fallbacks, confirms cost, tests pass, actual device verified, recovery runbook, no known critical issues | L |
 
+Development visibility rule: G1 may expose a clearly labelled local preview without sign-in only when
+`NODE_ENV=development` and `LIFE_OS_LOCAL_PREVIEW=true`. It must contain no live data or enabled
+integrations and must be impossible to enable in production/test builds. This does not relax G1's
+auth/RLS architecture or G9's requirement to verify login, MFA, RLS and sessions on the deployed app.
+
 ## Gate checklist / status template
 For each gate: objective; dependencies; affected files; explicit scope; migration/rollback; tests; current status (not started/in progress/blocked/accepted); evidence (command, result, date); real-account/device evidence supplied by owner, sanitized; blockers; decisions/ADR; next gate. Do not mark accepted on mock data alone for live provider requirements. Commit separately per meaningful change. Stop for owner review.
 

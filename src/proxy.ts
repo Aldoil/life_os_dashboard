@@ -2,6 +2,7 @@ import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { routing } from "@/i18n/routing";
+import { isLocalPreviewMode } from "@/lib/auth/local-preview";
 
 const handleI18nRouting = createMiddleware(routing);
 
@@ -20,6 +21,10 @@ const PUBLIC_PATHS = [/^\/login$/];
  */
 export default async function proxy(request: NextRequest) {
   const response = handleI18nRouting(request);
+
+  if (isLocalPreviewMode()) {
+    return response;
+  }
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
