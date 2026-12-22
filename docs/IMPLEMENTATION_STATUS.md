@@ -197,5 +197,18 @@ be reviewed through the development-only local preview with synthetic data; no l
 connected in that mode. The `database` CI job should still be observed and fixed if needed now.
 **Stopping here for owner review, per `AGENTS.md`.**
 
-## G2–G9
-Not started. See `docs/08_ROADMAP.md` for scope and acceptance criteria per gate.
+## G2 — Dashboard + Weather
+Status: **In progress** on branch `g2-dashboard-weather` (2026-12-22).
+
+Delivered so far: workspace overview grid with live Open-Meteo/CAMS weather widget and explicit
+unavailable tiles for not-yet-built modules; `/weather` detail; Ambient clock + weather + privacy
+banner; basic read-only settings; `GET /api/v1/weather`; PWA manifest.
+
+Tests run locally: `pnpm test` **37/37**; `pnpm build` pass; `pnpm test:e2e` **6 passed, 2 skipped**
+(auth redirect tests skipped when `LIFE_OS_LOCAL_PREVIEW` + `LIFE_OS_E2E_PREVIEW` for e2e).
+
+Remaining for gate acceptance: widget layout persistence, per-user city storage, iPad owner smoke,
+full G2 checklist in `docs/BUILD_PLAN.md`.
+
+## G3–G9
+Not started (except items noted above). See `docs/08_ROADMAP.md`.

@@ -38,5 +38,67 @@
   "placeholder": {
     "gateNotice": "This module is documented in docs/08_ROADMAP.md and will be implemented in a later gate.",
     "emptyState": "No data yet. Connect this module in Settings once its gate is implemented."
+  },
+  "dashboard": {
+    "moduleUnavailable": "No data from this module yet.",
+    "gateLabel": "Gate {gate}",
+    "workspaceTitle": "Overview",
+    "lastSync": "Last sync",
+    "lastSyncNone": "No external modules synced yet."
+  },
+  "weather": {
+    "title": "Weather",
+    "openDetail": "Details",
+    "unavailable": "Weather is temporarily unavailable.",
+    "unknownCondition": "Unknown conditions",
+    "current": "Now",
+    "feelsLike": "Feels like",
+    "humidity": "Humidity",
+    "wind": "Wind",
+    "hourly": "Hourly (24 h)",
+    "daily": "7 days",
+    "airQuality": "Air quality (model)",
+    "aqiLabel": "AQI",
+    "aqiEuropean": "European",
+    "aqiUs": "US",
+    "aqiModelNote": "CAMS model forecast — not a station measurement.",
+    "attributionForecast": "Forecast data: Open-Meteo (CC BY 4.0).",
+    "attributionAirQuality": "Air quality: Open-Meteo Air Quality API / CAMS.",
+    "cities": { "poznan": "Poznan" },
+    "codes": {
+      "0": "Clear sky",
+      "1": "Mainly clear",
+      "2": "Partly cloudy",
+      "3": "Overcast",
+      "45": "Fog",
+      "48": "Depositing rime fog",
+      "51": "Light drizzle",
+      "53": "Moderate drizzle",
+      "55": "Dense drizzle",
+      "61": "Slight rain",
+      "63": "Moderate rain",
+      "65": "Heavy rain",
+      "71": "Slight snow",
+      "73": "Moderate snow",
+      "80": "Slight rain showers",
+      "95": "Thunderstorm"
+    }
+  },
+  "ambient": {
+    "privacyBanner": "Privacy mode — no balances or calendar titles",
+    "exit": "Exit to workspace",
+    "aqi": "AQI (model)",
+    "wakeLockUnavailable": "Wake Lock unavailable — lengthen iPad auto-lock in Settings if needed."
+  },
+  "settings": {
+    "title": "Settings",
+    "basicsTitle": "Basics",
+    "defaultCity": "Default weather city",
+    "timezone": "Timezone",
+    "weekStart": "Week starts on",
+    "units": "Units",
+    "monday": "Monday",
+    "metric": "Metric",
+    "g2Note": "More preferences (widgets, integrations) in later gates."
   }
 }

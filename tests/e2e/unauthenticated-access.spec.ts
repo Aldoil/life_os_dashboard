@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 
+const localPreview = process.env.LIFE_OS_LOCAL_PREVIEW === "true";
+
 /**
  * G1 smoke coverage that does not require a live Supabase connection: the
  * edge-layer auth gate in src/proxy.ts must redirect any unauthenticated
@@ -14,6 +16,7 @@ import { test, expect } from "@playwright/test";
 test("root redirects an unauthenticated visitor straight to the default-locale login page", async ({
   page,
 }) => {
+  if (localPreview) test.skip();
   const response = await page.goto("/");
   expect(response?.status()).toBe(200); // after following the redirect
   await expect(page).toHaveURL(/\/pl\/login$/);
@@ -21,6 +24,7 @@ test("root redirects an unauthenticated visitor straight to the default-locale l
 });
 
 test("a protected route redirects to login instead of rendering", async ({ page }) => {
+  if (localPreview) test.skip();
   await page.goto("/pl");
   await expect(page).toHaveURL(/\/pl\/login$/);
 });

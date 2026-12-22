@@ -1,7 +1,7 @@
-import { getTranslations } from "next-intl/server";
-import { GatePlaceholder } from "@/components/states/GatePlaceholder";
+import { getWeatherSnapshot } from "@/features/weather/get-weather-snapshot";
+import { WeatherDetail } from "@/features/weather/components/WeatherDetail";
 
 export default async function WeatherPage() {
-  const t = await getTranslations("nav");
-  return <GatePlaceholder title={t("weather")} gate="G2" />;
+  const result = await getWeatherSnapshot();
+  return <WeatherDetail result={result} />;
 }

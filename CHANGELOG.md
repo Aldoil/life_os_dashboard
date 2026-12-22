@@ -3,6 +3,14 @@
 All notable decisions and deliverables per gate are recorded here, newest first. See
 `docs/08_ROADMAP.md` for gate scope and `docs/IMPLEMENTATION_STATUS.md` for current status/blockers.
 
+## [G2] 2026-12-22 — Dashboard workspace, Ambient, Open-Meteo weather (in progress)
+- Open-Meteo forecast + CAMS air-quality adapter (`src/lib/integrations/open-meteo/`), `GET /api/v1/weather`.
+- Workspace overview grid: live weather widget + explicit unavailable tiles for G3–G7 modules.
+- Weather detail page (current, hourly, daily, AQI model) with required attributions.
+- Ambient mode: clock, weather summary, privacy banner, wake-lock best-effort.
+- Settings basics (read-only): Poznań, Europe/Warsaw, Monday, metric; `manifest.webmanifest` PWA shell.
+- Playwright: weather API/page tests; `LIFE_OS_E2E_PREVIEW` allows preview during `next start` e2e only.
+
 ## [G1] 2026-12-22 — Local UI preview and operational build plan
 - Migrated hosted-project configuration from Supabase's deprecated legacy `anon` / `service_role`
   environment names to current `publishable` / `secret` keys, with prefix validation and updated tests/CI.

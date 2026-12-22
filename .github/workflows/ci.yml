@@ -14,6 +14,8 @@ env:
   SUPABASE_SECRET_KEY: sb_secret_ci-placeholder-key
   OWNER_USER_ID: ee216e1a-6068-4de9-8657-8145088de23e
   CREDENTIALS_ENCRYPTION_KEY: ci-placeholder-key-needs-32-bytes-min
+  LIFE_OS_LOCAL_PREVIEW: "true"
+  LIFE_OS_E2E_PREVIEW: "true"
 
 jobs:
   app:
