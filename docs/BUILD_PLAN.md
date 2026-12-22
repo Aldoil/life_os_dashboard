@@ -61,7 +61,8 @@ domyślnych kafli. Open-Meteo nie wymaga klucza API.
 
 - [ ] Zweryfikować aktualny Swagger i dokładne pola Personal API.
 - [ ] Server-only adapter, bezpieczne przechowywanie klucza, token 24h, retry/backoff.
-- [ ] Backfill, aktywności, tydzień/rok, recovery i wyścigi.
+- [x] UI Sportu + warstwa obliczeń + tryb demo (`?demo=1`, dane syntetyczne) — gotowe bez danych na żywo.
+- [ ] Backfill, aktywności, tydzień/rok, recovery i wyścigi z realnych danych Garmin.
 - [ ] Porównać realne liczby aktywności/czasy z Garmin Connect; test deduplikacji i `null`.
 
 Od właściciela: prywatnie utworzony Garmin Personal API key z

@@ -9,6 +9,8 @@ Read README, product, architecture, data model, API contracts, security and road
 - Run lint, typecheck, unit and relevant Playwright tests. Add regression tests for new logic. Do not claim tests passed without running. Report exact commands/results and known limitations. No production deployment or paid subscriptions without owner's explicit approval.
 - Maintain CHANGELOG.md and docs/IMPLEMENTATION_STATUS.md with gate status, decisions, test evidence, blockers and next gate. Do not silently relax acceptance criteria.
 
+- **UI template (mandatory): the "Glass" design.** Every screen uses the owner-approved look first seen in the Sport module: calm dark gradient backdrop, floating glass sidebar with icons, frosted translucent cards (`rounded-3xl`, 1px white/10 border, blur), large editorial `PageHero` headline with a muted accent phrase, uppercase 11px card labels, light-weight big numbers, SVG charts in white/orange, and a visible source/freshness footer on each data card. Reuse `src/components/ui/glass.tsx` (`GlassCard`, `BigNumber`, `PageHero`) and the tokens in `src/app/globals.css`; do not introduce a different visual style per module. See `docs/06_DESIGN_SYSTEM.md` ("Glass template").
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

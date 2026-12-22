@@ -33,7 +33,7 @@ export async function WeatherDetail({
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-5">
-      <section className="relative overflow-hidden rounded-3xl border border-white/5 bg-gradient-to-br from-indigo-500/20 via-surface to-cyan-500/10 p-6 sm:p-8">
+      <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-indigo-500/20 via-surface to-cyan-500/10 p-6 sm:p-8">
         <div className="absolute -right-16 -top-20 h-64 w-64 rounded-full bg-accent/10 blur-3xl" />
         <div className="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div>
@@ -84,7 +84,7 @@ export async function WeatherDetail({
         </div>
       </section>
 
-      <section className="rounded-3xl border border-white/5 bg-surface p-5 sm:p-6">
+      <section className="rounded-3xl border border-white/10 bg-surface p-5 sm:p-6">
         <div className="mb-4 flex items-end justify-between gap-4">
           <div>
             <h2 className="text-lg font-semibold">{t("hourly")}</h2>
@@ -102,7 +102,7 @@ export async function WeatherDetail({
       </section>
 
       <div className="grid gap-5 lg:grid-cols-[1.5fr_1fr]">
-        <section className="rounded-3xl border border-white/5 bg-surface p-5 sm:p-6">
+        <section className="rounded-3xl border border-white/10 bg-surface p-5 sm:p-6">
           <h2 className="text-lg font-semibold">{t("daily")}</h2>
           <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
             {data.daily.map((day, index) => (
@@ -130,7 +130,7 @@ export async function WeatherDetail({
         </section>
 
         <section
-          className={`rounded-3xl border border-white/5 bg-gradient-to-br ${airTone.surface} to-surface p-5 sm:p-6`}
+          className={`rounded-3xl border border-white/10 bg-gradient-to-br ${airTone.surface} to-surface p-5 sm:p-6`}
         >
           <div className="flex items-center justify-between gap-3">
             <div>
@@ -280,7 +280,7 @@ function roadTone(level: "low" | "caution" | "high" | "unknown"): string {
   if (level === "high") return "border-rose-400/20 bg-rose-500/10";
   if (level === "caution") return "border-amber-400/20 bg-amber-500/10";
   if (level === "low") return "border-emerald-400/15 bg-emerald-500/5";
-  return "border-white/5 bg-surface";
+  return "border-white/10 bg-surface";
 }
 
 function formatMetric(value: number | null, unit: string): string {

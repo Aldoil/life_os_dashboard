@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { PageHero } from "@/components/ui/glass";
 import { getActiveWeatherLocation } from "@/features/weather/get-active-weather-location";
 
 export default async function SettingsPage() {
@@ -6,9 +7,9 @@ export default async function SettingsPage() {
   const location = await getActiveWeatherLocation();
 
   return (
-    <div className="flex max-w-2xl flex-col gap-5">
-      <h1 className="text-xl font-semibold">{t("title")}</h1>
-      <section className="rounded-3xl border border-white/5 bg-surface p-5">
+    <div className="flex max-w-3xl flex-col gap-2">
+      <PageHero headline={t("title")} />
+      <section className="rounded-3xl border border-white/10 bg-surface p-5">
         <h2 className="text-sm font-semibold">{t("basicsTitle")}</h2>
         <dl className="mt-3 space-y-2 text-sm">
           <div className="flex justify-between gap-4">

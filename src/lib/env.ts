@@ -30,6 +30,8 @@ const serverEnvSchema = publicEnvSchema.extend({
   // Optional in G1 because no adapter calls this route yet; required before
   // any sync route does real work (G3+).
   SYNC_DISPATCH_SECRET: z.string().min(16).optional(),
+  // Garmin Personal API key (server-only, optional until the G3 adapter is enabled).
+  GARMIN_PERSONAL_API_KEY: z.string().min(10).optional(),
 });
 
 function readPublicEnv() {
@@ -56,6 +58,7 @@ function readServerEnv() {
     OWNER_USER_ID: process.env.OWNER_USER_ID,
     CREDENTIALS_ENCRYPTION_KEY: process.env.CREDENTIALS_ENCRYPTION_KEY,
     SYNC_DISPATCH_SECRET: process.env.SYNC_DISPATCH_SECRET,
+    GARMIN_PERSONAL_API_KEY: process.env.GARMIN_PERSONAL_API_KEY,
   });
   if (!parsed.success) {
     throw new Error(

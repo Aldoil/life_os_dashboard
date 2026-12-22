@@ -1,11 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0a0a0c;
-  --foreground: #e8e8ec;
-  --surface: #131317;
-  --surface-muted: #1b1b21;
-  --border: #27272f;
+  --background: #0b0f1a;
+  --foreground: #eceef4;
+  /* Glass tokens: translucent surfaces over the app backdrop (see docs/06_DESIGN_SYSTEM.md). */
+  --surface: rgba(255, 255, 255, 0.055);
+  --surface-muted: rgba(255, 255, 255, 0.085);
+  --border: rgba(255, 255, 255, 0.11);
   --accent: #7c8cff;
   --danger: #ef4444;
   --warning: #f59e0b;
@@ -29,6 +30,29 @@ body {
   height: 100%;
   background-color: var(--background);
   color: var(--foreground);
+}
+
+/* Calm gradient backdrop shared by every screen (the "glass" template). */
+body {
+  background-image:
+    radial-gradient(60rem 38rem at 8% -8%, rgba(56, 189, 248, 0.16), transparent 60%),
+    radial-gradient(52rem 40rem at 100% 100%, rgba(129, 140, 248, 0.2), transparent 60%),
+    linear-gradient(160deg, #1c2638 0%, #0b0f1a 55%, #10122e 100%);
+  background-attachment: fixed;
+}
+
+/* Cards (bg-surface) get a frosted-glass blur automatically. */
+[class~="bg-surface"] {
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [class~="bg-surface"] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: #161b29;
+  }
 }
 
 /*

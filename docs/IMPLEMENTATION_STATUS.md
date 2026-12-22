@@ -246,5 +246,25 @@ Validation on 2026-12-22:
 
 Remaining for gate acceptance: widget layout persistence, iPad owner smoke, and owner review.
 
-## G3–G9
+## G3 — Garmin Sport (live adapter built; awaiting first owner sync)
+Status: **In progress — awaiting owner acceptance.** Done:
+- UI (Overview, Activities, Recovery, Analytics, Races), pure calculation layer per `docs/modules/sport.md`, labeled
+  demo mode (`?demo=1`, synthetic, never persisted).
+- Server-only Garmin adapter (`src/lib/integrations/garmin/`): key→JWT minting, throttling, 3 attempts with
+  bounded backoff, safe error codes, lenient mappers (0/unknown → null), range chunking (sleep 28d, others 90d),
+  idempotent upserts (`owner_id,provider,external_id` / `local_date`), per-source partial writes, failed-source
+  reporting, sync status in `integration_connections`.
+- Routes: `POST /api/v1/sport/sync` (owner guard, ≤92-day window), `POST/DELETE /api/v1/sport/races`.
+- UI: sync panel (last 14 days, or 24-month history in 90-day windows with progress), race add/delete, live/empty/error states.
+- Migration `20261222170000_add_sport_tables.sql` (activities, health_daily, performance_metrics, races; owner RLS +
+  restrictive AAL2) **applied to hosted Supabase on 2026-12-22 with owner consent**.
+Adapted to Garmin limits (owner decision): no per-km splits, HR/pace curves or race predictor (need FIT/not exposed);
+charts use available data only (zones, same-sport trends, weekly/monthly aggregates). History: activities from 2025-02, sleep from ~2026-06; gaps stay null.
+Not verified: a real end-to-end sync (needs owner MFA session); `generic.sport` label for VO2max (generic accepted when
+labelled running/empty); comparison with Garmin Connect; RLS integration test for new tables (needs local stack).
+Evidence: lint, typecheck, 95 unit tests (18 new in `tests/unit/garmin-integration.test.ts` using synthetic payloads), build and
+Playwright 20 passed / 2 skipped (one transient failure on the first run right after build; 3 consecutive reruns green).
+Out of scope until G4: training plan/calendar, planned-vs-actual, AI export. Strava: API Policy read 2026-12-22 → not integrated (7-day cache, no analytics/aggregation); Zwift via Garmin Connect link (owner action, see G0_DISCOVERY §2).
+
+## G4–G9
 Not started (except items noted above). See `docs/08_ROADMAP.md`.

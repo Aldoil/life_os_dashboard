@@ -38,6 +38,37 @@ Owner manual steps (private, outside this chat):
 3. Confirm whether historical backfill (2 years, per the test dataset requirement) is actually retrievable
    or only recent-window data — this changes the G3 backfill design.
 
+### 1a. Garmin Personal API — owner capability test (2026-12-22, evidence)
+Endpoints taken from the official OpenAPI spec embedded in the Swagger page (server
+`https://personal.connectapi.garmin.com`); token endpoint returns a **plain-text JWT** (not JSON) used as
+`Authorization: Bearer`. Probe: `scripts/probe-garmin.mjs` (read-only; prints structure and counts only).
+All probed endpoints returned HTTP 200 with the owner's key (24 GET endpoints in the spec; none write).
+
+| Need | Endpoint | Fields confirmed (names only) |
+|---|---|---|
+| Activity list | `GET /activitylist-service/activities/search/activities` (start, limit, startDate, endDate, activityType, sortOrder…) | activityId, activityName, startTimeLocal/GMT, activityType.typeKey/parentTypeId, distance, duration, elapsedDuration, movingDuration, averageSpeed, averageHR, maxHR, elevationGain/Loss, min/maxElevation, avgPower, normPower, aerobic/anaerobicTrainingEffect, activityTrainingLoad, hrTimeInZone_1..5, splitSummaries, cadence, lapCount, isParent (multisport), summarizedExerciseSets (strength), manufacturer |
+| Activity detail | `GET /activity-service/activity/{id}` | summaryDTO (same core metrics), metadataDTO, timeZoneUnitDTO; **no per-second/km time series** |
+| Original file | `GET /download-service/files/activity/{id}` | FIT file (needed for HR/pace/elevation charts and exact splits; requires a FIT parser, not yet evaluated) |
+| Sleep | `GET /sleep-service/sleep/dailySleepSummariesByDate`, `/dailySleep` | calendarDate, sleepTimeSeconds, deep/light/rem/awake seconds, sleep start/end timestamps, sleepScores.overall.value, avgSleepStress, avgHeartRate |
+| HRV | `GET /hrv-service/hrv/daily/{from}/{to}` | lastNightAvg, lastNight5MinHigh, baseline (balancedLow/Upper), status |
+| Stress | `GET /usersummary-service/stats/stress/daily/{from}/{to}` | overallStressLevel, high/medium/low/rest durations |
+| Resting HR, Body Battery summary | `GET /usersummary-service/v2/dailysummaries` | heartRate.restingValue/min/max, bodyBattery.min/max/latest/charged/drained, stress.avgLevel, intensityMinutes, steps, calories |
+| Body Battery curve | `GET /wellness-service/wellness/bodyBattery/reports/daily` | per-day value arrays with timestamps |
+| VO2max | `GET /metrics-service/metrics/maxmet/daily/{from}/{to}` | generic.vo2MaxValue/vo2MaxPreciseValue + sport/subSport; `cycling` present as null for this account |
+| HR zones | `GET /biometric-service/heartRateZones/v2` | zone1..5 floors, maxHeartRateUsed, lactateThresholdHeartRateUsed |
+
+Range limits (HTTP 400 when exceeded): sleep ≤ 31 days per request (60 rejected); stress ≤ 14 days
+accepted, 28 rejected; HRV and daily summaries accepted ≥ 180 days; VO2max 180 days ok, 400 rejected.
+Backfill must therefore be chunked per endpoint.
+
+History depth for this account: activities and daily summaries reach back to 2025-02-12 (sparse early on);
+sleep records were found from about 2026-06; HRV/VO2max verified for the last 180 days. Missing days must
+stay `null`, never zero.
+
+Not available from this API (so not promised in the UI): race predictor / endurance score, a Garmin
+"training status" label, per-km splits and HR/pace curves without parsing FIT files, races/events (kept in
+the local `races` table), calendar plans (local, G4).
+
 ## 2. Strava — optional, disabled by default
 `provider=Strava | feature=activities (optional cross-check) | url=https://www.strava.com/legal/api | checked_on=2026-12-21 | access_state=verified_public (general agreement) / needs_owner_test (caching/derived-analytics specifics) | cost=free today, Strava reserves right to start charging with notice | fallback=none needed, Garmin is independent source`
 
@@ -49,6 +80,18 @@ detail) is incorporated by reference but is a separate document not fetched in t
 before any Strava integration is enabled**, consistent with `AGENTS.md`: "Strava disabled by default; no
 Strava-derived AI export." Decision: keep Strava out of scope entirely for v1 (Garmin is the sole sport
 source); revisit only with an explicit ADR if the owner wants Strava-only metrics later.
+
+**Update 2026-12-22 — API Policy read (https://www.strava.com/legal/api_policy, effective 2026-06-01):**
+cache of Strava Data ≤ 7 days and no persistent storage/index (§5.5, §6.2); no aggregation, analytics or
+combining with other data (§5.4); no AI use of any kind incl. derived data (§5.3); display only to the
+authenticated user (§2.3); deletion within 30 days of revoke and user deletions reflected within 48 h
+(§6.3, §7.4); default app is "Single Player Mode" (athlete capacity 1; 100 req/15 min, 1000/day non-upload).
+Consequence: Strava data cannot feed the Sport history, charts or monthly/yearly statistics. **Owner decision
+2026-12-22: do not integrate Strava; get Zwift rides through Garmin Connect** (Zwift's official
+"Connections → Garmin Connect" upload; no public Zwift API for individuals). Owner Garmin data checked the same day
+(277 activities, 31 `cycling`, 0 `virtual_ride`/`indoor_cycling`, none from Zwift) → Zwift is not linked yet.
+Mapper already maps `virtual_ride`/`indoor_cycling` to the canonical `indoor_cycling`. Open risk: a ride recorded by
+both the watch and Zwift would appear twice; dedup (same sport, start within 5 min) is to be added if observed.
 
 ## 3. Banking — Finance module (G6)
 Two candidates per `docs/05_INTEGRATIONS.md`; both need owner-side account tests, and one material gap was

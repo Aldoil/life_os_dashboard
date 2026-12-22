@@ -1,7 +1,10 @@
 import { getTranslations } from "next-intl/server";
+import { PageHero } from "@/components/ui/glass";
 import { getWeatherSnapshot } from "@/features/weather/get-weather-snapshot";
 import { HourlyWeatherChart } from "@/features/weather/components/HourlyWeatherChart";
 import { WeatherWidget } from "@/features/weather/components/WeatherWidget";
+import { ReadinessWidget } from "@/features/sport/components/ReadinessWidget";
+import { StepsWidget } from "@/features/sport/components/StepsWidget";
 import { getActiveWeatherLocation } from "@/features/weather/get-active-weather-location";
 
 export default async function OverviewPage({
@@ -18,16 +21,11 @@ export default async function OverviewPage({
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-5">
-      <header>
-        <p className="text-sm text-foreground/45">{formatToday(locale)}</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight">
-          {t("workspaceTitle")}
-        </h1>
-      </header>
+      <PageHero eyebrow={formatToday(locale)} headline={t("workspaceTitle")} />
 
       <div className="grid gap-5 lg:grid-cols-[0.8fr_1.2fr]">
         <WeatherWidget locale={locale} result={weather} />
-        <section className="rounded-3xl border border-white/5 bg-surface p-5">
+        <section className="rounded-3xl border border-white/10 bg-surface p-5">
           <h2 className="text-sm font-semibold">{tWeather("nextHours")}</h2>
           {weather.ok ? (
             <div className="mt-3 overflow-x-auto">
@@ -44,7 +42,12 @@ export default async function OverviewPage({
         </section>
       </div>
 
-      <section className="rounded-3xl border border-white/5 bg-surface/70 p-5">
+      <div className="grid gap-5 lg:grid-cols-2">
+        <ReadinessWidget locale={locale} />
+        <StepsWidget locale={locale} />
+      </div>
+
+      <section className="rounded-3xl border border-white/10 bg-surface/70 p-5">
         <p className="text-xs font-medium uppercase tracking-wider text-foreground/40">
           {t("comingNext")}
         </p>
