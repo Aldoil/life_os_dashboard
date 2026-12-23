@@ -22,7 +22,7 @@ const httpUrl = z
 const text = (max: number) =>
   z.string().trim().max(max).nullish().transform((v) => (v ? v : null));
 const url = () =>
-  z.union([z.literal(""), z.null(), z.undefined(), httpUrl]).transform((v) => (v ? v : null));
+  z.union([z.literal(""), z.null(), httpUrl]).optional().transform((v) => (v ? v : null));
 const int = (min: number, max: number) =>
   z.number().int().min(min).max(max).nullish().transform((v) => v ?? null);
 

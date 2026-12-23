@@ -19,6 +19,7 @@ export function mapTodoRow(row: Row): TodoItem {
     category: str(row.category),
     place: str(row.place),
     dueDate: str(row.due_date),
+    dueTime: str(row.due_time)?.slice(0, 5) ?? null,
     status: row.status === "done" ? "done" : "todo",
     completedAt: str(row.completed_at),
     createdAt: String(row.created_at),

@@ -12,6 +12,19 @@ All notable decisions and deliverables per gate are recorded here, newest first.
 - Activities: List / Calendar toggle (`?mode=calendar&month=YYYY-MM`). Monday-first month grid with one emoji per sport,
   day total time + km, hover tooltip and click-to-pin day details linking to the activity.
 
+## [Planner] 2026-12-24 — Planner sections: Calendar + Places (owner-requested, early slice of G5)
+- Planner now has three sections (tabs): To do, Calendar, Places. To-dos got an optional time of day (`due_time`, only with a date).
+- Calendar (`/planner/calendar`): week grid (time slots, all-day row, overlap lanes) and month view; dated to-dos appear automatically, a time puts
+  them in the matching slot (default 1 h block, not stored), undated ones never appear. `CalendarEvent.source` is the extension point for external calendars.
+  External calendars (Google/iCloud, read-only) are NOT connected: they need owner OAuth setup and stay a separate stage (shown as such in the UI).
+- Places (`/planner/places`): countries (offline world map from `world-atlas`, selected countries filled blue; typed country suggestions; click to pick),
+  cities, restaurants, attractions. Restaurants/cities/attractions use a zoomable OpenStreetMap map (Leaflet, CSS pins, dark-tinted tiles) with filters above
+  (status, country, city, cuisine, style, text) that drive both map and list. Place search uses OSM Nominatim only on explicit Search (policy: no search-as-you-type,
+  >= 1.1 s gap, identifying User-Agent); manual entry/coordinates always possible.
+- New dependencies (owner-approved): leaflet 1.9.4, d3-geo 3.1.1, topojson-client 3.1.0, world-atlas 2.0.2 (+ type packages, dev).
+- Fixed: optional link fields in the recipe create schema could not be omitted (regression test added).
+- Migration 20261224000000 (`todo_items.due_time`, `places`, RLS + AAL2).
+
 ## [Recipes] 2026-12-23 — Cookbook (owner-requested, own module under Weather)
 - New `/recipes` page + `recipes` table (RLS + AAL2). Fields: title, link, hotlinked image address (no copy stored), meal type
   (breakfast, lunch, soup, dinner, dessert, snack, drink, baking, other), tags, ingredient lines, instructions, notes,

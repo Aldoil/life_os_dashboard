@@ -3,6 +3,7 @@ import { isValidIsoDate } from "@/lib/dates";
 import { normalizePeople } from "./todos";
 import { TODO_STATUSES } from "./types";
 
+const isoTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "invalid time");
 const isoDate = z.string().refine(isValidIsoDate, "invalid date");
 
 /** Empty / whitespace becomes null (cleared); absent stays absent in patches. */
@@ -37,9 +38,13 @@ export const todoInputSchema = z
     category: clean(40),
     place: clean(160),
     dueDate: isoDate.nullish().transform((value) => value ?? null),
+    dueTime: isoTime.nullish().transform((value) => value ?? null),
   })
   .refine((v) => v.title || v.description || v.place, {
     message: "title, description or place required",
+  })
+  .refine((v) => v.dueTime == null || v.dueDate != null, {
+    message: "time needs a date",
   });
 
 export type TodoInput = z.infer<typeof todoInputSchema>;
@@ -53,6 +58,7 @@ export const todoPatchSchema = z
     category: cleanPatch(40),
     place: cleanPatch(160),
     dueDate: isoDate.nullable().optional(),
+    dueTime: isoTime.nullable().optional(),
     status: z.enum(TODO_STATUSES).optional(),
   })
   .refine((v) => Object.values(v).some((value) => value !== undefined), {

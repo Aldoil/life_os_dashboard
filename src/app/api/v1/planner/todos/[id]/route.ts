@@ -31,6 +31,9 @@ export async function PATCH(request: NextRequest, context: Context) {
   if (patch.category !== undefined) update.category = patch.category;
   if (patch.place !== undefined) update.place = patch.place;
   if (patch.dueDate !== undefined) update.due_date = patch.dueDate;
+  if (patch.dueTime !== undefined) update.due_time = patch.dueTime;
+  // A time never outlives its date.
+  if (patch.dueDate === null) update.due_time = null;
   if (patch.status !== undefined) {
     update.status = patch.status;
     // Done keeps the item; the completion time is always server-set.

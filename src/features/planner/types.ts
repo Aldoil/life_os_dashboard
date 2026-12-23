@@ -14,6 +14,8 @@ export type TodoItem = {
   place: string | null;
   /** Local calendar date (YYYY-MM-DD) or null. */
   dueDate: string | null;
+  /** Optional time of day (HH:MM); only meaningful together with a date. */
+  dueTime: string | null;
   status: TodoStatus;
   completedAt: string | null;
   createdAt: string;

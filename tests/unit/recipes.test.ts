@@ -99,6 +99,8 @@ describe("recipe list logic", () => {
 describe("recipe schemas", () => {
   it("requires a title, cleans empties and rejects non-http links", () => {
     expect(recipeInputSchema.safeParse({}).success).toBe(false);
+    // Regression: optional links may be omitted entirely.
+    expect(recipeInputSchema.parse({ title: "Tylko nazwa" })).toMatchObject({ sourceUrl: null, imageUrl: null });
     const ok = recipeInputSchema.parse({ title: " Zupa ", sourceUrl: "", imageUrl: null, tags: ["a", "A"], ingredients: [" x ", ""] });
     expect(ok).toMatchObject({ title: "Zupa", sourceUrl: null, imageUrl: null, tags: ["a"], ingredients: ["x"], mealType: "other", plannedDate: null });
     expect(recipeInputSchema.safeParse({ title: "x", sourceUrl: "javascript:alert(1)" }).success).toBe(false);

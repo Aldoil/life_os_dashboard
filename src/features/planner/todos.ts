@@ -39,6 +39,8 @@ export function sortTodos(items: TodoItem[]): TodoItem[] {
     if (rank(a) === 0) {
       const byDate = a.dueDate!.localeCompare(b.dueDate!);
       if (byDate !== 0) return byDate;
+      const byTime = (a.dueTime ?? "").localeCompare(b.dueTime ?? "");
+      if (byTime !== 0) return byTime;
     }
     if (rank(a) === 2) {
       return (b.completedAt ?? "").localeCompare(a.completedAt ?? "");

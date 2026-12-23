@@ -44,10 +44,12 @@ test("date filter: quick presets and a from/to range hide undated items", async 
   await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: /^Wszystkie/ }).click();
 
-  // Demo dates are relative to today: overdue (-3, -2), +2 and +6 days, two undated.
+  // Demo dates are relative to today: overdue (-3, -2), +2 and +6 days, two undated, plus two today.
   await page.getByRole("button", { name: "Dziś" }).click();
   await expect(page.getByText("Rzeczy bez daty są ukryte")).toBeVisible();
-  await expect(page.getByText("Brak rzeczy pasujących do filtrów.")).toBeVisible();
+  // Only today's items remain (timed and all-day demo items for the calendar).
+  await expect(page.getByText("Demo: spotkanie z klientem")).toBeVisible();
+  await expect(page.getByText("Demo: bilety na koncert")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Dziś" }).click(); // toggles off
   await page.getByRole("button", { name: "Ten miesiąc" }).click();

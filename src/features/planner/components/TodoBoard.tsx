@@ -30,6 +30,7 @@ type Payload = {
   category: string;
   place: string;
   dueDate: string | null;
+  dueTime: string | null;
 };
 
 function TodoForm({
@@ -69,6 +70,7 @@ function TodoForm({
       category: text("category"),
       place: text("place"),
       dueDate: text("dueDate") || null,
+      dueTime: text("dueDate") ? text("dueTime") || null : null,
     });
   }
 
@@ -129,6 +131,11 @@ function TodoForm({
       <label className="text-xs text-foreground/60">
         {t("fieldDate")}
         <input name="dueDate" type="date" defaultValue={initial?.dueDate ?? ""} className={`${INPUT} mt-1`} />
+      </label>
+      <label className="text-xs text-foreground/60">
+        {t("fieldTime")}
+        <input name="dueTime" type="time" defaultValue={initial?.dueTime ?? ""} className={`${INPUT} mt-1`} />
+        <span className="mt-1 block text-[11px] text-foreground/45">{t("timeHint")}</span>
       </label>
       <p className="text-xs text-foreground/45 sm:col-span-2">{t("formHint")}</p>
       {error ? (
@@ -408,7 +415,7 @@ export function TodoBoard({
                   <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-foreground/60">
                     {item.dueDate ? (
                       <span className={overdue ? "text-warning" : undefined}>
-                        📅 {formatDate(item.dueDate, locale, "long")}
+                        📅 {formatDate(item.dueDate, locale, "long")}{item.dueTime ? `, ${item.dueTime}` : ""}
                         {overdue ? ` · ${t("overdue")}` : ""}
                       </span>
                     ) : null}

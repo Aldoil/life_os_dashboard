@@ -31,7 +31,7 @@ export default async function PlannerPage({
   const open = items.filter((i) => i.status === "todo").length;
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div>
       {demo ? (
         <div role="status" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-warning/40 bg-warning/10 px-4 py-2.5 text-sm text-warning">
           <span>{t("demoBanner")}</span>

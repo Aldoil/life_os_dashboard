@@ -28,6 +28,7 @@ export async function POST(request: NextRequest) {
       category: todo.category,
       place: todo.place,
       due_date: todo.dueDate,
+      due_time: todo.dueTime,
     })
     .select("id")
     .single();

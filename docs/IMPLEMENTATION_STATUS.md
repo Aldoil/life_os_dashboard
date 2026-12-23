@@ -278,6 +278,14 @@ interpolation; migration 20261223210000 applied with owner consent). Owner probe
 will have no value — shown as missing. Evidence: typecheck, lint, 126 unit tests. NOT verified against a live sync writing the new columns.
 Out of scope until G4: training plan/calendar, planned-vs-actual, AI export. Strava: API Policy read 2026-12-22 → not integrated (7-day cache, no analytics/aggregation); Zwift via Garmin Connect link (owner action, see G0_DISCOVERY §2).
 
+## Planner sections — Calendar + Places (owner-requested early slice)
+
+Tabs To do / Calendar / Places; to-do time; local calendar (week/month); places with world map and OSM map. Validation: typecheck, lint, 184 unit tests
+(calendar layout, time validation, places filters/schemas, country mapping, Nominatim mapping/throttle), build, Playwright 42 passed / 2 skipped; visual check via screenshots.
+Not verified: migration 20261224000000 status below; live create/edit on the real DB; real Nominatim searches (only synthetic mapping tested); tiles need internet.
+Not built (by decision): external calendars (Google/iCloud read-only; needs owner OAuth config, G5), search-as-you-type suggestions (Nominatim policy forbids it).
+Known limits: the 110m atlas omits many small countries (still selectable in the list); pins/tiles load from OSM servers (IP visible to OSM); no event drag/duration editing.
+
 ## Recipes — cookbook (owner-requested early slice)
 
 `recipes` table, `/recipes` page (PL/EN, Glass), link importer (JSON-LD/OpenGraph of one pasted page, SSRF-guarded), shopping list, demo mode.
