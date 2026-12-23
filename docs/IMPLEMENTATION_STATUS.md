@@ -278,6 +278,14 @@ interpolation; migration 20261223210000 applied with owner consent). Owner probe
 will have no value — shown as missing. Evidence: typecheck, lint, 126 unit tests. NOT verified against a live sync writing the new columns.
 Out of scope until G4: training plan/calendar, planned-vs-actual, AI export. Strava: API Policy read 2026-12-22 → not integrated (7-day cache, no analytics/aggregation); Zwift via Garmin Connect link (owner action, see G0_DISCOVERY §2).
 
+## Recipes — cookbook (owner-requested early slice)
+
+`recipes` table, `/recipes` page (PL/EN, Glass), link importer (JSON-LD/OpenGraph of one pasted page, SSRF-guarded), shopping list, demo mode.
+Validation: typecheck, lint, 165 unit tests (incl. parser, SSRF guard, redirect re-validation with mocked DNS/fetch), build, Playwright 38 passed / 2 skipped.
+Not verified: migration 20261223230000 is NOT applied to hosted Supabase (awaiting owner consent); live create/edit/delete and importing real sites
+(only synthetic HTML tested; real pages may lack JSON-LD, then only title/photo or nothing is imported). Hotlinked images depend on the source site.
+Known limits: DNS rebinding between lookup and connect is not fully excluded; ingredient quantities are free text (not summed).
+
 ## Planner — things to do (owner-requested early slice, branch g4-planner-todo)
 Status: **built, awaiting owner acceptance.** Reprioritized by the owner ahead of G4/G5; recorded here, roadmap order otherwise unchanged.
 Local `todo_items` list with create/edit/complete/delete, filters (status, category, person), place field, demo mode. Migration applied to

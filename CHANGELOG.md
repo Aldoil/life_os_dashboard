@@ -12,6 +12,16 @@ All notable decisions and deliverables per gate are recorded here, newest first.
 - Activities: List / Calendar toggle (`?mode=calendar&month=YYYY-MM`). Monday-first month grid with one emoji per sport,
   day total time + km, hover tooltip and click-to-pin day details linking to the activity.
 
+## [Recipes] 2026-12-23 — Cookbook (owner-requested, own module under Weather)
+- New `/recipes` page + `recipes` table (RLS + AAL2). Fields: title, link, hotlinked image address (no copy stored), meal type
+  (breakfast, lunch, soup, dinner, dessert, snack, drink, baking, other), tags, ingredient lines, instructions, notes,
+  servings, total minutes, rating, favorite, planned date, last cooked. Filters: meal type, tag, search, max time, favorites,
+  planned. 7-day shopping list from planned recipes (identical lines merged, quantities not summed).
+- Link import (owner decision): `POST /api/v1/recipes/import` fetches only the one pasted page and reads public
+  schema.org Recipe JSON-LD / OpenGraph; returns a draft, nothing is saved. SSRF guard (public IPs only, ports 80/443,
+  3 re-validated redirects, 8 s, 2 MB, HTML only), manual entry always possible. No crawling, no login.
+- Migration 20261223230000 (not yet applied to hosted Supabase; needs owner consent).
+
 ## [Planner] 2026-12-23 — Things to do (owner-requested, ahead of G5)
 - New `/planner` "Rzeczy do zrobienia": title, description, with whom, category, place, date (all optional; one of title/description/place
   required), done status kept (not deleted), edit/delete, status/category/person filters, overdue highlight, labeled read-only demo.
