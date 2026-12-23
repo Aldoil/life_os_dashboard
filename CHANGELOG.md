@@ -23,7 +23,7 @@ All notable decisions and deliverables per gate are recorded here, newest first.
   >= 1.1 s gap, identifying User-Agent); manual entry/coordinates always possible.
 - New dependencies (owner-approved): leaflet 1.9.4, d3-geo 3.1.1, topojson-client 3.1.0, world-atlas 2.0.2 (+ type packages, dev).
 - Fixed: optional link fields in the recipe create schema could not be omitted (regression test added).
-- Migration 20261224000000 (`todo_items.due_time`, `places`, RLS + AAL2).
+- Migration 20261224000000 (`todo_items.due_time`, `places`, RLS + AAL2) applied to hosted Supabase with owner consent.
 
 ## [Recipes] 2026-12-23 — Cookbook (owner-requested, own module under Weather)
 - New `/recipes` page + `recipes` table (RLS + AAL2). Fields: title, link, hotlinked image address (no copy stored), meal type

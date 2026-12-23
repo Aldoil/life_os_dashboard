@@ -282,7 +282,7 @@ Out of scope until G4: training plan/calendar, planned-vs-actual, AI export. Str
 
 Tabs To do / Calendar / Places; to-do time; local calendar (week/month); places with world map and OSM map. Validation: typecheck, lint, 184 unit tests
 (calendar layout, time validation, places filters/schemas, country mapping, Nominatim mapping/throttle), build, Playwright 42 passed / 2 skipped; visual check via screenshots.
-Not verified: migration 20261224000000 status below; live create/edit on the real DB; real Nominatim searches (only synthetic mapping tested); tiles need internet.
+Migration 20261224000000 applied to hosted Supabase (owner consent). Not verified: live create/edit on the real DB; real Nominatim searches (only synthetic mapping tested); tiles need internet.
 Not built (by decision): external calendars (Google/iCloud read-only; needs owner OAuth config, G5), search-as-you-type suggestions (Nominatim policy forbids it).
 Known limits: the 110m atlas omits many small countries (still selectable in the list); pins/tiles load from OSM servers (IP visible to OSM); no event drag/duration editing.
 
