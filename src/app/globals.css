@@ -61,3 +61,40 @@ body {
  * (docs/06_DESIGN_SYSTEM.md); this file only sets the G1 baseline so the
  * shell isn't unstyled white-on-white.
  */
+
+/* Places map (Leaflet): dark-tinted OSM tiles and CSS pins (no marker images). */
+.life-map .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.85) saturate(0.7);
+}
+.life-map .leaflet-container,
+.life-map.leaflet-container {
+  background: #0b0f1a;
+  font-family: inherit;
+}
+.life-map .leaflet-control-attribution {
+  background: rgba(11, 15, 26, 0.7);
+  color: rgba(236, 238, 244, 0.6);
+}
+.life-map .leaflet-control-attribution a {
+  color: rgba(236, 238, 244, 0.85);
+}
+.life-map .leaflet-popup-content-wrapper,
+.life-map .leaflet-popup-tip {
+  background: #161b29;
+  color: #eceef4;
+}
+.life-pin {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+.life-pin-want {
+  background: #f97316;
+}
+.life-pin-visited {
+  background: #22c55e;
+}

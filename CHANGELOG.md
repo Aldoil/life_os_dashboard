@@ -12,6 +12,38 @@ All notable decisions and deliverables per gate are recorded here, newest first.
 - Activities: List / Calendar toggle (`?mode=calendar&month=YYYY-MM`). Monday-first month grid with one emoji per sport,
   day total time + km, hover tooltip and click-to-pin day details linking to the activity.
 
+- Matching of owner-typed labels now ignores case AND diacritics everywhere (people, categories, places, cities, cuisines, styles, tags, ingredients,
+  search, country names): "Wlochy" = "Włochy", "Poznan" = "Poznań". Variants group into one category, shown with the accented spelling (`src/lib/text.ts`).
+
+## [Planner] 2026-12-24 — Planner sections: Calendar + Places (owner-requested, early slice of G5)
+- Planner now has three sections (tabs): To do, Calendar, Places. To-dos got an optional time of day (`due_time`, only with a date).
+- Calendar (`/planner/calendar`): week grid (time slots, all-day row, overlap lanes) and month view; dated to-dos appear automatically, a time puts
+  them in the matching slot (default 1 h block, not stored), undated ones never appear. `CalendarEvent.source` is the extension point for external calendars.
+  External calendars (Google/iCloud, read-only) are NOT connected: they need owner OAuth setup and stay a separate stage (shown as such in the UI).
+- Places (`/planner/places`): countries (offline world map from `world-atlas`, selected countries filled blue (to visit) or green (visited); typed country suggestions; click to pick),
+  cities, restaurants, attractions. Restaurants/cities/attractions use a zoomable OpenStreetMap map (Leaflet, CSS pins, dark-tinted tiles) with filters above
+  (status, country, city, cuisine, style, text) that drive both map and list. Place search uses OSM Nominatim only on explicit Search (policy: no search-as-you-type,
+  >= 1.1 s gap, identifying User-Agent); manual entry/coordinates always possible.
+- Places form: "Pick on map" (click or drag a pin; lat/lng fill automatically) for venues missing from OSM search.
+- New dependencies (owner-approved): leaflet 1.9.4, d3-geo 3.1.1, topojson-client 3.1.0, world-atlas 2.0.2 (+ type packages, dev).
+- Fixed: optional link fields in the recipe create schema could not be omitted (regression test added).
+- Migration 20261224000000 (`todo_items.due_time`, `places`, RLS + AAL2) applied to hosted Supabase with owner consent.
+
+## [Recipes] 2026-12-23 — Cookbook (owner-requested, own module under Weather)
+- New `/recipes` page + `recipes` table (RLS + AAL2). Fields: title, link, hotlinked image address (no copy stored), meal type
+  (breakfast, lunch, soup, dinner, dessert, snack, drink, baking, other), tags, ingredient lines, instructions, notes,
+  servings, total minutes, rating, favorite, planned date, last cooked. Filters: meal type, tag, search, max time, favorites,
+  planned. 7-day shopping list from planned recipes (identical lines merged, quantities not summed).
+- Link import (owner decision): `POST /api/v1/recipes/import` fetches only the one pasted page and reads public
+  schema.org Recipe JSON-LD / OpenGraph; returns a draft, nothing is saved. SSRF guard (public IPs only, ports 80/443,
+  3 re-validated redirects, 8 s, 2 MB, HTML only), manual entry always possible. No crawling, no login.
+- Migration 20261223230000 applied to hosted Supabase with owner consent.
+
+## [Planner] 2026-12-23 — Things to do (owner-requested, ahead of G5)
+- New `/planner` "Rzeczy do zrobienia": title, description, with whom, category, place, date (all optional; one of title/description/place
+  required), done status kept (not deleted), edit/delete, status/category/person filters, overdue highlight, labeled read-only demo.
+  Migration 20261223220000 (`todo_items`, RLS + AAL2) applied to hosted Supabase with owner consent. Calendar projection is left for G5.
+
 ## [G3] 2026-12-23 — Body Battery after waking / before sleep
 - Replaced "first/last sample of the Garmin day" (odd for people who sleep after midnight) with wake-up and
   pre-sleep values: day D starts at the wake-up of D's sleep and ends at the fall-asleep time of the sleep recorded for D+1
