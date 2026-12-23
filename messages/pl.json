@@ -638,7 +638,10 @@
       "markVisited": "Odwiedzone",
       "markWant": "Do odwiedzenia",
       "emptyKind": "Nic tu jeszcze nie ma. Dodaj pierwsze miejsce.",
-      "emptyFiltered": "Brak miejsc dla wybranych filtrów."
+      "emptyFiltered": "Brak miejsc dla wybranych filtrów.",
+      "pickOnMap": "Wskaż na mapie",
+      "hidePicker": "Ukryj mapę",
+      "pickHint": "Kliknij na mapie, aby postawić pinezkę (można ją potem przeciągnąć). Współrzędne uzupełnią się same."
     },
     "calendar": {
       "eyebrow": "Planer · kalendarz",

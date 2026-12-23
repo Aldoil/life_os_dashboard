@@ -638,7 +638,10 @@
       "markVisited": "Visited",
       "markWant": "Want to visit",
       "emptyKind": "Nothing here yet. Add your first place.",
-      "emptyFiltered": "No places match the selected filters."
+      "emptyFiltered": "No places match the selected filters.",
+      "pickOnMap": "Pick on map",
+      "hidePicker": "Hide map",
+      "pickHint": "Click the map to drop a pin (you can drag it afterwards). The coordinates fill in automatically."
     },
     "calendar": {
       "eyebrow": "Planner · calendar",

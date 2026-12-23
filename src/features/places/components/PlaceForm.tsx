@@ -1,10 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { countryName, countryOptions, findCountryCode } from "../countries";
 import { CUISINE_KEYS, STYLE_KEYS, styleKeyFromOsm } from "../places";
 import { KIND_EMOJI, PLACE_KINDS, type GeoResult, type Place, type PlaceKind, type PlaceStatus } from "../types";
+
+const PlacePickerMap = dynamic(() => import("./PlacePickerMap"), {
+  ssr: false,
+  loading: () => <div className="h-72 w-full animate-pulse rounded-2xl border border-white/10 bg-white/[0.04]" />,
+});
 
 export const INPUT =
   "w-full rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-sm outline-none focus:border-accent";
@@ -58,6 +64,7 @@ export function PlaceForm({
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<GeoResult[] | null>(null);
   const [searching, setSearching] = useState(false);
+  const [showPicker, setShowPicker] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const isCountry = kind === "country";
@@ -254,6 +261,25 @@ export function PlaceForm({
             {t("fieldAddress")}
             <input name="address" maxLength={300} value={address} onChange={(e) => setAddress(e.target.value)} className={`${INPUT} mt-1`} />
           </label>
+          <div className="sm:col-span-2">
+            <button type="button" aria-expanded={showPicker} onClick={() => setShowPicker((v) => !v)} className={PILL}>
+              📍 {showPicker ? t("hidePicker") : t("pickOnMap")}
+            </button>
+            {showPicker ? (
+              <div className="mt-2">
+                <PlacePickerMap
+                  lat={lat.trim() !== "" && Number.isFinite(Number(lat)) ? Number(lat) : null}
+                  lng={lng.trim() !== "" && Number.isFinite(Number(lng)) ? Number(lng) : null}
+                  onPick={(la, ln) => {
+                    setLat(String(la));
+                    setLng(String(ln));
+                  }}
+                  attribution={t("attribution")}
+                />
+                <p className="mt-1 text-xs text-foreground/45">{t("pickHint")}</p>
+              </div>
+            ) : null}
+          </div>
           <label className="text-xs text-foreground/60">
             {t("fieldLat")}
             <input name="lat" inputMode="decimal" value={lat} onChange={(e) => setLat(e.target.value)} className={`${INPUT} mt-1`} />

@@ -21,6 +21,7 @@ All notable decisions and deliverables per gate are recorded here, newest first.
   cities, restaurants, attractions. Restaurants/cities/attractions use a zoomable OpenStreetMap map (Leaflet, CSS pins, dark-tinted tiles) with filters above
   (status, country, city, cuisine, style, text) that drive both map and list. Place search uses OSM Nominatim only on explicit Search (policy: no search-as-you-type,
   >= 1.1 s gap, identifying User-Agent); manual entry/coordinates always possible.
+- Places form: "Pick on map" (click or drag a pin; lat/lng fill automatically) for venues missing from OSM search.
 - New dependencies (owner-approved): leaflet 1.9.4, d3-geo 3.1.1, topojson-client 3.1.0, world-atlas 2.0.2 (+ type packages, dev).
 - Fixed: optional link fields in the recipe create schema could not be omitted (regression test added).
 - Migration 20261224000000 (`todo_items.due_time`, `places`, RLS + AAL2) applied to hosted Supabase with owner consent.
