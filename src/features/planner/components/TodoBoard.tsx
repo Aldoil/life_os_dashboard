@@ -1,0 +1,394 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { formatDate } from "@/features/sport/format";
+import {
+  countByStatus,
+  distinctCategories,
+  distinctPeople,
+  filterTodos,
+  isOverdue,
+  normalizePeople,
+  sortTodos,
+  todoLabel,
+} from "../todos";
+import type { TodoFilters, TodoItem, TodoStatusFilter } from "../types";
+
+const INPUT =
+  "w-full rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-sm outline-none focus:border-accent";
+const PILL = "rounded-full border border-white/10 px-3 py-1.5 text-xs transition-colors hover:bg-white/10";
+
+type Payload = {
+  title: string;
+  description: string;
+  people: string[];
+  category: string;
+  place: string;
+  dueDate: string | null;
+};
+
+function TodoForm({
+  initial,
+  categories,
+  people,
+  busy,
+  onSubmit,
+  onCancel,
+}: {
+  initial?: TodoItem;
+  categories: string[];
+  people: string[];
+  busy: boolean;
+  onSubmit: (payload: Payload) => void;
+  onCancel: () => void;
+}) {
+  const t = useTranslations("planner");
+  const [peopleText, setPeopleText] = useState(initial?.people.join(", ") ?? "");
+  const [error, setError] = useState<string | null>(null);
+  const selected = normalizePeople(peopleText.split(","));
+  const suggestions = people.filter((p) => !selected.some((s) => s.toLowerCase() === p.toLowerCase()));
+
+  function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const text = (name: string) => String(form.get(name) ?? "").trim();
+    if (!text("title") && !text("description") && !text("place")) {
+      setError(t("needContent"));
+      return;
+    }
+    setError(null);
+    onSubmit({
+      title: text("title"),
+      description: text("description"),
+      people: selected,
+      category: text("category"),
+      place: text("place"),
+      dueDate: text("dueDate") || null,
+    });
+  }
+
+  return (
+    <form onSubmit={submit} className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label={initial ? t("editItem") : t("addItem")}>
+      <label className="text-xs text-foreground/60 sm:col-span-2">
+        {t("fieldTitle")}
+        <input name="title" maxLength={160} defaultValue={initial?.title ?? ""} className={`${INPUT} mt-1`} />
+      </label>
+      <label className="text-xs text-foreground/60 sm:col-span-2">
+        {t("fieldDescription")}
+        <textarea
+          name="description"
+          rows={3}
+          maxLength={2000}
+          defaultValue={initial?.description ?? ""}
+          className={`${INPUT} mt-1 resize-y`}
+        />
+      </label>
+      <label className="text-xs text-foreground/60">
+        {t("fieldWith")}
+        <input
+          name="people"
+          value={peopleText}
+          onChange={(e) => setPeopleText(e.target.value)}
+          placeholder={t("withPlaceholder")}
+          className={`${INPUT} mt-1`}
+        />
+      </label>
+      <label className="text-xs text-foreground/60">
+        {t("fieldCategory")}
+        <input name="category" maxLength={40} list="todo-categories" defaultValue={initial?.category ?? ""} className={`${INPUT} mt-1`} />
+        <datalist id="todo-categories">
+          {categories.map((c) => (
+            <option key={c} value={c} />
+          ))}
+        </datalist>
+      </label>
+      {suggestions.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-1.5 text-xs text-foreground/50 sm:col-span-2">
+          <span>{t("knownPeople")}</span>
+          {suggestions.map((name) => (
+            <button
+              key={name}
+              type="button"
+              className={PILL}
+              onClick={() => setPeopleText([...selected, name].join(", "))}
+            >
+              + {name}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      <label className="text-xs text-foreground/60">
+        {t("fieldPlace")}
+        <input name="place" maxLength={160} defaultValue={initial?.place ?? ""} className={`${INPUT} mt-1`} />
+      </label>
+      <label className="text-xs text-foreground/60">
+        {t("fieldDate")}
+        <input name="dueDate" type="date" defaultValue={initial?.dueDate ?? ""} className={`${INPUT} mt-1`} />
+      </label>
+      <p className="text-xs text-foreground/45 sm:col-span-2">{t("formHint")}</p>
+      {error ? (
+        <p role="alert" className="text-xs text-warning sm:col-span-2">
+          {error}
+        </p>
+      ) : null}
+      <div className="flex gap-2 sm:col-span-2">
+        <button
+          type="submit"
+          disabled={busy}
+          className="rounded-full bg-white/90 px-5 py-2 text-sm font-medium text-slate-900 hover:bg-white disabled:opacity-50"
+        >
+          {initial ? t("saveChanges") : t("add")}
+        </button>
+        <button type="button" onClick={onCancel} className={`${PILL} px-5 py-2 text-sm`}>
+          {t("cancel")}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+export function TodoBoard({
+  items,
+  today,
+  editable,
+}: {
+  items: TodoItem[];
+  today: string;
+  /** False in demo mode: nothing can be saved. */
+  editable: boolean;
+}) {
+  const t = useTranslations("planner");
+  const locale = useLocale();
+  const router = useRouter();
+  const [filters, setFilters] = useState<TodoFilters>({ status: "open", category: null, person: null });
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const categories = useMemo(() => distinctCategories(items), [items]);
+  const people = useMemo(() => distinctPeople(items), [items]);
+  const counts = useMemo(() => countByStatus(items), [items]);
+  const visible = useMemo(() => sortTodos(filterTodos(items, filters)), [items, filters]);
+  const filtered = filters.category != null || filters.person != null;
+
+  async function call(method: "POST" | "PATCH" | "DELETE", url: string, body?: unknown) {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const response = await fetch(url, {
+        method,
+        headers: body ? { "Content-Type": "application/json" } : undefined,
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      if (!response.ok) throw new Error("request failed");
+      router.refresh();
+      return true;
+    } catch {
+      setMessage(t("saveError"));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function create(payload: Payload) {
+    if (await call("POST", "/api/v1/planner/todos", payload)) setShowForm(false);
+  }
+  async function update(id: string, payload: Payload) {
+    if (await call("PATCH", `/api/v1/planner/todos/${id}`, payload)) setEditingId(null);
+  }
+  const toggle = (item: TodoItem) =>
+    call("PATCH", `/api/v1/planner/todos/${item.id}`, { status: item.status === "done" ? "todo" : "done" });
+  async function remove(id: string) {
+    if (await call("DELETE", `/api/v1/planner/todos/${id}`)) setConfirmId(null);
+  }
+
+  const statusTabs: Array<[TodoStatusFilter, string, number]> = [
+    ["open", t("statusOpen"), counts.open],
+    ["done", t("statusDone"), counts.done],
+    ["all", t("statusAll"), counts.all],
+  ];
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div role="group" aria-label={t("statusFilter")} className="inline-flex rounded-full border border-white/10 bg-white/[0.04] p-1 text-sm">
+          {statusTabs.map(([key, label, count]) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={filters.status === key}
+              onClick={() => setFilters({ ...filters, status: key })}
+              className={`rounded-full px-4 py-1.5 transition-colors ${
+                filters.status === key ? "bg-white/90 text-slate-900" : "text-foreground/70 hover:bg-white/10"
+              }`}
+            >
+              {label} <span className="tabular-nums opacity-60">{count}</span>
+            </button>
+          ))}
+        </div>
+        {editable ? (
+          <button
+            type="button"
+            onClick={() => {
+              setShowForm((open) => !open);
+              setEditingId(null);
+            }}
+            className="rounded-full bg-white/90 px-5 py-2 text-sm font-medium text-slate-900 hover:bg-white"
+          >
+            {showForm ? t("cancel") : `+ ${t("addItem")}`}
+          </button>
+        ) : null}
+      </div>
+
+      {showForm && editable ? (
+        <section className="rounded-3xl border border-white/10 bg-white/[0.05] p-5 backdrop-blur-md">
+          <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/55">{t("addItem")}</h2>
+          <TodoForm categories={categories} people={people} busy={busy} onSubmit={create} onCancel={() => setShowForm(false)} />
+        </section>
+      ) : null}
+
+      {categories.length > 0 || people.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-xs uppercase tracking-wider text-foreground/45">{t("filters")}</span>
+          <select
+            aria-label={t("fieldCategory")}
+            value={filters.category ?? ""}
+            onChange={(e) => setFilters({ ...filters, category: e.target.value || null })}
+            className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs outline-none"
+          >
+            <option value="" className="text-slate-900">{t("allCategories")}</option>
+            {categories.map((c) => (
+              <option key={c} value={c} className="text-slate-900">{c}</option>
+            ))}
+          </select>
+          <select
+            aria-label={t("fieldWith")}
+            value={filters.person ?? ""}
+            onChange={(e) => setFilters({ ...filters, person: e.target.value || null })}
+            className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs outline-none"
+          >
+            <option value="" className="text-slate-900">{t("allPeople")}</option>
+            {people.map((p) => (
+              <option key={p} value={p} className="text-slate-900">{p}</option>
+            ))}
+          </select>
+          {filtered ? (
+            <button type="button" className={PILL} onClick={() => setFilters({ ...filters, category: null, person: null })}>
+              {t("clearFilters")}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+
+      {message ? (
+        <p role="alert" className="text-sm text-warning">
+          {message}
+        </p>
+      ) : null}
+
+      {visible.length === 0 ? (
+        <p className="rounded-3xl border border-white/10 bg-white/[0.05] p-6 text-sm text-foreground/60">
+          {items.length === 0 ? t("emptyAll") : t("emptyFiltered")}
+        </p>
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {visible.map((item) => {
+            const done = item.status === "done";
+            const overdue = isOverdue(item, today);
+            if (editingId === item.id && editable) {
+              return (
+                <li key={item.id} className="rounded-3xl border border-white/20 bg-white/[0.08] p-5 backdrop-blur-md">
+                  <TodoForm
+                    initial={item}
+                    categories={categories}
+                    people={people}
+                    busy={busy}
+                    onSubmit={(payload) => update(item.id, payload)}
+                    onCancel={() => setEditingId(null)}
+                  />
+                </li>
+              );
+            }
+            return (
+              <li
+                key={item.id}
+                className={`flex gap-3 rounded-3xl border border-white/10 bg-white/[0.05] p-4 backdrop-blur-md ${done ? "opacity-60" : ""}`}
+              >
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={done}
+                  aria-label={`${done ? t("markUndone") : t("markDone")}: ${todoLabel(item)}`}
+                  disabled={!editable || busy}
+                  onClick={() => toggle(item)}
+                  className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs transition-colors disabled:cursor-not-allowed ${
+                    done ? "border-white/80 bg-white/90 text-slate-900" : "border-white/35 hover:bg-white/15"
+                  }`}
+                >
+                  {done ? "✓" : ""}
+                </button>
+                <div className="min-w-0 flex-1">
+                  <p className={`text-sm font-medium ${done ? "line-through" : ""}`}>{todoLabel(item)}</p>
+                  {item.description && item.title ? (
+                    <p className="mt-1 whitespace-pre-line text-sm text-foreground/65">{item.description}</p>
+                  ) : null}
+                  <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-foreground/60">
+                    {item.dueDate ? (
+                      <span className={overdue ? "text-warning" : undefined}>
+                        📅 {formatDate(item.dueDate, locale, "long")}
+                        {overdue ? ` · ${t("overdue")}` : ""}
+                      </span>
+                    ) : null}
+                    {item.place && item.title ? <span>📍 {item.place}</span> : null}
+                    {item.people.length ? <span>👥 {item.people.join(", ")}</span> : null}
+                    {item.category ? <span>🏷 {item.category}</span> : null}
+                    {done && item.completedAt ? (
+                      <span>
+                        ✓ {t("doneOn", { date: formatDate(item.completedAt.slice(0, 10), locale, "long") })}
+                      </span>
+                    ) : null}
+                  </p>
+                </div>
+                {editable ? (
+                  <div className="flex shrink-0 items-start gap-1.5">
+                    {confirmId === item.id ? (
+                      <>
+                        <button type="button" disabled={busy} onClick={() => remove(item.id)} className={`${PILL} border-warning/50 text-warning`}>
+                          {t("confirmDelete")}
+                        </button>
+                        <button type="button" onClick={() => setConfirmId(null)} className={PILL}>
+                          {t("cancel")}
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingId(item.id);
+                            setShowForm(false);
+                          }}
+                          className={PILL}
+                        >
+                          {t("edit")}
+                        </button>
+                        <button type="button" onClick={() => setConfirmId(item.id)} className={PILL}>
+                          {t("delete")}
+                        </button>
+                      </>
+                    )}
+                  </div>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}

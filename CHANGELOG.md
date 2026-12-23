@@ -12,6 +12,11 @@ All notable decisions and deliverables per gate are recorded here, newest first.
 - Activities: List / Calendar toggle (`?mode=calendar&month=YYYY-MM`). Monday-first month grid with one emoji per sport,
   day total time + km, hover tooltip and click-to-pin day details linking to the activity.
 
+## [Planner] 2026-12-23 — Things to do (owner-requested, ahead of G5)
+- New `/planner` "Rzeczy do zrobienia": title, description, with whom, category, place, date (all optional; one of title/description/place
+  required), done status kept (not deleted), edit/delete, status/category/person filters, overdue highlight, labeled read-only demo.
+  Migration 20261223220000 (`todo_items`, RLS + AAL2) applied to hosted Supabase with owner consent. Calendar projection is left for G5.
+
 ## [G3] 2026-12-23 — Body Battery after waking / before sleep
 - Replaced "first/last sample of the Garmin day" (odd for people who sleep after midnight) with wake-up and
   pre-sleep values: day D starts at the wake-up of D's sleep and ends at the fall-asleep time of the sleep recorded for D+1

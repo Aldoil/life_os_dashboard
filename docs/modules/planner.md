@@ -19,3 +19,14 @@ Task statuses todo/in-progress/done/archived; completion timestamp required for 
 
 ## Acceptance
 Two private source calendars + local training visible once; event cancel/reschedule, repeating event exception and DST tested. Create/complete task, change priority, goals update from approved metrics. Reauth warning does not erase existing events. External event mutation not possible. Overdue tasks and all-day dates correct in PL/EN.
+
+## Rzeczy do zrobienie / Things to do (owner-requested early slice, 2026-12-23)
+Built ahead of G5 on the owner's explicit request (roadmap order G4 Training Plan → G5 Planner is unchanged for the rest of the module).
+Local list only; no external calendars. Table `todo_items` (owner RLS + restrictive AAL2).
+- Fields (all optional; at least a title, description or place is required): title, description, people ("z kim", up to 10 names), category,
+  place, due date. Status `todo`/`done`; `completed_at` is server-set and required for done (DB check). Done items are never auto-deleted.
+- Without a date an item never appears on a calendar (calendar view comes with G5; items are projected by `due_date`).
+- Category and people feed the filters (case-insensitive, distinct lists from existing items). Edit, complete/un-complete, delete with confirm.
+- Separate from the G5 `tasks` table (priority/goal/reminders); merge or link when G5 is built.
+- API: `POST /api/v1/planner/todos`, `PATCH|DELETE /api/v1/planner/todos/:id` (owner guard, same-origin, zod validation).
+- Demo mode `?demo=1`: synthetic, read-only, labeled.
