@@ -25,4 +25,11 @@ export type TodoFilters = {
   status: TodoStatusFilter;
   category: string | null;
   person: string | null;
+  place: string | null;
+  /** Inclusive date range on `dueDate`; items without a date never match an active range. */
+  from: string | null;
+  to: string | null;
 };
+
+export const DATE_PRESETS = ["today", "tomorrow", "thisWeek", "nextWeek", "thisMonth"] as const;
+export type DatePreset = (typeof DATE_PRESETS)[number];

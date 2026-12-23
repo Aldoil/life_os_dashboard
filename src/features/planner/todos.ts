@@ -1,4 +1,5 @@
-import type { TodoFilters, TodoItem } from "./types";
+import { addDays, shiftMonth, weekStartOf } from "@/features/sport/calculations";
+import type { DatePreset, TodoFilters, TodoItem } from "./types";
 
 const collator = new Intl.Collator("pl", { sensitivity: "base" });
 
@@ -49,10 +50,17 @@ export function sortTodos(items: TodoItem[]): TodoItem[] {
 export function filterTodos(items: TodoItem[], filters: TodoFilters): TodoItem[] {
   const person = filters.person?.toLocaleLowerCase("pl") ?? null;
   const category = filters.category?.toLocaleLowerCase("pl") ?? null;
+  const place = filters.place?.toLocaleLowerCase("pl") ?? null;
   return items.filter((item) => {
     if (filters.status === "open" && item.status !== "todo") return false;
     if (filters.status === "done" && item.status !== "done") return false;
     if (category && item.category?.toLocaleLowerCase("pl") !== category) return false;
+    if (filters.from || filters.to) {
+      if (!item.dueDate) return false;
+      if (filters.from && item.dueDate < filters.from) return false;
+      if (filters.to && item.dueDate > filters.to) return false;
+    }
+    if (place && item.place?.toLocaleLowerCase("pl") !== place) return false;
     if (person && !item.people.some((p) => p.toLocaleLowerCase("pl") === person)) return false;
     return true;
   });
@@ -70,9 +78,46 @@ function distinct(values: string[]): string[] {
 export const distinctCategories = (items: TodoItem[]) =>
   distinct(items.flatMap((i) => (i.category ? [i.category] : [])));
 
+export const distinctPlaces = (items: TodoItem[]) =>
+  distinct(items.flatMap((i) => (i.place ? [i.place] : [])));
+
 export const distinctPeople = (items: TodoItem[]) => distinct(items.flatMap((i) => i.people));
 
 export function countByStatus(items: TodoItem[]) {
   const done = items.filter((i) => i.status === "done").length;
   return { open: items.length - done, done, all: items.length };
+}
+
+/** Inclusive range for a quick date filter; weeks run Monday to Sunday, months are calendar months. */
+export function datePresetRange(preset: DatePreset, today: string): { from: string; to: string } {
+  switch (preset) {
+    case "today":
+      return { from: today, to: today };
+    case "tomorrow": {
+      const tomorrow = addDays(today, 1);
+      return { from: tomorrow, to: tomorrow };
+    }
+    case "thisWeek": {
+      const monday = weekStartOf(today);
+      return { from: monday, to: addDays(monday, 6) };
+    }
+    case "nextWeek": {
+      const monday = addDays(weekStartOf(today), 7);
+      return { from: monday, to: addDays(monday, 6) };
+    }
+    case "thisMonth": {
+      const month = today.slice(0, 7);
+      return { from: `${month}-01`, to: addDays(`${shiftMonth(month, 1)}-01`, -1) };
+    }
+  }
+}
+
+/** The preset matching an exact range, if any (to highlight the active chip). */
+export function activePreset(filters: Pick<TodoFilters, "from" | "to">, presets: DatePreset[], today: string) {
+  return (
+    presets.find((preset) => {
+      const range = datePresetRange(preset, today);
+      return range.from === filters.from && range.to === filters.to;
+    }) ?? null
+  );
 }

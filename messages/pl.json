@@ -518,6 +518,18 @@
     "overdue": "po terminie",
     "doneOn": "zrobione {date}",
     "emptyAll": "Lista jest pusta. Dodaj pierwszą rzecz do zrobienia lub miejsce do odwiedzenia.",
-    "emptyFiltered": "Brak rzeczy pasujących do filtrów."
+    "emptyFiltered": "Brak rzeczy pasujących do filtrów.",
+    "dateFilter": "Filtr daty",
+    "dateFrom": "Od",
+    "dateTo": "Do",
+    "dateFilterNote": "Rzeczy bez daty są ukryte przy filtrze daty.",
+    "preset": {
+      "today": "Dziś",
+      "tomorrow": "Jutro",
+      "thisWeek": "Ten tydzień",
+      "nextWeek": "Następny tydzień",
+      "thisMonth": "Ten miesiąc"
+    },
+    "allPlaces": "Wszystkie miejsca"
   }
 }

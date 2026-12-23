@@ -5,16 +5,19 @@ import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { formatDate } from "@/features/sport/format";
 import {
+  activePreset,
   countByStatus,
+  datePresetRange,
   distinctCategories,
   distinctPeople,
+  distinctPlaces,
   filterTodos,
   isOverdue,
   normalizePeople,
   sortTodos,
   todoLabel,
 } from "../todos";
-import type { TodoFilters, TodoItem, TodoStatusFilter } from "../types";
+import { DATE_PRESETS, type TodoFilters, type TodoItem, type TodoStatusFilter } from "../types";
 
 const INPUT =
   "w-full rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-sm outline-none focus:border-accent";
@@ -162,7 +165,7 @@ export function TodoBoard({
   const t = useTranslations("planner");
   const locale = useLocale();
   const router = useRouter();
-  const [filters, setFilters] = useState<TodoFilters>({ status: "open", category: null, person: null });
+  const [filters, setFilters] = useState<TodoFilters>({ status: "open", category: null, person: null, place: null, from: null, to: null });
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
@@ -171,9 +174,12 @@ export function TodoBoard({
 
   const categories = useMemo(() => distinctCategories(items), [items]);
   const people = useMemo(() => distinctPeople(items), [items]);
+  const places = useMemo(() => distinctPlaces(items), [items]);
   const counts = useMemo(() => countByStatus(items), [items]);
   const visible = useMemo(() => sortTodos(filterTodos(items, filters)), [items, filters]);
-  const filtered = filters.category != null || filters.person != null;
+  const dateFiltered = filters.from != null || filters.to != null;
+  const filtered = filters.category != null || filters.person != null || filters.place != null || dateFiltered;
+  const preset = activePreset(filters, [...DATE_PRESETS], today);
 
   async function call(method: "POST" | "PATCH" | "DELETE", url: string, body?: unknown) {
     setBusy(true);
@@ -252,38 +258,100 @@ export function TodoBoard({
         </section>
       ) : null}
 
-      {categories.length > 0 || people.length > 0 ? (
+      <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="text-xs uppercase tracking-wider text-foreground/45">{t("filters")}</span>
-          <select
-            aria-label={t("fieldCategory")}
-            value={filters.category ?? ""}
-            onChange={(e) => setFilters({ ...filters, category: e.target.value || null })}
-            className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs outline-none"
-          >
-            <option value="" className="text-slate-900">{t("allCategories")}</option>
-            {categories.map((c) => (
-              <option key={c} value={c} className="text-slate-900">{c}</option>
-            ))}
-          </select>
-          <select
-            aria-label={t("fieldWith")}
-            value={filters.person ?? ""}
-            onChange={(e) => setFilters({ ...filters, person: e.target.value || null })}
-            className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs outline-none"
-          >
-            <option value="" className="text-slate-900">{t("allPeople")}</option>
-            {people.map((p) => (
-              <option key={p} value={p} className="text-slate-900">{p}</option>
-            ))}
-          </select>
+          {categories.length > 0 ? (
+            <select
+              aria-label={t("fieldCategory")}
+              value={filters.category ?? ""}
+              onChange={(e) => setFilters({ ...filters, category: e.target.value || null })}
+              className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs outline-none"
+            >
+              <option value="" className="text-slate-900">{t("allCategories")}</option>
+              {categories.map((c) => (
+                <option key={c} value={c} className="text-slate-900">{c}</option>
+              ))}
+            </select>
+          ) : null}
+          {people.length > 0 ? (
+            <select
+              aria-label={t("fieldWith")}
+              value={filters.person ?? ""}
+              onChange={(e) => setFilters({ ...filters, person: e.target.value || null })}
+              className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs outline-none"
+            >
+              <option value="" className="text-slate-900">{t("allPeople")}</option>
+              {people.map((p) => (
+                <option key={p} value={p} className="text-slate-900">{p}</option>
+              ))}
+            </select>
+          ) : null}
+          {places.length > 0 ? (
+            <select
+              aria-label={t("fieldPlace")}
+              value={filters.place ?? ""}
+              onChange={(e) => setFilters({ ...filters, place: e.target.value || null })}
+              className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs outline-none"
+            >
+              <option value="" className="text-slate-900">{t("allPlaces")}</option>
+              {places.map((p) => (
+                <option key={p} value={p} className="text-slate-900">{p}</option>
+              ))}
+            </select>
+          ) : null}
           {filtered ? (
-            <button type="button" className={PILL} onClick={() => setFilters({ ...filters, category: null, person: null })}>
+            <button
+              type="button"
+              className={PILL}
+              onClick={() => setFilters({ ...filters, category: null, person: null, place: null, from: null, to: null })}
+            >
               {t("clearFilters")}
             </button>
           ) : null}
         </div>
-      ) : null}
+        <div className="flex flex-wrap items-center gap-2 text-xs" role="group" aria-label={t("dateFilter")}>
+          <span className="uppercase tracking-wider text-foreground/45">{t("fieldDate")}</span>
+          {DATE_PRESETS.map((key) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={preset === key}
+              onClick={() =>
+                setFilters(
+                  preset === key
+                    ? { ...filters, from: null, to: null }
+                    : { ...filters, ...datePresetRange(key, today) },
+                )
+              }
+              className={`${PILL} ${preset === key ? "border-white/40 bg-white/90 text-slate-900 hover:bg-white" : ""}`}
+            >
+              {t(`preset.${key}`)}
+            </button>
+          ))}
+          <label className="ml-1 flex items-center gap-1.5 text-foreground/60">
+            {t("dateFrom")}
+            <input
+              type="date"
+              value={filters.from ?? ""}
+              max={filters.to ?? undefined}
+              onChange={(e) => setFilters({ ...filters, from: e.target.value || null })}
+              className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs outline-none"
+            />
+          </label>
+          <label className="flex items-center gap-1.5 text-foreground/60">
+            {t("dateTo")}
+            <input
+              type="date"
+              value={filters.to ?? ""}
+              min={filters.from ?? undefined}
+              onChange={(e) => setFilters({ ...filters, to: e.target.value || null })}
+              className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs outline-none"
+            />
+          </label>
+          {dateFiltered ? <span className="text-foreground/45">{t("dateFilterNote")}</span> : null}
+        </div>
+      </div>
 
       {message ? (
         <p role="alert" className="text-sm text-warning">

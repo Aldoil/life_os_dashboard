@@ -31,6 +31,42 @@ test("demo list shows items, filters by status, category and person, and is read
   await expect(page.getByText("Demo: zamówić prezent")).toHaveCount(0);
   await page.getByRole("button", { name: "Wyczyść filtry" }).click();
   await expect(page.getByText("Demo: bilety na koncert")).toBeVisible();
+
+  await page.getByLabel("Miejsce", { exact: true }).selectOption("Zakopane");
+  await expect(page.getByText("Demo: weekend w górach")).toBeVisible();
+  await expect(page.getByText("Demo: bilety na koncert")).toHaveCount(0);
+  await page.getByRole("button", { name: "Wyczyść filtry" }).click();
+  await expect(page.getByText("Demo: bilety na koncert")).toBeVisible();
+});
+
+test("date filter: quick presets and a from/to range hide undated items", async ({ page }) => {
+  await page.goto("/pl/planner?demo=1");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: /^Wszystkie/ }).click();
+
+  // Demo dates are relative to today: overdue (-3, -2), +2 and +6 days, two undated.
+  await page.getByRole("button", { name: "Dziś" }).click();
+  await expect(page.getByText("Rzeczy bez daty są ukryte")).toBeVisible();
+  await expect(page.getByText("Brak rzeczy pasujących do filtrów.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Dziś" }).click(); // toggles off
+  await page.getByRole("button", { name: "Ten miesiąc" }).click();
+  await expect(page.getByRole("button", { name: "Ten miesiąc" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Ten miesiąc" }).click(); // toggles off
+  await expect(page.getByText("Demo: weekend w górach")).toBeVisible();
+
+  const from = await page.getByLabel("Od", { exact: true }).evaluate(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    return d.toISOString().slice(0, 10);
+  });
+  await page.getByLabel("Od", { exact: true }).fill(from);
+  await expect(page.getByText("Demo: weekend w górach")).toHaveCount(0);
+  await expect(page.getByText("Demo: przegląd roweru")).toHaveCount(0);
+  await expect(page.getByText("Demo: kolacja ze znajomymi")).toBeVisible();
+
+  await page.getByRole("button", { name: "Wyczyść filtry" }).click();
+  await expect(page.getByText("Demo: weekend w górach")).toBeVisible();
 });
 
 test("planner renders in English", async ({ page }) => {

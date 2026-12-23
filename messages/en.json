@@ -518,6 +518,18 @@
     "overdue": "overdue",
     "doneOn": "done {date}",
     "emptyAll": "The list is empty. Add your first thing to do or place to visit.",
-    "emptyFiltered": "No items match the filters."
+    "emptyFiltered": "No items match the filters.",
+    "dateFilter": "Date filter",
+    "dateFrom": "From",
+    "dateTo": "To",
+    "dateFilterNote": "Items without a date are hidden while a date filter is active.",
+    "preset": {
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "thisWeek": "This week",
+      "nextWeek": "Next week",
+      "thisMonth": "This month"
+    },
+    "allPlaces": "All places"
   }
 }

@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  activePreset,
   countByStatus,
+  datePresetRange,
   distinctCategories,
   distinctPeople,
+  distinctPlaces,
   filterTodos,
   isOverdue,
   normalizePeople,
@@ -74,7 +77,7 @@ describe("filtering", () => {
     item("c", { category: "Podróże", people: ["marek"] }),
     item("d"),
   ];
-  const all = { status: "all", category: null, person: null } as const;
+  const all = { status: "all", category: null, person: null, place: null, from: null, to: null } as const;
   it("filters by status", () => {
     expect(filterTodos(items, { ...all, status: "open" }).map((i) => i.id)).toEqual(["a", "c", "d"]);
     expect(filterTodos(items, { ...all, status: "done" }).map((i) => i.id)).toEqual(["b"]);
@@ -83,6 +86,17 @@ describe("filtering", () => {
     expect(filterTodos(items, { ...all, category: "SPORT" }).map((i) => i.id)).toEqual(["a", "b"]);
     expect(filterTodos(items, { ...all, person: "marek" }).map((i) => i.id)).toEqual(["b", "c"]);
     expect(filterTodos(items, { ...all, category: "sport", person: "Marek" }).map((i) => i.id)).toEqual(["b"]);
+  });
+  it("filters by place case-insensitively and lists distinct places", () => {
+    const placed = [
+      item("p1", { place: "Zakopane" }),
+      item("p2", { place: "zakopane", people: ["Anna"] }),
+      item("p3", { place: "Poznań" }),
+      item("p4"),
+    ];
+    expect(filterTodos(placed, { ...all, place: "ZAKOPANE" }).map((i) => i.id)).toEqual(["p1", "p2"]);
+    expect(filterTodos(placed, { ...all, place: "Zakopane", person: "anna" }).map((i) => i.id)).toEqual(["p2"]);
+    expect(distinctPlaces(placed)).toEqual(["Poznań", "Zakopane"]);
   });
   it("lists distinct sorted categories and people and counts statuses", () => {
     expect(distinctCategories(items)).toEqual(["Podróże", "Sport"]);
@@ -137,5 +151,42 @@ describe("mapTodoRow / demo", () => {
     expect(demo.every((d) => todoLabel(d).length > 0)).toBe(true);
     expect(demo.some((d) => d.status === "done")).toBe(true);
     expect(demo.some((d) => d.dueDate == null)).toBe(true);
+  });
+});
+
+describe("date filters", () => {
+  // 2026-12-23 is a Wednesday.
+  const today = "2026-12-23";
+  it("builds quick ranges with Monday-first weeks", () => {
+    expect(datePresetRange("today", today)).toEqual({ from: "2026-12-23", to: "2026-12-23" });
+    expect(datePresetRange("tomorrow", today)).toEqual({ from: "2026-12-24", to: "2026-12-24" });
+    expect(datePresetRange("thisWeek", today)).toEqual({ from: "2026-12-21", to: "2026-12-27" });
+    expect(datePresetRange("nextWeek", today)).toEqual({ from: "2026-12-28", to: "2027-01-03" });
+    // On a Sunday "this week" still ends that day and next week starts the next day.
+    expect(datePresetRange("thisMonth", today)).toEqual({ from: "2026-12-01", to: "2026-12-31" });
+    expect(datePresetRange("thisMonth", "2026-02-10")).toEqual({ from: "2026-02-01", to: "2026-02-28" });
+    expect(datePresetRange("thisMonth", "2028-02-10").to).toBe("2028-02-29");
+    expect(datePresetRange("thisWeek", "2026-12-27")).toEqual({ from: "2026-12-21", to: "2026-12-27" });
+    expect(datePresetRange("nextWeek", "2026-12-27").from).toBe("2026-12-28");
+  });
+  it("filters by an inclusive range and hides undated items", () => {
+    const items = [
+      item("before", { dueDate: "2026-12-20" }),
+      item("start", { dueDate: "2026-12-24" }),
+      item("end", { dueDate: "2026-12-27" }),
+      item("after", { dueDate: "2026-12-28" }),
+      item("undated"),
+    ];
+    const base = { status: "all", category: null, person: null, place: null } as const;
+    expect(filterTodos(items, { ...base, from: "2026-12-24", to: "2026-12-27" }).map((i) => i.id)).toEqual(["start", "end"]);
+    expect(filterTodos(items, { ...base, from: "2026-12-27", to: null }).map((i) => i.id)).toEqual(["end", "after"]);
+    expect(filterTodos(items, { ...base, from: null, to: "2026-12-24" }).map((i) => i.id)).toEqual(["before", "start"]);
+    expect(filterTodos(items, { ...base, from: null, to: null })).toHaveLength(5);
+  });
+  it("recognises the active preset only for an exact match", () => {
+    const presets = ["today", "tomorrow", "thisWeek", "nextWeek"] as const;
+    expect(activePreset({ from: "2026-12-24", to: "2026-12-24" }, [...presets], today)).toBe("tomorrow");
+    expect(activePreset({ from: "2026-12-24", to: "2026-12-25" }, [...presets], today)).toBeNull();
+    expect(activePreset({ from: null, to: null }, [...presets], today)).toBeNull();
   });
 });
