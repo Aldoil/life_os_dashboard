@@ -3,27 +3,52 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { GarminClient, GarminError } from "./client";
 import {
+  extractBodyBatteryList,
   extractDailySummaries,
   extractHrvList,
   extractSleepList,
   mapActivity,
+  mapBodyBatteryDay,
   mapDailySummary,
   mapHrv,
   mapSleep,
   mapVo2Max,
 } from "./mappers";
 import { GARMIN_MAX_DAYS, splitRange } from "./windows";
+import { writeChangedRows } from "./write-changed";
 
 export type SyncCounts = {
   activities: number;
   sleep: number;
   hrv: number;
   dailySummaries: number;
+  bodyBattery: number;
   vo2max: number;
 };
 
+export type SyncSource =
+  | "activities"
+  | "sleep"
+  | "hrv"
+  | "dailySummaries"
+  | "bodyBattery"
+  | "vo2max";
+
+export const ALL_SYNC_SOURCES: readonly SyncSource[] = [
+  "activities",
+  "sleep",
+  "hrv",
+  "dailySummaries",
+  "bodyBattery",
+  "vo2max",
+];
+
 export type SyncResult = {
   counts: SyncCounts;
+  /** Rows fetched from Garmin that already matched the database (not rewritten). */
+  unchanged: number;
+  /** Sources actually requested in this run. */
+  sources: SyncSource[];
   /** Sources that failed for this window; others were still saved. */
   failedSources: string[];
 };
@@ -40,10 +65,14 @@ async function settle<T>(
   try {
     return await work();
   } catch (error) {
-    // Auth/config errors abort the whole sync; other sources keep going.
+    // Auth/config errors and throttling abort the whole sync (continuing
+    // would only burn more requests); other sources keep going.
     if (
       error instanceof GarminError &&
-      (error.code === "auth_failed" || error.code === "not_configured")
+      (error.code === "auth_failed" ||
+        error.code === "not_configured" ||
+        error.code === "rate_limited" ||
+        error.code === "budget_exceeded")
     ) {
       throw error;
     }
@@ -63,18 +92,37 @@ export async function syncGarminWindow(
   client: GarminClient,
   from: string,
   to: string,
+  sources: readonly SyncSource[] = ALL_SYNC_SOURCES,
 ): Promise<SyncResult> {
+  const wanted = new Set(sources);
+  let unchanged = 0;
+  const write = async (
+    table: string,
+    rows: Record<string, unknown>[],
+    onConflict: string,
+    lookupColumn: string,
+  ) => {
+    const result = await writeChangedRows(supabase, rows, {
+      table,
+      onConflict,
+      lookupColumn,
+      ownerId,
+      provider: "garmin",
+    });
+    unchanged += result.unchanged;
+  };
   const counts: SyncCounts = {
     activities: 0,
     sleep: 0,
     hrv: 0,
     dailySummaries: 0,
+    bodyBattery: 0,
     vo2max: 0,
   };
   const failed: string[] = [];
 
   // Activities (parents only: excludeChildren avoids multisport double counts).
-  await settle("activities", failed, async () => {
+  if (wanted.has("activities")) await settle("activities", failed, async () => {
     for (const chunk of splitRange(from, to, GARMIN_MAX_DAYS.activities)) {
       for (let page = 0; page < MAX_ACTIVITY_PAGES; page += 1) {
         const body = await client.get(
@@ -93,10 +141,7 @@ export async function syncGarminWindow(
           .filter((row): row is NonNullable<typeof row> => row != null)
           .map((row) => ({ ...row, owner_id: ownerId, provider: "garmin" }));
         if (rows.length > 0) {
-          const { error } = await supabase
-            .from("activities")
-            .upsert(rows, { onConflict: "owner_id,provider,external_id" });
-          if (error) throw new Error("db_activities");
+          await write("activities", rows, "owner_id,provider,external_id", "external_id");
           counts.activities += rows.length;
         }
         if (list.length < ACTIVITY_PAGE) break;
@@ -104,7 +149,7 @@ export async function syncGarminWindow(
     }
   }, undefined);
 
-  await settle("sleep", failed, async () => {
+  if (wanted.has("sleep")) await settle("sleep", failed, async () => {
     for (const chunk of splitRange(from, to, GARMIN_MAX_DAYS.sleep)) {
       const body = await client.get(
         "/sleep-service/sleep/dailySleepSummariesByDate",
@@ -115,16 +160,13 @@ export async function syncGarminWindow(
         .filter((row): row is NonNullable<typeof row> => row != null)
         .map((row) => ({ ...row, owner_id: ownerId, provider: "garmin" }));
       if (rows.length > 0) {
-        const { error } = await supabase
-          .from("health_daily")
-          .upsert(rows, { onConflict: "owner_id,provider,local_date" });
-        if (error) throw new Error("db_sleep");
+        await write("health_daily", rows, "owner_id,provider,local_date", "local_date");
         counts.sleep += rows.length;
       }
     }
   }, undefined);
 
-  await settle("hrv", failed, async () => {
+  if (wanted.has("hrv")) await settle("hrv", failed, async () => {
     for (const chunk of splitRange(from, to, GARMIN_MAX_DAYS.hrv)) {
       const body = await client.get(
         `/hrv-service/hrv/daily/${chunk.from}/${chunk.to}`,
@@ -134,16 +176,13 @@ export async function syncGarminWindow(
         .filter((row): row is NonNullable<typeof row> => row != null)
         .map((row) => ({ ...row, owner_id: ownerId, provider: "garmin" }));
       if (rows.length > 0) {
-        const { error } = await supabase
-          .from("health_daily")
-          .upsert(rows, { onConflict: "owner_id,provider,local_date" });
-        if (error) throw new Error("db_hrv");
+        await write("health_daily", rows, "owner_id,provider,local_date", "local_date");
         counts.hrv += rows.length;
       }
     }
   }, undefined);
 
-  await settle("dailySummaries", failed, async () => {
+  if (wanted.has("dailySummaries")) await settle("dailySummaries", failed, async () => {
     for (const chunk of splitRange(from, to, GARMIN_MAX_DAYS.dailySummaries)) {
       const body = await client.get("/usersummary-service/v2/dailysummaries", {
         startDate: chunk.from,
@@ -154,16 +193,30 @@ export async function syncGarminWindow(
         .filter((row): row is NonNullable<typeof row> => row != null)
         .map((row) => ({ ...row, owner_id: ownerId, provider: "garmin" }));
       if (rows.length > 0) {
-        const { error } = await supabase
-          .from("health_daily")
-          .upsert(rows, { onConflict: "owner_id,provider,local_date" });
-        if (error) throw new Error("db_daily");
+        await write("health_daily", rows, "owner_id,provider,local_date", "local_date");
         counts.dailySummaries += rows.length;
       }
     }
   }, undefined);
 
-  await settle("vo2max", failed, async () => {
+  if (wanted.has("bodyBattery")) await settle("bodyBattery", failed, async () => {
+    for (const chunk of splitRange(from, to, GARMIN_MAX_DAYS.bodyBattery)) {
+      const body = await client.get(
+        "/wellness-service/wellness/bodyBattery/reports/daily",
+        { startDate: chunk.from, endDate: chunk.to },
+      );
+      const rows = extractBodyBatteryList(body)
+        .map(mapBodyBatteryDay)
+        .filter((row): row is NonNullable<typeof row> => row != null)
+        .map((row) => ({ ...row, owner_id: ownerId, provider: "garmin" }));
+      if (rows.length > 0) {
+        await write("health_daily", rows, "owner_id,provider,local_date", "local_date");
+        counts.bodyBattery += rows.length;
+      }
+    }
+  }, undefined);
+
+  if (wanted.has("vo2max")) await settle("vo2max", failed, async () => {
     for (const chunk of splitRange(from, to, GARMIN_MAX_DAYS.vo2max)) {
       const body = await client.get(
         `/metrics-service/metrics/maxmet/daily/${chunk.from}/${chunk.to}`,
@@ -179,16 +232,18 @@ export async function syncGarminWindow(
           unit: "ml/kg/min",
         }));
       if (rows.length > 0) {
-        const { error } = await supabase.from("performance_metrics").upsert(rows, {
-          onConflict: "owner_id,provider,metric_type,sport_type,local_date",
-        });
-        if (error) throw new Error("db_vo2");
+        await write(
+          "performance_metrics",
+          rows,
+          "owner_id,provider,metric_type,sport_type,local_date",
+          "local_date",
+        );
         counts.vo2max += rows.length;
       }
     }
   }, undefined);
 
-  return { counts, failedSources: failed };
+  return { counts, unchanged, sources: [...wanted], failedSources: failed };
 }
 
 /** Records sync health on the shared integration framework row. */

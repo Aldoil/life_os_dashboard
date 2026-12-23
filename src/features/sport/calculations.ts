@@ -480,3 +480,121 @@ export function raceTarget(race: Race): { sec: number; derived: boolean } | null
   }
   return null;
 }
+
+/** `YYYY-MM` shifted by whole months (can be negative). */
+export function shiftMonth(month: string, delta: number): string {
+  const [y, m] = month.split("-").map(Number);
+  const d = new Date(Date.UTC(y!, m! - 1 + delta, 1));
+  return d.toISOString().slice(0, 7);
+}
+
+/** Monday-first calendar weeks (7 ISO dates each) covering every day of `month`. */
+export function monthWeeks(month: string): string[][] {
+  const last = addDays(`${shiftMonth(month, 1)}-01`, -1);
+  const weeks: string[][] = [];
+  let cursor = weekStartOf(`${month}-01`);
+  while (cursor <= last) {
+    weeks.push(Array.from({ length: 7 }, (_, i) => addDays(cursor, i)));
+    cursor = addDays(cursor, 7);
+  }
+  return weeks;
+}
+
+/** Valid `YYYY-MM` string or null. */
+export function parseMonth(value: string | undefined): string | null {
+  if (!value || !/^\d{4}-(0[1-9]|1[0-2])$/.test(value)) return null;
+  return value;
+}
+
+/** How far from the wake-up / bedtime a Body Battery sample may be to count (samples are sparse). */
+export const BODY_BATTERY_TOLERANCE_MIN = 180;
+const BED_GRACE_MIN = 10;
+
+export type BatteryPoint = {
+  value: number;
+  /** ISO UTC time of the sample. */
+  at: string;
+  /** Minutes between the sample and the wake-up / bedtime it stands for (signed: sample − event). */
+  offsetMin: number;
+};
+
+export type BatteryDayEdges = {
+  /** Wake-up and the sleep that follows this day (ISO UTC), when known. */
+  wakeAt: string | null;
+  bedAt: string | null;
+  /** Body Battery right after waking up (nearest sample within tolerance). */
+  start: BatteryPoint | null;
+  /** Body Battery right before going to sleep; for today, the latest sample so far. */
+  end: BatteryPoint | null;
+  /** True when the day is not over: `end` is the latest sample, not a pre-sleep value. */
+  endOngoing: boolean;
+};
+
+/**
+ * Body Battery "after sleep" and "before sleep" for each day, from the sleep
+ * window and the sparse samples (works when the night crosses midnight):
+ * day D starts at the wake-up of D's sleep and ends at the fall-asleep time of
+ * the sleep recorded for D+1. Nothing is interpolated: with no sample within
+ * tolerance the value stays null. `today` is the only day allowed to be ongoing.
+ */
+export function bodyBatteryEdges(
+  health: HealthDay[],
+  today: string,
+): Map<string, BatteryDayEdges> {
+  const toleranceMs = BODY_BATTERY_TOLERANCE_MIN * 60_000;
+  const samples = [
+    ...new Map(
+      health.flatMap((d) => d.bodyBatterySamples ?? []).map((s) => [s[0], s] as const),
+    ).values(),
+  ].sort((a, b) => a[0] - b[0]);
+  const byDate = new Map(health.map((d) => [d.localDate, d]));
+  const point = (sample: [number, number], eventMs: number): BatteryPoint => ({
+    value: sample[1],
+    at: new Date(sample[0]).toISOString(),
+    offsetMin: Math.round((sample[0] - eventMs) / 60_000),
+  });
+
+  const result = new Map<string, BatteryDayEdges>();
+  for (const day of health) {
+    const wakeMs = day.sleepEndAt ? Date.parse(day.sleepEndAt) : NaN;
+    const bedIso = byDate.get(addDays(day.localDate, 1))?.sleepStartAt ?? null;
+    const bedMs = bedIso ? Date.parse(bedIso) : NaN;
+    const hasWake = Number.isFinite(wakeMs);
+    const hasBed = Number.isFinite(bedMs);
+
+    let start: BatteryPoint | null = null;
+    if (hasWake) {
+      const near = samples
+        .filter((s) => Math.abs(s[0] - wakeMs) <= toleranceMs)
+        .sort((a, b) => Math.abs(a[0] - wakeMs) - Math.abs(b[0] - wakeMs))[0];
+      start = near ? point(near, wakeMs) : null;
+    }
+
+    let end: BatteryPoint | null = null;
+    let endOngoing = false;
+    if (hasWake && hasBed) {
+      const before = samples
+        .filter(
+          (s) =>
+            s[0] > wakeMs &&
+            s[0] <= bedMs + BED_GRACE_MIN * 60_000 &&
+            s[0] >= bedMs - toleranceMs,
+        )
+        .sort((a, b) => Math.abs(a[0] - bedMs) - Math.abs(b[0] - bedMs))[0];
+      end = before ? point(before, bedMs) : null;
+    } else if (hasWake && day.localDate === today) {
+      const latest = [...samples].reverse().find((s) => s[0] > wakeMs);
+      end = latest ? point(latest, wakeMs) : null;
+      endOngoing = end != null;
+    }
+
+    result.set(day.localDate, {
+      wakeAt: hasWake ? new Date(wakeMs).toISOString() : null,
+      bedAt: hasBed ? new Date(bedMs).toISOString() : null,
+      start,
+      end,
+      endOngoing,
+    });
+  }
+  return result;
+}

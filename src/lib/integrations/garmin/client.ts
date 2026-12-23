@@ -25,6 +25,7 @@ export type GarminErrorCode =
   | "not_configured"
   | "auth_failed"
   | "rate_limited"
+  | "budget_exceeded"
   | "upstream_error"
   | "bad_request"
   | "network";
@@ -45,6 +46,8 @@ export type GarminClientOptions = {
   apiKey: string | undefined;
   fetchImpl?: FetchLike;
   sleep?: (ms: number) => Promise<void>;
+  /** Hard cap on upstream requests per client instance (scheduled runs). */
+  maxRequests?: number;
 };
 
 const defaultSleep = (ms: number) =>
@@ -61,6 +64,7 @@ export function backoffDelayMs(attempt: number, retryAfterHeader: string | null)
 export class GarminClient {
   private token: string | null = null;
   private lastRequestAt = 0;
+  private requestCount = 0;
   private readonly fetchImpl: FetchLike;
   private readonly sleep: (ms: number) => Promise<void>;
 
@@ -81,6 +85,11 @@ export class GarminClient {
   ): Promise<Response> {
     let lastError: GarminError | null = null;
     for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
+      const cap = this.options.maxRequests;
+      if (cap != null && this.requestCount >= cap) {
+        throw new GarminError("budget_exceeded");
+      }
+      this.requestCount += 1;
       await this.throttle();
       try {
         const response = await this.fetchImpl(url, {

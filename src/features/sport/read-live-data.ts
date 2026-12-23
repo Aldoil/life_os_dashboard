@@ -66,7 +66,25 @@ export function mapHealthRow(row: Record<string, unknown>): HealthDay {
     bodyBatteryMin: n(row.body_battery_min),
     bodyBatteryMax: n(row.body_battery_max),
     bodyBatteryAt: (row.body_battery_at as string | null) ?? null,
+    sleepStartAt: (row.sleep_start_at as string | null) ?? null,
+    sleepEndAt: (row.sleep_end_at as string | null) ?? null,
+    bodyBatterySamples: toSamples(row.body_battery_samples),
+    bodyBatteryCharged: n(row.body_battery_charged),
+    bodyBatteryDrained: n(row.body_battery_drained),
   };
+}
+
+function toSamples(value: unknown): Array<[number, number]> | null {
+  if (!Array.isArray(value)) return null;
+  const samples = value.filter(
+    (item): item is [number, number] =>
+      Array.isArray(item) &&
+      typeof item[0] === "number" &&
+      typeof item[1] === "number" &&
+      item[1] >= 0 &&
+      item[1] <= 100,
+  );
+  return samples.length ? samples : null;
 }
 
 export function mapRaceRow(row: Record<string, unknown>): Race {

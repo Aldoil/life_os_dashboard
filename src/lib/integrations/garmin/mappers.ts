@@ -156,6 +156,9 @@ const sleepSchema = z.object({
   lightSleepSeconds: num,
   remSleepSeconds: num,
   awakeSleepSeconds: num,
+  // Epoch milliseconds (verified structure in the owner capability test).
+  sleepStartTimestampGMT: num,
+  sleepEndTimestampGMT: num,
   sleepScores: z.object({ overall: z.object({ value: num }).nullish() }).nullish(),
 });
 
@@ -167,7 +170,15 @@ export type SleepRow = {
   rem_sec: number | null;
   light_sec: number | null;
   awake_sec: number | null;
+  sleep_start_at: string | null;
+  sleep_end_at: string | null;
 };
+
+function epochMsToIso(ms: number | null | undefined): string | null {
+  return ms != null && ms > 1_000_000_000_000 && ms < 4_000_000_000_000
+    ? new Date(ms).toISOString().replace(/\.\d{3}Z$/, "Z")
+    : null;
+}
 
 export function mapSleep(raw: unknown): SleepRow | null {
   const parsed = sleepSchema.safeParse(raw);
@@ -184,6 +195,8 @@ export function mapSleep(raw: unknown): SleepRow | null {
     rem_sec: seconds(s.remSleepSeconds),
     light_sec: seconds(s.lightSleepSeconds),
     awake_sec: seconds(s.awakeSleepSeconds),
+    sleep_start_at: epochMsToIso(s.sleepStartTimestampGMT),
+    sleep_end_at: epochMsToIso(s.sleepEndTimestampGMT),
   };
 }
 
@@ -359,4 +372,52 @@ export function mapVo2Max(raw: unknown): Vo2Row[] {
     });
   }
   return rows;
+}
+
+// --- Body Battery day edges (first/last sample of the local day) ----------
+
+const bodyBatteryDaySchema = z.object({
+  date: str,
+  charged: num,
+  drained: num,
+  // Documented descriptor order: [timestamp (epoch ms), bodyBatteryLevel].
+  bodyBatteryValuesArray: z.array(z.array(z.number().finite().nullable())).nullish(),
+});
+
+export type BodyBatterySample = [timestampMs: number, level: number];
+
+export type BodyBatteryDayRow = {
+  local_date: string;
+  /** Sparse samples of the Garmin day (about 6), sorted by time. */
+  body_battery_samples: BodyBatterySample[] | null;
+  body_battery_charged: number | null;
+  body_battery_drained: number | null;
+};
+
+export function extractBodyBatteryList(body: unknown): unknown[] {
+  return Array.isArray(body) ? body : [];
+}
+
+/**
+ * Keeps only valid samples. "After waking" / "before sleep" are derived later
+ * from these plus the sleep window, because a night can cross midnight.
+ */
+export function mapBodyBatteryDay(raw: unknown): BodyBatteryDayRow | null {
+  const parsed = bodyBatteryDaySchema.safeParse(raw);
+  if (!parsed.success || !parsed.data.date) return null;
+  const d = parsed.data;
+  const samples: BodyBatterySample[] = [];
+  for (const [ts, value] of d.bodyBatteryValuesArray ?? []) {
+    const level = inRange(value ?? undefined, 0, 100);
+    if (ts != null && Number.isFinite(ts) && ts > 1_000_000_000_000 && level != null) {
+      samples.push([Math.round(ts), level]);
+    }
+  }
+  samples.sort((a, b) => a[0] - b[0]);
+  return {
+    local_date: d.date!,
+    body_battery_samples: samples.length > 0 ? samples : null,
+    body_battery_charged: seconds(d.charged),
+    body_battery_drained: seconds(d.drained),
+  };
 }

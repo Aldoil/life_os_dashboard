@@ -1,34 +1,85 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { serverEnv } from "@/lib/env";
 import { timingSafeEqual } from "@/lib/crypto";
+import { GarminClient, GarminError } from "@/lib/integrations/garmin/client";
+import {
+  SCHEDULED_MAX_REQUESTS,
+  planScheduledSync,
+  shouldBackOff,
+} from "@/lib/integrations/garmin/schedule";
+import { recordSyncOutcome, syncGarminWindow } from "@/lib/integrations/garmin/sync";
+import { createServiceRoleClient } from "@/lib/supabase/service-role";
+
+export const maxDuration = 60;
 
 /**
- * Bounded entry point the cron dispatcher calls to run due sync jobs
- * (docs/02_ARCHITECTURE.md: "Cron worker calls bounded sync route; does not
- * execute in browser"). No adapters exist yet (G3+), so this intentionally
- * returns 501 after authenticating the caller — it exists in G1 only to
- * prove out the auth pattern: a shared bearer secret, never a user session,
- * never the anon/public key, constant-time compared, and never logged.
+ * Bounded entry point the cron dispatcher calls (every 30 min) to refresh
+ * Garmin data (docs/02_ARCHITECTURE.md). Auth is a shared bearer secret,
+ * constant-time compared, never a user session; the secret is never logged.
+ *
+ * Cost control: tiered plan (fast sources every run, slow sources at fixed
+ * slots, quiet hours skipped), 2-day window, unchanged rows are not
+ * rewritten, a per-run request cap, and backoff after failures.
  */
 export async function POST(request: NextRequest) {
   const env = serverEnv();
 
   if (!env.SYNC_DISPATCH_SECRET) {
-    return NextResponse.json(
-      { error: "sync_not_configured" },
-      { status: 503 },
-    );
+    return NextResponse.json({ error: "sync_not_configured" }, { status: 503 });
   }
-
   const authHeader = request.headers.get("authorization") ?? "";
-  const expected = `Bearer ${env.SYNC_DISPATCH_SECRET}`;
-
-  if (!timingSafeEqual(authHeader, expected)) {
+  if (!timingSafeEqual(authHeader, `Bearer ${env.SYNC_DISPATCH_SECRET}`)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
+  if (!env.GARMIN_PERSONAL_API_KEY) {
+    return NextResponse.json({ error: "garmin_not_configured" }, { status: 409 });
+  }
 
-  return NextResponse.json(
-    { error: "not_implemented", detail: "No sync adapters exist yet (G1)." },
-    { status: 501 },
-  );
+  const now = new Date();
+  const plan = planScheduledSync(now);
+  if (!plan) return NextResponse.json({ data: { skipped: "quiet_hours" } });
+
+  const supabase = createServiceRoleClient();
+  const ownerId = env.OWNER_USER_ID;
+
+  const { data: connection } = await supabase
+    .from("integration_connections")
+    .select("status, last_attempt_at, last_error_code")
+    .eq("owner_id", ownerId)
+    .eq("provider", "garmin")
+    .maybeSingle();
+  const backoff = shouldBackOff(connection, now);
+  if (backoff.skip) {
+    return NextResponse.json({ data: { skipped: backoff.reason } });
+  }
+
+  const client = new GarminClient({
+    apiKey: env.GARMIN_PERSONAL_API_KEY,
+    maxRequests: SCHEDULED_MAX_REQUESTS,
+  });
+  try {
+    const result = await syncGarminWindow(
+      supabase,
+      ownerId,
+      client,
+      plan.from,
+      plan.to,
+      plan.sources,
+    );
+    // Partial-source runs never widen confirmed coverage (see recordSyncOutcome).
+    await recordSyncOutcome(supabase, ownerId, {
+      ok: true,
+      from: plan.from,
+      to: plan.to,
+      partial: result.failedSources.length > 0,
+    });
+    return NextResponse.json(
+      { data: { ...plan, ...result } },
+      { headers: { "Cache-Control": "private, no-store" } },
+    );
+  } catch (error) {
+    const code = error instanceof GarminError ? error.code : "sync_failed";
+    await recordSyncOutcome(supabase, ownerId, { ok: false, errorCode: code });
+    return NextResponse.json({ error: "sync_failed", reason: code }, { status: 502 });
+  }
 }

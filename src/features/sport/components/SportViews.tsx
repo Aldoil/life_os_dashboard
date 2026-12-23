@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import {
   addDays,
   averageOf,
+  bodyBatteryEdges,
   averageWeeklyHours,
   activityKind,
   compareByKind,
@@ -14,7 +15,10 @@ import {
   latestHealth,
   longestStreak,
   minutesPerDay,
+  monthWeeks,
   nextRace,
+  parseMonth,
+  shiftMonth,
   raceTarget,
   paceSecPerKm,
   summarizeRange,
@@ -33,11 +37,15 @@ import {
 } from "../format";
 import type { Activity, HealthDay, SportDataset } from "../types";
 import { PageHero } from "@/components/ui/glass";
+import { kindEmoji } from "../sport-icons";
+import { ActivityCalendar, type CalendarDay } from "./ActivityCalendar";
+import { MonthSummary, type MonthKind } from "./MonthSummary";
 import { DeleteRaceButton, RaceForm } from "./RaceControls";
 import { ReadinessCard } from "./ReadinessCard";
 import { StepsCard } from "./StepsCard";
 import {
   BarColumns,
+  BodyBatteryDays,
   CompareBars,
   BigNumber,
   GlassCard,
@@ -56,6 +64,11 @@ export type SportViewProps = {
   href: (params: Record<string, string>) => string;
   selectedActivityId?: string;
   selectedKind?: string;
+  /** Activities view: "list" (default) or "calendar". */
+  activityMode?: string;
+  /** Calendar month as YYYY-MM and pinned day as YYYY-MM-DD (both validated here). */
+  calendarMonth?: string;
+  calendarDay?: string;
   /** Live mode only: races can be added/removed (demo data is read-only). */
   editable?: boolean;
 };
@@ -388,7 +401,201 @@ function ActivityRow({
   );
 }
 
-export async function ActivitiesView({
+async function ActivitiesModeToggle({
+  mode,
+  href,
+  month,
+}: {
+  mode: "list" | "calendar";
+  href: SportViewProps["href"];
+  month: string;
+}) {
+  const t = await getTranslations("sport");
+  const items = [
+    { key: "list", label: t("modeList"), link: href({ view: "activities" }) },
+    { key: "calendar", label: t("modeCalendar"), link: href({ view: "activities", mode: "calendar", month }) },
+  ] as const;
+  return (
+    <div role="group" aria-label={t("activitiesMode")} className="inline-flex rounded-full border border-white/10 bg-white/[0.04] p-1 text-sm">
+      {items.map((item) => (
+        <a
+          key={item.key}
+          href={item.link}
+          aria-current={mode === item.key ? "true" : undefined}
+          className={`rounded-full px-4 py-1.5 transition-colors ${
+            mode === item.key ? "bg-white/90 text-slate-900" : "text-foreground/70 hover:bg-white/10"
+          }`}
+        >
+          {item.label}
+        </a>
+      ))}
+    </div>
+  );
+}
+
+async function ActivitiesCalendarView({
+  data,
+  today,
+  locale,
+  href,
+  calendarMonth,
+  calendarDay,
+}: SportViewProps) {
+  const t = await getTranslations("sport");
+  const source = await sourceLine(data, locale);
+  const month = parseMonth(calendarMonth) ?? today.slice(0, 7);
+  const weeks = monthWeeks(month);
+  const byDate = new Map<string, Activity[]>();
+  for (const activity of data.activities) {
+    const list = byDate.get(activity.localDate) ?? [];
+    list.push(activity);
+    byDate.set(activity.localDate, list);
+  }
+  const summarize = (a: Activity) =>
+    [
+      formatDuration(a.elapsedSec),
+      a.distanceM != null ? (a.sport === "swimming" ? `${a.distanceM} m` : `${formatKm(a.distanceM, 1)} km`) : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  const days: CalendarDay[][] = weeks.map((week) =>
+    week.map((date) => {
+      const list = (byDate.get(date) ?? []).sort((a, b) => a.startAt.localeCompare(b.startAt));
+      const totalSec = list.reduce((sum, a) => sum + (a.elapsedSec ?? 0), 0);
+      const km = list.reduce((sum, a) => sum + (a.sport === "swimming" ? 0 : (a.distanceM ?? 0)), 0);
+      const hasTime = list.some((a) => a.elapsedSec != null);
+      return {
+        date,
+        dayNum: Number(date.slice(8)),
+        inMonth: date.startsWith(month),
+        isToday: date === today,
+        longDate: `${formatWeekday(date, locale)}, ${formatDate(date, locale, "long")}`,
+        total: list.length
+          ? [hasTime ? formatDuration(totalSec) : null, km > 0 ? `${formatKm(km, 0)} km` : null]
+              .filter(Boolean)
+              .join(" · ") || null
+          : null,
+        items: list.map((a) => {
+          const kind = activityKind(a);
+          return {
+            id: a.id,
+            title: a.title,
+            emoji: kindEmoji(kind),
+            sportLabel: kindLabel(t, kind),
+            summary: summarize(a),
+            href: href({ view: "activities", activity: a.id }),
+          };
+        }),
+      };
+    }),
+  );
+  const inMonthDays = days.flat().filter((d) => d.inMonth && d.items.length > 0);
+  const monthCount = inMonthDays.reduce((sum, d) => sum + d.items.length, 0);
+  const monthRange = { from: `${month}-01`, toExclusive: `${shiftMonth(month, 1)}-01` };
+  const monthActivities = data.activities.filter(
+    (a) => a.localDate >= monthRange.from && a.localDate < monthRange.toExclusive,
+  );
+  const monthKindData: MonthKind[] = compareByKind(data.activities, [monthRange])
+    .filter((row) => row.counts[0]! > 0)
+    .map((row) => {
+      const list = monthActivities.filter((a) => activityKind(a) === row.key);
+      // Strength has no meaningful distance (same rule as summarizeRange).
+      const withDistance = list.filter((a) => a.sport !== "strength" && a.distanceM != null);
+      const withElevation = list.filter((a) => a.elevationGainM != null);
+      return {
+        key: row.key,
+        label: kindLabel(t, row.key),
+        emoji: kindEmoji(row.key),
+        count: list.length,
+        elapsedSec: row.elapsedSec[0]!,
+        elapsedKnown: list.filter((a) => a.elapsedSec != null).length,
+        distanceM: withDistance.reduce((sum, a) => sum + (a.distanceM ?? 0), 0),
+        distanceKnown: withDistance.length,
+        elevationM: withElevation.reduce((sum, a) => sum + (a.elevationGainM ?? 0), 0),
+        elevationKnown: withElevation.length,
+        dates: [...new Set(list.map((a) => a.localDate))],
+      };
+    });
+  const initial =
+    calendarDay && days.flat().some((d) => d.date === calendarDay)
+      ? calendarDay
+      : days.flat().some((d) => d.date === today)
+        ? today
+        : null;
+  const monthTitle = new Intl.DateTimeFormat(locale, { timeZone: "UTC", month: "long", year: "numeric" }).format(
+    new Date(`${month}-01T00:00:00Z`),
+  );
+  const weekdays = weeks[0]!.map((date) => formatWeekday(date, locale));
+  const prev = shiftMonth(month, -1);
+  const next = shiftMonth(month, 1);
+  const navClass =
+    "inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-lg hover:bg-white/10";
+
+  return (
+    <>
+      <PageHero
+        eyebrow={t("activitiesEyebrow")}
+        headline={t("calendarHeadline", { count: monthCount })}
+        accent={t("calendarHeadlineAccent")}
+        sub={source}
+      />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <ActivitiesModeToggle mode="calendar" href={href} month={month} />
+        <div className="flex items-center gap-2">
+          <a href={href({ view: "activities", mode: "calendar", month: prev })} aria-label={t("prevMonth")} className={navClass}>
+            ‹
+          </a>
+          <span className="min-w-36 text-center text-sm capitalize">{monthTitle}</span>
+          <a href={href({ view: "activities", mode: "calendar", month: next })} aria-label={t("nextMonth")} className={navClass}>
+            ›
+          </a>
+          {month !== today.slice(0, 7) ? (
+            <a href={href({ view: "activities", mode: "calendar" })} className="rounded-full border border-white/10 px-3 py-1.5 text-xs hover:bg-white/10">
+              {t("thisMonth")}
+            </a>
+          ) : null}
+        </div>
+      </div>
+      <GlassCard title={monthTitle} badge={t("calendarBadge")} footer={source}>
+        <ActivityCalendar
+          key={month}
+          weeks={days}
+          weekdays={weekdays}
+          initialDate={initial}
+          emptyDay={t("noActivitiesOnDay")}
+          hint={t("calendarHint")}
+        />
+      </GlassCard>
+      <GlassCard title={t("monthSummary")} badge={monthTitle} footer={source}>
+        {monthCount > 0 ? (
+          <MonthSummary
+            kinds={monthKindData}
+            labels={{
+              sessions: t("monthSessions"),
+              time: t("monthTime"),
+              distance: t("monthDistance"),
+              activeDays: t("monthActiveDays"),
+              elevation: t("monthElevation"),
+              bySport: t("monthBySport"),
+              hint: t("monthFilterHint"),
+              clear: t("monthFilterClear"),
+              filtered: t("monthBySport"),
+            }}
+          />
+        ) : (
+          <p className="text-sm text-foreground/55">{t("noActivitiesMonth")}</p>
+        )}
+      </GlassCard>
+    </>
+  );
+}
+
+export async function ActivitiesView(props: SportViewProps) {
+  if (props.activityMode === "calendar") return <ActivitiesCalendarView {...props} />;
+  return <ActivitiesListView {...props} />;
+}
+
+async function ActivitiesListView({
   data,
   today,
   locale,
@@ -410,7 +617,7 @@ export async function ActivitiesView({
   // Trend across the latest activities of the same sport (chronological).
   const sameSport = selected
     ? data.activities
-        .filter((a) => a.sport === selected.sport && a.startAt <= selected.startAt)
+        .filter((a) => activityKind(a) === activityKind(selected) && a.startAt <= selected.startAt)
         .sort((a, b) => a.startAt.localeCompare(b.startAt))
         .slice(-12)
     : [];
@@ -431,6 +638,7 @@ export async function ActivitiesView({
         accent={t("activitiesHeadlineAccent")}
         sub={source}
       />
+      <ActivitiesModeToggle mode="list" href={href} month={today.slice(0, 7)} />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(320px,380px)_1fr]">
         <GlassCard title={t("recent")} badge={t("last90")} className="max-h-[720px]">
           <ul className="-mx-2 max-h-[620px] space-y-0.5 overflow-y-auto pr-1">
@@ -462,7 +670,7 @@ export async function ActivitiesView({
                   [t("pace"), pace != null ? `${formatPace(pace)} /km` : EMPTY],
                   [t("avgHr"), selected.avgHr != null ? `${selected.avgHr} bpm` : EMPTY],
                   [t("maxHr"), selected.maxHr != null ? `${selected.maxHr} bpm` : EMPTY],
-                  [t("elevation"), selected.elevationGainM != null ? `${selected.elevationGainM} m` : EMPTY],
+                  [t("elevation"), selected.elevationGainM != null ? `${selected.elevationGainM.toFixed(2)} m` : EMPTY],
                 ].map(([label, value]) => (
                   <div key={label}>
                     <dt className="text-[11px] uppercase tracking-wider text-foreground/45">{label}</dt>
@@ -529,6 +737,11 @@ export async function RecoveryView({ data, today, locale }: SportViewProps) {
   const last28 = lastNDays(data.health, today, 28);
   const latest = latestHealth(data.health);
   const series28 = calendarDays(data.health, today, 28);
+  const batteryEdges = bodyBatteryEdges(data.health, today);
+  const bbLatestDate =
+    [...data.health].reverse().find((h) => batteryEdges.get(h.localDate)?.start != null || batteryEdges.get(h.localDate)?.end != null)?.localDate ?? null;
+  const bbLatest = bbLatestDate ? batteryEdges.get(bbLatestDate)! : null;
+  const bbLatestDay = bbLatestDate ? data.health.find((h) => h.localDate === bbLatestDate) ?? null : null;
   const dates28 = series28.map((d) => formatDate(d.date, locale, "long"));
   const sleepLegend = SLEEP_PHASES.map((p) => ({ label: t(`phase.${p.key}`), color: p.color }));
   const sleepBars28 = series28.map((d) => ({
@@ -625,8 +838,55 @@ export async function RecoveryView({ data, today, locale }: SportViewProps) {
             </div>
           </GlassCard>
         ))}
-        <GlassCard title={t("bodyBattery")} badge={t("observedAt", { time: localTime(latest?.bodyBatteryAt ?? null, locale) ?? EMPTY })} className="md:col-span-2" footer={`${source} · ${t("bodyBatteryNote")}`}>
-          <Sparkline values={series28.map((d) => d.day?.bodyBatteryLatest ?? null)} labels={dates28} missingLabel={t("noMeasurement")} label={t("bodyBatteryTrend")} height={110} />
+        <GlassCard
+          title={t("bodyBatteryDay")}
+          badge={t("last28")}
+          className="md:col-span-2"
+          footer={`${source} · ${t("bodyBatteryNote")}`}
+        >
+          <div className="mb-4 flex flex-wrap items-end gap-x-10 gap-y-3">
+            <BigNumber
+              value={bbLatest?.start ? String(bbLatest.start.value) : EMPTY}
+              sub={`${t("bbStart")}${bbLatest?.start ? ` · ${localTime(bbLatest.start.at, locale)}` : ""}`}
+            />
+            <BigNumber
+              value={bbLatest?.end ? String(bbLatest.end.value) : EMPTY}
+              sub={`${bbLatest?.endOngoing ? t("bbEndOngoing") : t("bbEnd")}${bbLatest?.end ? ` · ${localTime(bbLatest.end.at, locale)}` : ""}`}
+            />
+            <p className="pb-1 text-xs text-foreground/50">
+              {bbLatestDate ? formatDate(bbLatestDate, locale, "long") : EMPTY}
+              {bbLatestDay?.bodyBatteryCharged != null && bbLatestDay.bodyBatteryDrained != null
+                ? ` · ${t("bbChargedDrained", { charged: bbLatestDay.bodyBatteryCharged, drained: bbLatestDay.bodyBatteryDrained })}`
+                : ""}
+            </p>
+          </div>
+          <BodyBatteryDays
+            items={series28.map((d) => {
+              const edges = batteryEdges.get(d.date);
+              return {
+                label: formatDate(d.date, locale),
+                title: formatDate(d.date, locale, "long"),
+                start: edges?.start?.value ?? null,
+                end: edges?.end?.value ?? null,
+                details: [
+                  edges?.start && edges.end
+                    ? t("bbTimes", {
+                        start: localTime(edges.start.at, locale) ?? EMPTY,
+                        end: localTime(edges.end.at, locale) ?? EMPTY,
+                      })
+                    : null,
+                  edges?.endOngoing ? t("bbOngoingNote") : null,
+                  d.day?.bodyBatteryCharged != null && d.day?.bodyBatteryDrained != null
+                    ? t("bbChargedDrained", { charged: d.day.bodyBatteryCharged, drained: d.day.bodyBatteryDrained })
+                    : null,
+                ].filter((line): line is string => line != null),
+              };
+            })}
+            startLabel={t("bbStart")}
+            endLabel={t("bbEnd")}
+            missingLabel={t("noMeasurement")}
+            height={140}
+          />
         </GlassCard>
       </div>
     </>

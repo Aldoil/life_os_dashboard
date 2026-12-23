@@ -60,6 +60,13 @@ export type HealthDay = {
   bodyBatteryMax: number | null;
   /** Body Battery is time-specific; never label it as "current". */
   bodyBatteryAt: string | null;
+  /** Fell asleep / woke up (ISO UTC). The night may start after midnight. */
+  sleepStartAt: string | null;
+  sleepEndAt: string | null;
+  /** Sparse Body Battery samples [epoch ms, level] of the Garmin day. */
+  bodyBatterySamples: Array<[number, number]> | null;
+  bodyBatteryCharged: number | null;
+  bodyBatteryDrained: number | null;
 };
 
 export const RACE_LEG_SPORTS = ["swimming", "cycling", "running"] as const;

@@ -3,8 +3,12 @@ import {
   addDays,
   averageOf,
   averageWeeklyHours,
+  bodyBatteryEdges,
   daysUntil,
   longestStreak,
+  monthWeeks,
+  parseMonth,
+  shiftMonth,
   nextRace,
   summarizeRange,
   weekStartOf,
@@ -12,7 +16,7 @@ import {
 } from "@/features/sport/calculations";
 import { buildDemoSportDataset } from "@/features/sport/demo-data";
 import { formatPace } from "@/features/sport/format";
-import type { Activity, Race } from "@/features/sport/types";
+import type { Activity, HealthDay, Race } from "@/features/sport/types";
 
 function activity(overrides: Partial<Activity> & { localDate: string }): Activity {
   return {
@@ -276,5 +280,88 @@ describe("raceTarget", () => {
     expect(raceTarget({ ...base, targetTimeSec: 21000, legs } as never)).toEqual({ sec: 21000, derived: false });
     expect(raceTarget({ ...base, targetTimeSec: null, legs: [{ ...legs[0]!, targetTimeSec: null }, legs[1]!] } as never)).toBeNull();
     expect(raceTarget({ ...base, targetTimeSec: null, legs: null } as never)).toBeNull();
+  });
+});
+
+describe("calendar helpers", () => {
+  it("shifts months across year boundaries", () => {
+    expect(shiftMonth("2026-12", 1)).toBe("2027-01");
+    expect(shiftMonth("2027-01", -1)).toBe("2026-12");
+    expect(shiftMonth("2026-03", -14)).toBe("2025-01");
+  });
+
+  it("builds Monday-first weeks covering the whole month", () => {
+    const weeks = monthWeeks("2026-12"); // 1 Dec 2026 is a Tuesday
+    expect(weeks[0]![0]).toBe("2026-11-30");
+    expect(weeks.every((w) => w.length === 7)).toBe(true);
+    expect(weeks.flat()).toContain("2026-12-31");
+    expect(weeks.at(-1)!.at(-1)).toBe("2027-01-03");
+    expect(monthWeeks("2026-02")).toHaveLength(5); // 1 Feb 2026 is a Sunday, so the grid starts 26 Jan
+  });
+
+  it("validates month strings", () => {
+    expect(parseMonth("2026-12")).toBe("2026-12");
+    expect(parseMonth("2026-13")).toBeNull();
+    expect(parseMonth("abc")).toBeNull();
+    expect(parseMonth(undefined)).toBeNull();
+  });
+});
+
+describe("bodyBatteryEdges", () => {
+  const ms = (iso: string) => Date.parse(iso);
+  const day = (localDate: string, extra: Partial<HealthDay>): HealthDay =>
+    ({
+      localDate, sleepSec: null, sleepScore: null, deepSec: null, remSec: null, lightSec: null,
+      hrvStatus: null, hrvBaselineLow: null, hrvBaselineHigh: null, restingHr: null, avgStress: null,
+      steps: null, stepGoal: null, stepDistanceM: null, hrvMs: null, bodyBatteryLatest: null,
+      bodyBatteryMin: null, bodyBatteryMax: null, bodyBatteryAt: null, sleepStartAt: null,
+      sleepEndAt: null, bodyBatterySamples: null, bodyBatteryCharged: null, bodyBatteryDrained: null,
+      ...extra,
+    }) as HealthDay;
+
+  // Sleeps 00:30–07:30 local (UTC+1), so each night crosses the Garmin midnight.
+  const health = [
+    day("2026-12-21", {
+      sleepStartAt: "2026-12-20T23:30:00Z",
+      sleepEndAt: "2026-12-21T06:30:00Z",
+      bodyBatterySamples: [
+        [ms("2026-12-21T01:00:00Z"), 20],
+        [ms("2026-12-21T06:40:00Z"), 88],
+        [ms("2026-12-21T12:00:00Z"), 55],
+        [ms("2026-12-21T23:10:00Z"), 18],
+      ],
+    }),
+    day("2026-12-22", {
+      sleepStartAt: "2026-12-21T23:30:00Z",
+      sleepEndAt: "2026-12-22T06:30:00Z",
+      bodyBatterySamples: [[ms("2026-12-22T06:35:00Z"), 91]],
+    }),
+  ];
+
+  it("uses wake-up and next fall-asleep time, not the calendar midnight", () => {
+    const edges = bodyBatteryEdges(health, "2026-12-23").get("2026-12-21")!;
+    expect(edges.start).toMatchObject({ value: 88, offsetMin: 10 });
+    expect(edges.end).toMatchObject({ value: 18, offsetMin: -20 });
+    expect(edges.endOngoing).toBe(false);
+  });
+
+  it("leaves unknown values null when no sample is close enough (no interpolation)", () => {
+    const far = [{ ...health[0]!, bodyBatterySamples: [[ms("2026-12-21T12:00:00Z"), 55] as [number, number]] }, health[1]!];
+    const edges = bodyBatteryEdges(far, "2026-12-23").get("2026-12-21")!;
+    expect(edges.start).toBeNull();
+    expect(edges.end).toBeNull();
+  });
+
+  it("shows the latest sample for an ongoing today and marks it", () => {
+    const edges = bodyBatteryEdges(health, "2026-12-22").get("2026-12-22")!;
+    expect(edges.start?.value).toBe(91);
+    expect(edges.end).toMatchObject({ value: 91 });
+    expect(edges.endOngoing).toBe(true);
+  });
+
+  it("does not guess the end of a past day without the next sleep", () => {
+    const edges = bodyBatteryEdges(health, "2026-12-30").get("2026-12-22")!;
+    expect(edges.end).toBeNull();
+    expect(edges.endOngoing).toBe(false);
   });
 });

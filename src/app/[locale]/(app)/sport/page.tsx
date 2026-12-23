@@ -71,6 +71,9 @@ export default async function SportPage({
     href,
     selectedActivityId: first(query.activity),
     selectedKind: first(query.kind),
+    activityMode: first(query.mode),
+    calendarMonth: first(query.month),
+    calendarDay: first(query.day),
   };
 
   return (

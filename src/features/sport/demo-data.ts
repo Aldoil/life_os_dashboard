@@ -108,6 +108,37 @@ function zonesFor(rand: () => number, sport: SportType, totalSec: number) {
   return jittered.map((w) => Math.round((w / sum) * totalSec));
 }
 
+/**
+ * Synthetic sleep window (falls asleep ~23:30 local, wakes ~06:30) and a few sparse
+ * Body Battery samples; some days have no samples at all (stays missing).
+ */
+function demoSleepAndBattery(i: number, localDate: string, rand: () => number) {
+  const t = (date: string, hhmm: string) => Date.parse(`${date}T${hhmm}:00Z`);
+  const wake = t(localDate, "05:40");
+  const base = {
+    sleepStartAt: new Date(t(addDays(localDate, -1), "22:30")).toISOString(),
+    sleepEndAt: new Date(wake).toISOString(),
+  };
+  if (i % 11 === 4) {
+    return { ...base, bodyBatterySamples: null, bodyBatteryCharged: null, bodyBatteryDrained: null };
+  }
+  const peak = Math.round(65 + rand() * 33);
+  const drained = Math.round(45 + rand() * 35);
+  const levels: Array<[string, number]> = [
+    ["05:50", peak],
+    ["09:30", Math.round(peak - drained * 0.35)],
+    ["14:00", Math.round(peak - drained * 0.6)],
+    ["20:30", Math.max(5, Math.round(peak - drained * 0.95))],
+    ["22:20", Math.max(5, peak - drained)],
+  ];
+  return {
+    ...base,
+    bodyBatterySamples: levels.map(([hhmm, level]) => [t(localDate, hhmm), level] as [number, number]),
+    bodyBatteryCharged: Math.round(10 + rand() * 25),
+    bodyBatteryDrained: drained,
+  };
+}
+
 function buildHealth(today: string, rand: () => number): HealthDay[] {
   const days: HealthDay[] = [];
   for (let i = 89; i >= 0; i -= 1) {
@@ -137,6 +168,7 @@ function buildHealth(today: string, rand: () => number): HealthDay[] {
       bodyBatteryMin: Math.round(10 + rand() * 20),
       bodyBatteryMax: Math.round(80 + rand() * 18),
       bodyBatteryAt: `${localDate}T06:45:00Z`,
+      ...demoSleepAndBattery(i, localDate, rand),
     });
   }
   return days;
