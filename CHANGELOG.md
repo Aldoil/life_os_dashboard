@@ -3,6 +3,32 @@
 All notable decisions and deliverables per gate are recorded here, newest first. See
 `docs/08_ROADMAP.md` for gate scope and `docs/IMPLEMENTATION_STATUS.md` for current status/blockers.
 
+## [G3] 2026-12-23 — Body Battery day edges + activities calendar
+- Recovery: Body Battery card shows the first and last sample of each day (white/orange dots, 28 days, hover with
+  sample times and charged/drained). Source: `GET /wellness-service/wellness/bodyBattery/reports/daily` (official spec;
+  owner test: 29-day span OK, 60-day HTTP 400 → 28-day chunks; samples are sparse, ~6/day). Only the two edge samples
+  and totals are stored (migration 20261223200000, applied to hosted Supabase with owner consent); a single sample
+  yields a start only. New `bodyBattery` sync source, included in the 30-min fast tier.
+- Activities: List / Calendar toggle (`?mode=calendar&month=YYYY-MM`). Monday-first month grid with one emoji per sport,
+  day total time + km, hover tooltip and click-to-pin day details linking to the activity.
+
+## [G3] 2026-12-23 — Body Battery after waking / before sleep
+- Replaced "first/last sample of the Garmin day" (odd for people who sleep after midnight) with wake-up and
+  pre-sleep values: day D starts at the wake-up of D's sleep and ends at the fall-asleep time of the sleep recorded for D+1
+  (`bodyBatteryEdges`, pure + tested). Garmin returns only ~6 samples/day, so the nearest sample within ±3 h is used and
+  its time is shown; none in the window = unknown (no interpolation). Today shows the latest sample, marked as ongoing.
+- Stored (migration 20261223210000, applied with owner consent): `sleep_start_at`, `sleep_end_at` (from the sleep summary
+  epoch-ms timestamps) and `body_battery_samples` (jsonb, ~6 pairs/day). Earlier `body_battery_start/end*` columns are
+  no longer written (kept, no destructive migration).
+
+## [G3] 2026-12-23 — Scheduled Garmin refresh (cost-controlled)
+- `POST /api/internal/sync` (bearer `SYNC_DISPATCH_SECRET`, service-role client, owner id from env) now runs a tiered
+  refresh meant to be called every 30 min: fast tier 07:00–22:59 Warsaw = activities + daily summaries (steps, body
+  battery, stress) + HRV; slow tier only at fixed slots = sleep (07/09/12h) and VO2max (21h); quiet hours skipped.
+  Window is yesterday+today. Unchanged rows are not rewritten (compare-before-upsert, falls back to writing on lookup
+  failure). Per-run cap of 20 upstream requests; rate-limit/budget errors abort the run and back off (429: 120 min,
+  other errors: 60 min; `reauth` never auto-retries). No scheduler is configured yet (needs owner hosting decision).
+
 ## [G3] 2026-12-22 — Race legs (triathlon)
 - Races can be any discipline; multisport races take per-discipline goals (swim/bike/run distance + target time)
   with Sprint/Olympic/70.3/Ironman presets. Migration 20261222223000 (`races.legs jsonb`) applied to hosted Supabase

@@ -7,6 +7,8 @@ export const GARMIN_MAX_DAYS = {
   hrv: 90,
   vo2max: 90,
   activities: 90,
+  /** Owner test: 29-day span OK (30 days), 60-day span HTTP 400; 28 is the safe chunk. */
+  bodyBattery: 28,
 } as const;
 
 /** Inclusive [from, to] split into consecutive inclusive chunks of ≤ maxDays. */

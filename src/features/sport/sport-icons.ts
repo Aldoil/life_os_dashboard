@@ -1,0 +1,42 @@
+/** One emoji per activity kind (see `activityKind`); unknown kinds fall back to a generic mark. */
+const KIND_EMOJI: Record<string, string> = {
+  running: "🏃",
+  trail_running: "🌲",
+  cycling: "🚴",
+  indoor_cycling: "🚲",
+  swimming: "🏊",
+  strength: "🏋️",
+  walking: "🚶",
+  hiking: "🥾",
+  multisport: "🏅",
+  snowboard: "🏂",
+  ski: "⛷️",
+  soccer: "⚽",
+  squash: "🥎",
+  tennis: "🎾",
+  padel: "🎾",
+  badminton: "🏸",
+  table_tennis: "🏓",
+  basketball: "🏀",
+  volleyball: "🏐",
+  yoga: "🧘",
+  pilates: "🤸",
+  rowing: "🚣",
+  paddling: "🛶",
+  climbing: "🧗",
+  golf: "⛳",
+  hiit: "⚡",
+  cardio: "🔥",
+  elliptical: "⚙️",
+  stair_climbing: "🪜",
+  boxing: "🥊",
+  skating: "⛸️",
+  inline_skating: "🛼",
+  surfing: "🏄",
+  boating: "⛵",
+  other: "✨",
+};
+
+export function kindEmoji(kind: string): string {
+  return KIND_EMOJI[kind] ?? "✨";
+}

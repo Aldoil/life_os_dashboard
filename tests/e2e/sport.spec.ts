@@ -133,3 +133,57 @@ test("triathlon race shows per-discipline goals", async ({ page }) => {
   await expect(race).toContainText("Bieganie");
   await expect(race).toContainText("cel 5:10:00");
 });
+
+test("activities can be switched to a calendar with emojis, hover and day details", async ({ page }) => {
+  await page.goto("/pl/sport?demo=1&view=activities");
+  await page.getByRole("link", { name: "Kalendarz" }).click();
+  await expect(page.getByRole("link", { name: "Lista" })).toBeVisible();
+  await page.getByRole("link", { name: "Poprzedni miesiąc" }).click();
+  await expect(page.getByText("Podsumowanie miesiąca")).toBeVisible();
+  await expect(page.getByText("Dni z treningiem")).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  const day = page.getByRole("button", { name: /: .*(min|h)/ }).first();
+  await expect(day).toBeVisible();
+  // Hover handlers attach on hydration; retry so a cold start cannot make this flaky.
+  await expect(async () => {
+    await day.hover();
+    await expect(page.getByRole("tooltip")).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
+  await day.click();
+  await expect(page.getByRole("link", { name: /(min|h \d\dm)/ }).first()).toBeVisible();
+  await page.getByRole("link", { name: "Lista" }).click();
+  await expect(page.getByText("90 dni")).toBeVisible();
+});
+
+test("recovery shows body battery after waking and before sleep with a tooltip", async ({ page }) => {
+  await page.goto("/pl/sport?demo=1&view=recovery");
+  const card = page.locator("section", { hasText: "po przebudzeniu i przed snem" }).first();
+  await expect(card.getByText("Po przebudzeniu").first()).toBeVisible();
+  await expect(card.getByText("Przed snem").first()).toBeVisible();
+  await card.getByRole("img", { name: /Po przebudzeniu \d+/ }).last().hover();
+  await expect(page.getByRole("tooltip")).toContainText("Przed snem");
+});
+
+test("month summary filters by one or several sports and greys out the rest", async ({ page }) => {
+  await page.goto("/pl/sport?demo=1&view=activities&mode=calendar");
+  await page.getByRole("link", { name: "Poprzedni miesiąc" }).click();
+  // Client handlers attach on hydration; clicking earlier would be a silent no-op.
+  await page.waitForLoadState("networkidle");
+  const sessions = page.locator("dl dd").first();
+  const all = Number(await sessions.innerText());
+  const buttons = page.getByRole("button", { pressed: false }).filter({ hasText: /×/ });
+  expect(await buttons.count()).toBeGreaterThan(2);
+
+  await buttons.first().click();
+  const one = Number(await sessions.innerText());
+  expect(one).toBeGreaterThan(0);
+  expect(one).toBeLessThan(all);
+  await expect(page.getByRole("button", { pressed: true })).toHaveCount(1);
+  await expect(page.locator("li:has(button[aria-pressed=false]) button.grayscale").first()).toBeVisible();
+
+  await page.getByRole("button", { pressed: false }).filter({ hasText: /×/ }).first().click();
+  expect(Number(await sessions.innerText())).toBeGreaterThan(one);
+
+  await page.getByRole("button", { name: /Wyczyść wybór/ }).click();
+  expect(Number(await sessions.innerText())).toBe(all);
+});

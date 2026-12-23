@@ -306,7 +306,7 @@ export function BarColumns({
               onFocus={() => setActive(index)}
               onBlur={() => setActive(null)}
               onClick={() => setActive(index)}
-              className="flex h-full flex-1 cursor-default flex-col items-center justify-end gap-1.5 rounded-lg outline-none focus-visible:ring-1 focus-visible:ring-white/50"
+              className="flex h-full min-w-0 flex-1 basis-0 cursor-default flex-col items-center justify-end gap-1.5 rounded-lg outline-none focus-visible:ring-1 focus-visible:ring-white/50"
             >
               <div className="flex w-full items-end" style={{ height }}>
                 {item.value == null ? (
@@ -327,8 +327,11 @@ export function BarColumns({
                   </div>
                 )}
               </div>
-              <span className="h-3 text-[10px] leading-3 text-foreground/50">
-                {index % labelEvery === 0 ? item.label : ""}
+              {/* Label is taken out of flow so a long label never widens its column. */}
+              <span className="relative h-3 w-full text-[10px] leading-3 text-foreground/50">
+                {index % labelEvery === 0 ? (
+                  <span className="absolute left-1/2 top-0 -translate-x-1/2 whitespace-nowrap">{item.label}</span>
+                ) : null}
               </span>
             </div>
           ))}
@@ -524,5 +527,147 @@ export function ZoneBars({
         );
       })}
     </ul>
+  );
+}
+
+export type BatteryDay = {
+  label: string;
+  title: string;
+  start: number | null;
+  end: number | null;
+  /** Preformatted lines for the tooltip (times, charged/drained). */
+  details: string[];
+};
+
+const BATTERY_START = "#ffffff";
+const BATTERY_END = "#fb923c";
+
+/**
+ * Per-day Body Battery range: white dot = first sample of the day, orange dot =
+ * last sample, the bar between them shows the day's net change. Days without
+ * a measurement stay empty (dashed), never interpolated.
+ */
+export function BodyBatteryDays({
+  items,
+  height = 130,
+  labelEvery = 7,
+  startLabel,
+  endLabel,
+  missingLabel = "—",
+}: {
+  items: BatteryDay[];
+  height?: number;
+  labelEvery?: number;
+  startLabel: string;
+  endLabel: string;
+  missingLabel?: string;
+}) {
+  const [active, setActive] = useState<number | null>(null);
+  const activeItem = active != null ? items[active] : null;
+  const y = (value: number) => (value / 100) * (height - 8) + 4;
+  return (
+    <div>
+      <div className="relative">
+        {activeItem ? (
+          <Tooltip leftPct={(((active ?? 0) + 0.5) / items.length) * 100}>
+            <p className="text-foreground/60">{activeItem.title}</p>
+            {activeItem.start == null && activeItem.end == null ? (
+              <p className="text-sm">{missingLabel}</p>
+            ) : (
+              <>
+                <p className="flex items-center gap-2 tabular-nums">
+                  <span className="inline-block h-2 w-2 rounded-full" style={{ background: BATTERY_START }} />
+                  <span className="flex-1">{startLabel}</span>
+                  <span>{activeItem.start ?? "—"}</span>
+                </p>
+                <p className="flex items-center gap-2 tabular-nums">
+                  <span className="inline-block h-2 w-2 rounded-full" style={{ background: BATTERY_END }} />
+                  <span className="flex-1">{endLabel}</span>
+                  <span>{activeItem.end ?? "—"}</span>
+                </p>
+              </>
+            )}
+            {activeItem.details.map((line) => (
+              <p key={line} className="mt-0.5 text-foreground/65">
+                {line}
+              </p>
+            ))}
+          </Tooltip>
+        ) : null}
+        <div className="relative" style={{ height: height + 22 }} onMouseLeave={() => setActive(null)}>
+          {[0, 50, 100].map((tick) => (
+            <div
+              key={tick}
+              className="pointer-events-none absolute left-0 right-0 border-t border-white/[0.07]"
+              style={{ bottom: 22 + y(tick) }}
+            >
+              <span className="absolute -top-2 right-0 text-[9px] text-foreground/35">{tick}</span>
+            </div>
+          ))}
+          <div className={`absolute inset-x-0 top-0 flex ${items.length > 14 ? "gap-0.5" : "gap-2"}`} style={{ height: height + 22 }}>
+            {items.map((item, index) => {
+              const hasStart = item.start != null;
+              const hasEnd = item.end != null;
+              const lo = hasStart && hasEnd ? Math.min(item.start!, item.end!) : null;
+              const hi = hasStart && hasEnd ? Math.max(item.start!, item.end!) : null;
+              return (
+                <div
+                  key={`${item.label}-${index}`}
+                  tabIndex={0}
+                  role="img"
+                  aria-label={`${item.title}: ${startLabel} ${item.start ?? missingLabel}, ${endLabel} ${item.end ?? missingLabel}`}
+                  onMouseEnter={() => setActive(index)}
+                  onFocus={() => setActive(index)}
+                  onBlur={() => setActive(null)}
+                  onClick={() => setActive(index)}
+                  className="relative min-w-0 flex-1 basis-0 cursor-default rounded-lg outline-none focus-visible:ring-1 focus-visible:ring-white/50"
+                >
+                  <div className="absolute inset-x-0 top-0" style={{ height }}>
+                    {!hasStart && !hasEnd ? (
+                      <div className="absolute inset-x-0 bottom-0 border-t border-dashed border-white/25" />
+                    ) : null}
+                    {lo != null && hi != null ? (
+                      <div
+                        className={`absolute left-1/2 w-1.5 -translate-x-1/2 rounded-full bg-white/25 transition-opacity ${
+                          active != null && active !== index ? "opacity-50" : ""
+                        }`}
+                        style={{ bottom: y(lo), height: Math.max(y(hi) - y(lo), 2) }}
+                      />
+                    ) : null}
+                    {hasStart ? (
+                      <span
+                        className="absolute left-1/2 h-2.5 w-2.5 -translate-x-1/2 translate-y-1/2 rounded-full"
+                        style={{ bottom: y(item.start!), background: BATTERY_START }}
+                      />
+                    ) : null}
+                    {hasEnd ? (
+                      <span
+                        className="absolute left-1/2 h-2.5 w-2.5 -translate-x-1/2 translate-y-1/2 rounded-full"
+                        style={{ bottom: y(item.end!), background: BATTERY_END }}
+                      />
+                    ) : null}
+                  </div>
+                  <span className="absolute bottom-0 left-0 right-0 h-3 text-[10px] leading-3 text-foreground/50">
+                    {index % labelEvery === 0 ? (
+                      <span className="absolute left-1/2 top-0 -translate-x-1/2 whitespace-nowrap">{item.label}</span>
+                    ) : null}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-foreground/60">
+        <li className="flex items-center gap-1.5">
+          <span className="inline-block h-2 w-2 rounded-full" style={{ background: BATTERY_START }} />
+          {startLabel}
+        </li>
+        <li className="flex items-center gap-1.5">
+          <span className="inline-block h-2 w-2 rounded-full" style={{ background: BATTERY_END }} />
+          {endLabel}
+        </li>
+      </ul>
+    </div>
   );
 }

@@ -6,6 +6,7 @@ import {
   extractHrvList,
   extractSleepList,
   mapActivity,
+  mapBodyBatteryDay,
   mapDailySummary,
   mapHrv,
   mapSleep,
@@ -243,5 +244,49 @@ describe("mapActivityRow", () => {
     expect(a.distanceM).toBeNull();
     expect(a.avgHr).toBeNull();
     expect(a.zoneSec).toBeNull();
+  });
+});
+
+describe("mapBodyBatteryDay", () => {
+  const day = (values: Array<[number, number | null]>) => ({
+    date: "2026-12-22",
+    charged: 30,
+    drained: 55,
+    bodyBatteryValuesArray: values,
+  });
+  it("keeps valid samples sorted by time with charged/drained totals", () => {
+    const row = mapBodyBatteryDay(
+      day([
+        [1_766_430_000_000, 35],
+        [1_766_380_800_000, 80],
+        [1_766_400_000_000, null],
+        [1_766_410_000_000, 140],
+      ]),
+    )!;
+    expect(row.body_battery_samples).toEqual([
+      [1_766_380_800_000, 80],
+      [1_766_430_000_000, 35],
+    ]);
+    expect(row).toMatchObject({ local_date: "2026-12-22", body_battery_charged: 30, body_battery_drained: 55 });
+  });
+  it("keeps unknown as null", () => {
+    const empty = mapBodyBatteryDay({ date: "2026-12-22", bodyBatteryValuesArray: [] })!;
+    expect(empty.body_battery_samples).toBeNull();
+    expect(empty.body_battery_charged).toBeNull();
+    expect(mapBodyBatteryDay({ nope: 1 })).toBeNull();
+  });
+});
+
+describe("mapSleep window", () => {
+  it("maps fall-asleep and wake-up epoch times to ISO UTC", () => {
+    const row = mapSleep({
+      calendarDate: "2026-12-22",
+      sleepTimeSeconds: 27000,
+      sleepStartTimestampGMT: 1_766_370_000_000,
+      sleepEndTimestampGMT: 1_766_397_000_000,
+    })!;
+    expect(row.sleep_start_at).toBe(new Date(1_766_370_000_000).toISOString().replace(".000Z", "Z"));
+    expect(row.sleep_end_at).toBe(new Date(1_766_397_000_000).toISOString().replace(".000Z", "Z"));
+    expect(mapSleep({ calendarDate: "2026-12-22", sleepTimeSeconds: 100 })!.sleep_start_at).toBeNull();
   });
 });

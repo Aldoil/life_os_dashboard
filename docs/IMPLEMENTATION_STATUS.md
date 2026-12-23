@@ -264,6 +264,18 @@ Not verified: a real end-to-end sync (needs owner MFA session); `generic.sport` 
 labelled running/empty); comparison with Garmin Connect; RLS integration test for new tables (needs local stack).
 Evidence: lint, typecheck, 95 unit tests (18 new in `tests/unit/garmin-integration.test.ts` using synthetic payloads), build and
 Playwright 20 passed / 2 skipped (one transient failure on the first run right after build; 3 consecutive reruns green).
+Scheduled refresh (2026-12-23): `POST /api/internal/sync` runs a tiered plan (fast: activities/steps/body battery/HRV every
+30 min 07–23h; slow: sleep 07/09/12h, VO2max 21h; quiet hours skipped), 2-day window, compare-before-upsert (unchanged
+rows not written), 20-request cap per run, backoff after errors (429 → 120 min, other → 60 min, reauth → manual). Verified by 14
+new unit tests (`tests/unit/garmin-schedule.test.ts`, synthetic); NOT verified against live Garmin/cron. Blocker: no
+scheduler yet — owner must pick one (Vercel Cron / Supabase pg_cron / GitHub Actions) and set `SYNC_DISPATCH_SECRET`.
+Body Battery day edges + activities calendar (2026-12-23): first/last Body Battery sample per day from the official daily report
+endpoint (28-day chunks; migration 20261223200000 applied with owner consent), Recovery chart with hover; Activities List/Calendar
+toggle with per-sport emojis. Evidence: typecheck, lint, 122 unit tests (new: mapBodyBatteryDay, calendar helpers), build,
+Playwright 30 passed / 2 skipped, visual check of demo screenshots. NOT verified: a live sync writing the new columns (needs owner MFA session).
+Body Battery re-based on sleep (2026-12-23): "after waking" / "before sleep" from sleep window + sparse samples (±3 h tolerance, no
+interpolation; migration 20261223210000 applied with owner consent). Owner probe: samples are ~6/day with multi-hour gaps, so some days
+will have no value — shown as missing. Evidence: typecheck, lint, 126 unit tests. NOT verified against a live sync writing the new columns.
 Out of scope until G4: training plan/calendar, planned-vs-actual, AI export. Strava: API Policy read 2026-12-22 → not integrated (7-day cache, no analytics/aggregation); Zwift via Garmin Connect link (owner action, see G0_DISCOVERY §2).
 
 ## G4–G9
