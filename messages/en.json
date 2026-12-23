@@ -632,7 +632,7 @@
       "quickCountry": "Add a country (type its name)",
       "worldMapNote": "Click a country on the map to put it into the add field. The map shows larger countries; smaller ones appear only in the list.",
       "attribution": "© OpenStreetMap contributors",
-      "mapNote": "Map: OpenStreetMap (tiles are loaded from OSM servers). Pins: orange = want to visit, blue = visited.",
+      "mapNote": "Map: OpenStreetMap (tiles are loaded from OSM servers). Pins: orange = want to visit, green = visited.",
       "pinsMissing": "{missing, plural, one {# place without coordinates is not on the map} other {# places without coordinates are not on the map}}",
       "showOnMap": "Show on map",
       "markVisited": "Visited",
@@ -641,7 +641,8 @@
       "emptyFiltered": "No places match the selected filters.",
       "pickOnMap": "Pick on map",
       "hidePicker": "Hide map",
-      "pickHint": "Click the map to drop a pin (you can drag it afterwards). The coordinates fill in automatically."
+      "pickHint": "Click the map to drop a pin (you can drag it afterwards). The coordinates fill in automatically.",
+      "sessionError": "Session expired or not authorised. Sign in again and retry."
     },
     "calendar": {
       "eyebrow": "Planner · calendar",

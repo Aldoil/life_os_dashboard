@@ -632,7 +632,7 @@
       "quickCountry": "Dodaj kraj (wpisz nazwę)",
       "worldMapNote": "Kliknij kraj na mapie, aby wstawić go do pola dodawania. Mapa pokazuje większe państwa; mniejsze są tylko na liście.",
       "attribution": "© współtwórcy OpenStreetMap",
-      "mapNote": "Mapa: OpenStreetMap (kafelki ładowane z serwerów OSM). Pinezki: pomarańczowa = do odwiedzenia, niebieska = odwiedzone.",
+      "mapNote": "Mapa: OpenStreetMap (kafelki ładowane z serwerów OSM). Pinezki: pomarańczowa = do odwiedzenia, zielona = odwiedzone.",
       "pinsMissing": "{missing, plural, one {# miejsce bez współrzędnych nie jest na mapie} few {# miejsca bez współrzędnych nie są na mapie} other {# miejsc bez współrzędnych nie ma na mapie}}",
       "showOnMap": "Pokaż na mapie",
       "markVisited": "Odwiedzone",
@@ -641,7 +641,8 @@
       "emptyFiltered": "Brak miejsc dla wybranych filtrów.",
       "pickOnMap": "Wskaż na mapie",
       "hidePicker": "Ukryj mapę",
-      "pickHint": "Kliknij na mapie, aby postawić pinezkę (można ją potem przeciągnąć). Współrzędne uzupełnią się same."
+      "pickHint": "Kliknij na mapie, aby postawić pinezkę (można ją potem przeciągnąć). Współrzędne uzupełnią się same.",
+      "sessionError": "Sesja wygasła lub brak uprawnień. Zaloguj się ponownie i spróbuj jeszcze raz."
     },
     "calendar": {
       "eyebrow": "Planer · kalendarz",

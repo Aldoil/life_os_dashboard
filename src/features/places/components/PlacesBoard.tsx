@@ -57,6 +57,10 @@ export function PlacesBoard({ places, today, editable }: { places: Place[]; toda
         setMessage(t("duplicate"));
         return false;
       }
+      if (response.status === 401 || response.status === 403) {
+        setMessage(t("sessionError"));
+        return false;
+      }
       if (!response.ok) throw new Error("request failed");
       router.refresh();
       return true;
@@ -193,7 +197,7 @@ export function PlacesBoard({ places, today, editable }: { places: Place[]; toda
         {kind === "country" ? (
           <>
             <div className="mb-3 flex flex-wrap items-center gap-3 text-xs text-foreground/60">
-              <span className="flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-sm bg-blue-500/85" /> {t("status.visited")}</span>
+              <span className="flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-sm bg-emerald-500/80" /> {t("status.visited")}</span>
               <span className="flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-sm bg-blue-500/40" /> {t("status.want")}</span>
               {editable ? (
                 <span className="ml-auto flex items-center gap-2">
@@ -268,7 +272,7 @@ export function PlacesBoard({ places, today, editable }: { places: Place[]; toda
               <li key={place.id} className={`flex gap-3 rounded-3xl border bg-white/[0.05] p-4 backdrop-blur-md ${focusId === place.id ? "border-white/40" : "border-white/10"}`}>
                 <span aria-hidden className="text-xl leading-none">{KIND_EMOJI[place.kind]}</span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium">{place.kind === "country" && place.countryCode ? countryName(place.countryCode, locale) : place.name}</p>
+                  <p suppressHydrationWarning className="text-sm font-medium">{place.kind === "country" && place.countryCode ? countryName(place.countryCode, locale) : place.name}</p>
                   {sub(place) ? <p className="text-xs text-foreground/60">{sub(place)}</p> : null}
                   {place.address ? <p className="text-xs text-foreground/45">{place.address}</p> : null}
                   {place.notes ? <p className="mt-1 whitespace-pre-line text-sm text-foreground/65">{place.notes}</p> : null}

@@ -20,7 +20,7 @@ All notable decisions and deliverables per gate are recorded here, newest first.
 - Calendar (`/planner/calendar`): week grid (time slots, all-day row, overlap lanes) and month view; dated to-dos appear automatically, a time puts
   them in the matching slot (default 1 h block, not stored), undated ones never appear. `CalendarEvent.source` is the extension point for external calendars.
   External calendars (Google/iCloud, read-only) are NOT connected: they need owner OAuth setup and stay a separate stage (shown as such in the UI).
-- Places (`/planner/places`): countries (offline world map from `world-atlas`, selected countries filled blue; typed country suggestions; click to pick),
+- Places (`/planner/places`): countries (offline world map from `world-atlas`, selected countries filled blue (to visit) or green (visited); typed country suggestions; click to pick),
   cities, restaurants, attractions. Restaurants/cities/attractions use a zoomable OpenStreetMap map (Leaflet, CSS pins, dark-tinted tiles) with filters above
   (status, country, city, cuisine, style, text) that drive both map and list. Place search uses OSM Nominatim only on explicit Search (policy: no search-as-you-type,
   >= 1.1 s gap, identifying User-Agent); manual entry/coordinates always possible.

@@ -49,7 +49,7 @@ export function WorldMap({ states, locale, labels, onPick }: Props) {
             onClick={code ? () => onPick(code) : undefined}
             className={`transition-colors ${code ? "cursor-pointer" : ""} ${
               state === "visited"
-                ? "fill-blue-500/85 hover:fill-blue-400"
+                ? "fill-emerald-500/80 hover:fill-emerald-400"
                 : state === "want"
                   ? "fill-blue-500/40 hover:fill-blue-400/60"
                   : "fill-white/[0.08] hover:fill-white/20"
@@ -58,7 +58,7 @@ export function WorldMap({ states, locale, labels, onPick }: Props) {
             strokeWidth={0.5}
           >
             {name ? (
-              <title>
+              <title suppressHydrationWarning>
                 {name}
                 {state ? ` — ${labels[state]}` : ""}
               </title>
