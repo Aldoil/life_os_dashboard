@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { foldText } from "@/lib/text";
 import { formatDate } from "@/features/sport/format";
 import {
   activePreset,
@@ -52,7 +53,7 @@ function TodoForm({
   const [peopleText, setPeopleText] = useState(initial?.people.join(", ") ?? "");
   const [error, setError] = useState<string | null>(null);
   const selected = normalizePeople(peopleText.split(","));
-  const suggestions = people.filter((p) => !selected.some((s) => s.toLowerCase() === p.toLowerCase()));
+  const suggestions = people.filter((p) => !selected.some((s) => foldText(s) === foldText(p)));
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

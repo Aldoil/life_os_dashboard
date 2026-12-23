@@ -1,12 +1,7 @@
+import { foldText } from "@/lib/text";
 import { ATLAS_NAME_TO_ISO, ISO_COUNTRY_CODES } from "./country-data";
 
-const fold = (s: string) =>
-  s
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .replace(/ł/gi, "l")
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, "");
+const fold = (s: string) => foldText(s).replace(/[^a-z0-9]/g, "");
 
 export function countryName(code: string, locale: string): string {
   try {

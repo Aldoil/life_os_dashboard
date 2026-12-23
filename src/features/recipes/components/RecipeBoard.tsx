@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { foldText } from "@/lib/text";
 import { formatDate } from "@/features/sport/format";
 import {
   countByMealType,
@@ -81,7 +82,7 @@ function RecipeForm({
   const [error, setError] = useState<string | null>(null);
 
   const selectedTags = tagsText.split(",").map((s) => s.trim()).filter(Boolean);
-  const suggestions = tags.filter((tag) => !selectedTags.some((s) => s.toLowerCase() === tag.toLowerCase()));
+  const suggestions = tags.filter((tag) => !selectedTags.some((s) => foldText(s) === foldText(tag)));
 
   async function runImport() {
     setNote(null);
@@ -406,7 +407,7 @@ export function RecipeBoard({
             <>
               <ul className="mt-3 grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
                 {groceries.map((g) => (
-                  <li key={g.line.toLowerCase()}>
+                  <li key={foldText(g.line)}>
                     {g.line}
                     {g.count > 1 ? <span className="text-foreground/50"> ×{g.count}</span> : null}
                   </li>

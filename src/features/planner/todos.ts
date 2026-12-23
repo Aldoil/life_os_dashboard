@@ -1,4 +1,5 @@
 import { addDays, shiftMonth, weekStartOf } from "@/features/sport/calculations";
+import { distinctFolded, foldText } from "@/lib/text";
 import type { DatePreset, TodoFilters, TodoItem } from "./types";
 
 const collator = new Intl.Collator("pl", { sensitivity: "base" });
@@ -9,7 +10,7 @@ export function normalizePeople(raw: string[], max = 10): string[] {
   const result: string[] = [];
   for (const entry of raw) {
     const name = entry.replace(/\s+/g, " ").trim();
-    const key = name.toLocaleLowerCase("pl");
+    const key = foldText(name);
     if (!name || seen.has(key)) continue;
     seen.add(key);
     result.push(name);
@@ -50,31 +51,26 @@ export function sortTodos(items: TodoItem[]): TodoItem[] {
 }
 
 export function filterTodos(items: TodoItem[], filters: TodoFilters): TodoItem[] {
-  const person = filters.person?.toLocaleLowerCase("pl") ?? null;
-  const category = filters.category?.toLocaleLowerCase("pl") ?? null;
-  const place = filters.place?.toLocaleLowerCase("pl") ?? null;
+  const person = filters.person ? foldText(filters.person) : null;
+  const category = filters.category ? foldText(filters.category) : null;
+  const place = filters.place ? foldText(filters.place) : null;
   return items.filter((item) => {
     if (filters.status === "open" && item.status !== "todo") return false;
     if (filters.status === "done" && item.status !== "done") return false;
-    if (category && item.category?.toLocaleLowerCase("pl") !== category) return false;
+    if (category && (item.category ? foldText(item.category) : null) !== category) return false;
     if (filters.from || filters.to) {
       if (!item.dueDate) return false;
       if (filters.from && item.dueDate < filters.from) return false;
       if (filters.to && item.dueDate > filters.to) return false;
     }
-    if (place && item.place?.toLocaleLowerCase("pl") !== place) return false;
-    if (person && !item.people.some((p) => p.toLocaleLowerCase("pl") === person)) return false;
+    if (place && (item.place ? foldText(item.place) : null) !== place) return false;
+    if (person && !item.people.some((p) => foldText(p) === person)) return false;
     return true;
   });
 }
 
 function distinct(values: string[]): string[] {
-  const byKey = new Map<string, string>();
-  for (const value of values) {
-    const key = value.toLocaleLowerCase("pl");
-    if (!byKey.has(key)) byKey.set(key, value);
-  }
-  return [...byKey.values()].sort(collator.compare);
+  return distinctFolded(values, collator.compare);
 }
 
 export const distinctCategories = (items: TodoItem[]) =>

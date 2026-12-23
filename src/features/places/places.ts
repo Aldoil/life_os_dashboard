@@ -1,11 +1,12 @@
+import { distinctFolded, foldText } from "@/lib/text";
 import type { Place, PlaceFilters, PlaceKind } from "./types";
 
 const collator = new Intl.Collator("pl", { sensitivity: "base" });
 const same = (a: string | null | undefined, b: string | null) =>
-  a != null && b != null && a.toLocaleLowerCase("pl") === b.toLocaleLowerCase("pl");
+  a != null && b != null && foldText(a) === foldText(b);
 
 export function filterPlaces(places: readonly Place[], filters: PlaceFilters): Place[] {
-  const query = filters.query.trim().toLocaleLowerCase("pl");
+  const query = foldText(filters.query);
   return places.filter((place) => {
     if (place.kind !== filters.kind) return false;
     if (filters.status !== "all" && place.status !== filters.status) return false;
@@ -15,9 +16,9 @@ export function filterPlaces(places: readonly Place[], filters: PlaceFilters): P
     if (filters.style && !same(place.venueStyle, filters.style)) return false;
     if (query) {
       const haystack = [place.name, place.city, place.address, place.cuisine, place.venueStyle, place.notes]
-        .filter(Boolean)
-        .join(" ")
-        .toLocaleLowerCase("pl");
+        .filter((v): v is string => Boolean(v))
+        .map(foldText)
+        .join(" ");
       if (!haystack.includes(query)) return false;
     }
     return true;
@@ -33,14 +34,12 @@ export function sortPlaces(places: readonly Place[]): Place[] {
 
 type TextField = "city" | "cuisine" | "venueStyle";
 
-/** Distinct non-empty values of a text field (case-insensitive, first spelling wins), sorted. */
+/** Distinct non-empty values of a text field, ignoring case and diacritics; sorted. */
 export function distinctValues(places: readonly Place[], field: TextField): string[] {
-  const seen = new Map<string, string>();
-  for (const place of places) {
-    const value = place[field];
-    if (value && !seen.has(value.toLocaleLowerCase("pl"))) seen.set(value.toLocaleLowerCase("pl"), value);
-  }
-  return [...seen.values()].sort(collator.compare);
+  return distinctFolded(
+    places.flatMap((p) => (p[field] ? [p[field] as string] : [])),
+    collator.compare,
+  );
 }
 
 export function distinctCountries(places: readonly Place[]): string[] {

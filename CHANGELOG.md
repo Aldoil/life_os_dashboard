@@ -12,6 +12,9 @@ All notable decisions and deliverables per gate are recorded here, newest first.
 - Activities: List / Calendar toggle (`?mode=calendar&month=YYYY-MM`). Monday-first month grid with one emoji per sport,
   day total time + km, hover tooltip and click-to-pin day details linking to the activity.
 
+- Matching of owner-typed labels now ignores case AND diacritics everywhere (people, categories, places, cities, cuisines, styles, tags, ingredients,
+  search, country names): "Wlochy" = "Włochy", "Poznan" = "Poznań". Variants group into one category, shown with the accented spelling (`src/lib/text.ts`).
+
 ## [Planner] 2026-12-24 — Planner sections: Calendar + Places (owner-requested, early slice of G5)
 - Planner now has three sections (tabs): To do, Calendar, Places. To-dos got an optional time of day (`due_time`, only with a date).
 - Calendar (`/planner/calendar`): week grid (time slots, all-day row, overlap lanes) and month view; dated to-dos appear automatically, a time puts

@@ -1,4 +1,5 @@
 import { addDays } from "@/features/sport/calculations";
+import { distinctFolded, foldText } from "@/lib/text";
 import type { MealType, Recipe, RecipeFilters } from "./types";
 
 const clean = (value: string) => value.replace(/\s+/g, " ").trim();
@@ -9,7 +10,7 @@ export function normalizeList(values: readonly string[], max: number, maxLength:
   const out: string[] = [];
   for (const raw of values) {
     const value = clean(raw).slice(0, maxLength);
-    const key = value.toLowerCase();
+    const key = foldText(value);
     if (!value || seen.has(key)) continue;
     seen.add(key);
     out.push(value);
@@ -28,26 +29,26 @@ export function parseIngredientText(text: string): string[] {
 }
 
 export function distinctTags(recipes: readonly Recipe[]): string[] {
-  const seen = new Map<string, string>();
-  for (const recipe of recipes)
-    for (const tag of recipe.tags) if (!seen.has(tag.toLowerCase())) seen.set(tag.toLowerCase(), tag);
-  return [...seen.values()].sort((a, b) => a.localeCompare(b));
+  return distinctFolded(
+    recipes.flatMap((r) => r.tags),
+    (a, b) => a.localeCompare(b, "pl"),
+  );
 }
 
 export function filterRecipes(recipes: readonly Recipe[], filters: RecipeFilters, today: string): Recipe[] {
-  const query = filters.query.trim().toLowerCase();
-  const tag = filters.tag?.toLowerCase() ?? null;
+  const query = foldText(filters.query);
+  const tag = filters.tag ? foldText(filters.tag) : null;
   return recipes.filter((recipe) => {
     if (filters.mealType && recipe.mealType !== filters.mealType) return false;
-    if (tag && !recipe.tags.some((t) => t.toLowerCase() === tag)) return false;
+    if (tag && !recipe.tags.some((t) => foldText(t) === tag)) return false;
     if (filters.favoritesOnly && !recipe.favorite) return false;
     if (filters.plannedOnly && !(recipe.plannedDate && recipe.plannedDate >= today)) return false;
     if (filters.maxMinutes != null && !(recipe.totalMinutes != null && recipe.totalMinutes <= filters.maxMinutes))
       return false;
     if (query) {
       const haystack = [recipe.title, recipe.notes ?? "", ...recipe.tags, ...recipe.ingredients]
-        .join(" ")
-        .toLowerCase();
+        .map(foldText)
+        .join(" ");
       if (!haystack.includes(query)) return false;
     }
     return true;
@@ -79,7 +80,7 @@ export function shoppingList(
   for (const recipe of recipes) {
     if (!recipe.plannedDate || recipe.plannedDate < today || recipe.plannedDate >= end) continue;
     for (const line of recipe.ingredients) {
-      const key = line.toLowerCase();
+      const key = foldText(line);
       const entry = map.get(key);
       if (entry) entry.count += 1;
       else map.set(key, { line, count: 1 });
