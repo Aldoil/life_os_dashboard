@@ -282,7 +282,7 @@ Out of scope until G4: training plan/calendar, planned-vs-actual, AI export. Str
 
 `recipes` table, `/recipes` page (PL/EN, Glass), link importer (JSON-LD/OpenGraph of one pasted page, SSRF-guarded), shopping list, demo mode.
 Validation: typecheck, lint, 165 unit tests (incl. parser, SSRF guard, redirect re-validation with mocked DNS/fetch), build, Playwright 38 passed / 2 skipped.
-Not verified: migration 20261223230000 is NOT applied to hosted Supabase (awaiting owner consent); live create/edit/delete and importing real sites
+Migration 20261223230000 applied to hosted Supabase (owner consent). Not verified: live create/edit/delete and importing real sites
 (only synthetic HTML tested; real pages may lack JSON-LD, then only title/photo or nothing is imported). Hotlinked images depend on the source site.
 Known limits: DNS rebinding between lookup and connect is not fully excluded; ingredient quantities are free text (not summed).
 

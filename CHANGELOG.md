@@ -20,7 +20,7 @@ All notable decisions and deliverables per gate are recorded here, newest first.
 - Link import (owner decision): `POST /api/v1/recipes/import` fetches only the one pasted page and reads public
   schema.org Recipe JSON-LD / OpenGraph; returns a draft, nothing is saved. SSRF guard (public IPs only, ports 80/443,
   3 re-validated redirects, 8 s, 2 MB, HTML only), manual entry always possible. No crawling, no login.
-- Migration 20261223230000 (not yet applied to hosted Supabase; needs owner consent).
+- Migration 20261223230000 applied to hosted Supabase with owner consent.
 
 ## [Planner] 2026-12-23 — Things to do (owner-requested, ahead of G5)
 - New `/planner` "Rzeczy do zrobienia": title, description, with whom, category, place, date (all optional; one of title/description/place
