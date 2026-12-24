@@ -20,6 +20,8 @@ const todo = (id: string, extra: Partial<TodoItem> = {}): TodoItem => ({
   dueTime: null,
   priority: "normal",
   goalId: null,
+  recurrence: "none",
+  durationMin: null,
   status: "todo",
   completedAt: null,
   createdAt: "2026-12-01T10:00:00Z",

@@ -31,6 +31,8 @@ export async function POST(request: NextRequest) {
       due_time: todo.dueTime,
       priority: todo.priority,
       goal_id: todo.goalId,
+      recurrence: todo.recurrence,
+      duration_min: todo.durationMin,
     })
     .select("id")
     .single();

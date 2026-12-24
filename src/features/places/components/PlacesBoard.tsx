@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -17,6 +17,8 @@ const PlacesMap = dynamic(() => import("./PlacesMap"), {
 });
 
 const SELECT = "rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs outline-none";
+
+const subscribeNoop = () => () => {};
 
 export function PlacesBoard({ places, today, editable }: { places: Place[]; today: string; editable: boolean }) {
   const t = useTranslations("planner.places");
@@ -35,7 +37,10 @@ export function PlacesBoard({ places, today, editable }: { places: Place[]; toda
   const counts = useMemo(() => countByKind(places), [places]);
   const ofKind = useMemo(() => places.filter((p) => p.kind === kind), [places, kind]);
   const visible = useMemo(() => sortPlaces(filterPlaces(places, filters)), [places, filters]);
-  const countries = useMemo(() => countryOptions(locale), [locale]);
+  // Intl country names/ordering can differ between the Node server and the browser; render them client-side only.
+  const hydrated = useSyncExternalStore(subscribeNoop, () => true, () => false);
+  const cName = (code: string) => (hydrated ? countryName(code, locale) : code);
+  const countries = useMemo(() => (hydrated ? countryOptions(locale) : []), [locale, hydrated]);
   const states = useMemo(() => countryStates(visible), [visible]);
   const pins = useMemo(() => withCoordinates(visible), [visible]);
 
@@ -88,7 +93,7 @@ export function PlacesBoard({ places, today, editable }: { places: Place[]; toda
     setFocusId(null);
   };
   const sub = (place: Place) =>
-    [place.kind !== "country" ? place.city : null, place.kind !== "country" && place.countryCode ? countryName(place.countryCode, locale) : null, place.cuisine, place.venueStyle]
+    [place.kind !== "country" ? place.city : null, place.kind !== "country" && place.countryCode ? cName(place.countryCode) : null, place.cuisine, place.venueStyle]
       .filter(Boolean)
       .join(" · ");
 
@@ -156,7 +161,7 @@ export function PlacesBoard({ places, today, editable }: { places: Place[]; toda
           <select aria-label={t("fieldCountry")} value={filters.country ?? ""} onChange={(e) => setFilter({ country: e.target.value || null })} className={SELECT}>
             <option value="">{t("allCountries")}</option>
             {countryCodes.map((c) => (
-              <option key={c} value={c}>{countryName(c, locale)}</option>
+              <option key={c} value={c} suppressHydrationWarning>{cName(c)}</option>
             ))}
           </select>
         ) : null}
@@ -225,12 +230,12 @@ export function PlacesBoard({ places, today, editable }: { places: Place[]; toda
                 </span>
               ) : null}
             </div>
-            <WorldMap
+            {hydrated ? <WorldMap
               states={states}
               locale={locale}
               labels={{ want: t("status.want"), visited: t("status.visited"), aria: t("mapTitle") }}
               onPick={(code) => setQuick(countryName(code, locale))}
-            />
+            /> : <div className="h-64" />}
             <p className="mt-2 text-[11px] text-foreground/45">{t("worldMapNote")}</p>
           </>
         ) : (
@@ -272,11 +277,16 @@ export function PlacesBoard({ places, today, editable }: { places: Place[]; toda
               <li key={place.id} className={`flex gap-3 rounded-3xl border bg-white/[0.05] p-4 backdrop-blur-md ${focusId === place.id ? "border-white/40" : "border-white/10"}`}>
                 <span aria-hidden className="text-xl leading-none">{KIND_EMOJI[place.kind]}</span>
                 <div className="min-w-0 flex-1">
-                  <p suppressHydrationWarning className="text-sm font-medium">{place.kind === "country" && place.countryCode ? countryName(place.countryCode, locale) : place.name}</p>
-                  {sub(place) ? <p className="text-xs text-foreground/60">{sub(place)}</p> : null}
+                  <p suppressHydrationWarning className="text-sm font-medium">{place.kind === "country" && place.countryCode ? cName(place.countryCode) : place.name}</p>
+                  {sub(place) ? <p suppressHydrationWarning className="text-xs text-foreground/60">{sub(place)}</p> : null}
                   {place.address ? <p className="text-xs text-foreground/45">{place.address}</p> : null}
+                  {place.rating != null ? (
+                    <p className="mt-1 text-sm text-warning" aria-label={t("ratingStars", { count: place.rating })}>
+                      {"★".repeat(place.rating)}<span className="text-foreground/25">{"★".repeat(5 - place.rating)}</span>
+                    </p>
+                  ) : null}
                   {place.notes ? <p className="mt-1 whitespace-pre-line text-sm text-foreground/65">{place.notes}</p> : null}
-                  <p className="mt-1 text-xs text-foreground/60">
+                  <p suppressHydrationWarning className="mt-1 text-xs text-foreground/60">
                     {done ? `✓ ${t("status.visited")}${place.visitedOn ? ` · ${formatDate(place.visitedOn, locale, "long")}` : ""}` : t("status.want")}
                   </p>
                 </div>

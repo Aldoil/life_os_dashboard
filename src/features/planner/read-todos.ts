@@ -20,6 +20,8 @@ export function mapTodoRow(row: Row): TodoItem {
     place: str(row.place),
     dueDate: str(row.due_date),
     dueTime: str(row.due_time)?.slice(0, 5) ?? null,
+    recurrence: row.recurrence === "daily" || row.recurrence === "weekly" || row.recurrence === "monthly" ? row.recurrence : "none",
+    durationMin: typeof row.duration_min === "number" ? row.duration_min : null,
     goalId: typeof row.goal_id === "string" ? row.goal_id : null,
     priority: row.priority === "low" || row.priority === "high" ? row.priority : "normal",
     status: row.status === "done" ? "done" : row.status === "in_progress" ? "in_progress" : "todo",

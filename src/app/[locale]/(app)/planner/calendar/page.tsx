@@ -48,7 +48,7 @@ export default async function PlannerCalendarPage({
           {data.sport === null ? (
             <p role="status" className="mb-3 rounded-2xl border border-warning/40 bg-warning/10 px-4 py-2.5 text-sm text-warning">{t("sportUnavailable")}</p>
           ) : null}
-          <PlannerCalendar events={data.events} today={today} />
+          <PlannerCalendar events={data.events} today={today} editable={!demo} />
           <section className="mt-4 rounded-3xl border border-white/10 bg-white/[0.04] p-5 text-sm text-foreground/65 backdrop-blur-md" aria-label={t("externalTitle")}>
             <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/55">{t("externalTitle")}</h2>
             <p className="mt-2">{t("externalBody")}</p>

@@ -23,6 +23,7 @@ export function mapPlaceRow(row: Row): Place {
     cuisine: str(row.cuisine),
     venueStyle: str(row.venue_style),
     notes: str(row.notes),
+    rating: typeof row.rating === "number" && row.rating >= 1 && row.rating <= 5 ? row.rating : null,
     status: row.status === "visited" ? "visited" : "want",
     visitedOn: str(row.visited_on),
     createdAt: String(row.created_at),

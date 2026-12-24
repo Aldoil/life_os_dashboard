@@ -15,7 +15,7 @@ import type { Activity, Race } from "@/features/sport/types";
 const TODAY = "2026-12-23";
 const todo = (id: string, extra: Partial<TodoItem> = {}): TodoItem => ({
   id, title: id, description: null, people: [], category: null, place: null, dueDate: null, dueTime: null,
-  priority: "normal", goalId: null, status: "todo", completedAt: null, createdAt: "2026-12-01T00:00:00Z", ...extra,
+  priority: "normal", goalId: null, recurrence: "none", durationMin: null, status: "todo", completedAt: null, createdAt: "2026-12-01T00:00:00Z", ...extra,
 });
 const filters = (extra: Partial<TodoFilters> = {}): TodoFilters => ({
   status: "all", category: null, person: null, place: null, from: null, to: null, ...extra,

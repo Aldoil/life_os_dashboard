@@ -41,3 +41,8 @@ export type GoalProgress = {
   ratio: number | null;
   reason: "sportUnavailable" | "noSportData" | "notSet" | null;
 };
+
+/** next-intl keys cannot contain dots, so metric keys map to underscore message keys. */
+export function metricMessageKey(key: GoalMetricKey): string {
+  return key.replaceAll(".", "_");
+}

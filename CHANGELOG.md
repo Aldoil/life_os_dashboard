@@ -3,6 +3,15 @@
 All notable decisions and deliverables per gate are recorded here, newest first. See
 `docs/08_ROADMAP.md` for gate scope and `docs/IMPLEMENTATION_STATUS.md` for current status/blockers.
 
+## [Planner] 2026-12-24 — Habits, weekly review, reminders, recurrence, drag & drop
+- Console fix: next-intl INVALID_KEY (dots in goal metric message keys) on every page -> `metricMessageKey`; new Playwright guard fails on any console error/warning on all planner pages (PL+EN). The guard also caught a prod-only hydration error #418 on Places (d3 SVG path floats differ between Node and the browser): the world map and Intl country names now render client-side only.
+- Habits (`/planner/habits`): daily or N-per-week cadence, idempotent check-ins (PUT, no future dates, 400-day lookback), streaks, last-14-day strip, archive. Habit data never leaves the app.
+- Weekly review (`/planner/review`): week navigation, completed to-dos, habit hit-rate, goal progress, note per week (PUT upsert).
+- Reminders (`/planner/reminders`): in-app only (no push); due banner polls every 60 s while the tab is visible and on focus; done / snooze 10 min, 1 h, tomorrow; Today card.
+- To-dos: recurrence (daily/weekly/monthly; next occurrence is spawned server-side on completion, status-guarded so double clicks cannot duplicate; past dates skipped, month ends clamped), editable duration (5-1440 min) used for the calendar block, drag a to-do to another day/time in week and month calendar (15-min snap, mouse only).
+- Places: 1-5 star rating. Photos NOT built (needs a storage decision).
+- Migration `20261224200000_add_habits_reminders_recurrence.sql` (new tables with RLS + AAL2, new columns and checks).
+
 ## [Planner] 2026-12-24 — Goals
 - New tab `/planner/goals`: goals per day / week (Monday) / month / quarter / year, parent hierarchy (cycles rejected by a DB trigger and in the UI),
   checkbox goals (status done) and numeric goals with manual progress or an allowlisted metric: `sport.running.distance_m`, `sport.training.duration_sec`,

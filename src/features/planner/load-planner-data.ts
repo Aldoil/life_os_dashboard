@@ -36,9 +36,15 @@ export type PlannerData =
  * Demo data is synthetic and never mixed with live data. Local preview has no
  * owner session, so RLS-protected data is unavailable there.
  */
-export async function loadPlannerData(options: { demo: boolean; locale: string; today: string }): Promise<PlannerData> {
+export async function loadPlannerData(options: {
+  demo: boolean;
+  locale: string;
+  today: string;
+  /** Read Sport data at least from this date (e.g. a past week in the weekly review). */
+  rangeFrom?: string;
+}): Promise<PlannerData> {
   const { demo, locale, today } = options;
-  const from = addDays(today, -PAST_DAYS);
+  const from = options.rangeFrom && options.rangeFrom < addDays(today, -PAST_DAYS) ? options.rangeFrom : addDays(today, -PAST_DAYS);
   const to = addDays(today, FUTURE_DAYS);
   const sportBase = `/${locale}/sport`;
 

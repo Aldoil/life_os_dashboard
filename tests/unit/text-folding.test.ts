@@ -32,7 +32,7 @@ describe("foldText", () => {
 
 const place = (id: string, extra: Partial<Place>): Place => ({
   id, kind: "restaurant", name: id, countryCode: null, city: null, address: null, lat: null, lng: null,
-  cuisine: null, venueStyle: null, notes: null, status: "want", visitedOn: null, createdAt: "2026-12-01T00:00:00Z", ...extra,
+  cuisine: null, venueStyle: null, notes: null, rating: null, status: "want", visitedOn: null, createdAt: "2026-12-01T00:00:00Z", ...extra,
 });
 const PF: PlaceFilters = { kind: "restaurant", status: "all", country: null, city: null, cuisine: null, style: null, query: "" };
 
@@ -64,7 +64,7 @@ describe("places ignore diacritics and case", () => {
 });
 
 const todo = (id: string, extra: Partial<TodoItem>): TodoItem => ({
-  id, title: id, description: null, people: [], category: null, place: null, dueDate: null, dueTime: null, priority: "normal", goalId: null,
+  id, title: id, description: null, people: [], category: null, place: null, dueDate: null, dueTime: null, priority: "normal", goalId: null, recurrence: "none", durationMin: null,
   status: "todo", completedAt: null, createdAt: "2026-12-01T00:00:00Z", ...extra,
 });
 const TF: TodoFilters = { status: "all", category: null, person: null, place: null, from: null, to: null };

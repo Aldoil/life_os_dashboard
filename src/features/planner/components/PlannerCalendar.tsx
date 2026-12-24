@@ -1,21 +1,34 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { addDays, monthWeeks, shiftMonth } from "@/features/sport/calculations";
 import { formatDate, formatWeekday } from "@/features/sport/format";
-import { CALENDAR_SOURCES, eventsOnDay, layoutDay, timeToMinutes, weekDates, type CalendarEvent, type CalendarSource } from "../calendar";
+import { CALENDAR_SOURCES, dropTimeFromOffset, eventsOnDay, layoutDay, movePatch, timeToMinutes, weekDates, type CalendarEvent, type CalendarSource } from "../calendar";
 
 const PILL = "rounded-full border border-white/10 px-3 py-1.5 text-xs transition-colors hover:bg-white/10";
 const HOUR_PX = 44;
 
 type View = "week" | "month";
 
-export function PlannerCalendar({ events: allEvents, today }: { events: CalendarEvent[]; today: string }) {
+export function PlannerCalendar({
+  events: allEvents,
+  today,
+  editable = false,
+}: {
+  events: CalendarEvent[];
+  today: string;
+  /** Allows dragging to-dos to another day/time. False in demo mode. */
+  editable?: boolean;
+}) {
   const t = useTranslations("planner.calendar");
   const locale = useLocale();
   const [view, setView] = useState<View>("week");
   const [cursor, setCursor] = useState(today);
+  const router = useRouter();
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
   const [hidden, setHidden] = useState<ReadonlySet<CalendarSource>>(new Set());
 
   const counts = useMemo(() => {
@@ -54,8 +67,57 @@ export function PlannerCalendar({ events: allEvents, today }: { events: Calendar
       : `${formatDate(days[0]!, locale, "short")} – ${formatDate(days[6]!, locale, "long")}`;
 
   /** Read-only entries (linked to details) use a dashed border so they are distinguishable from editable to-dos. */
+  const movable = (e: CalendarEvent) => editable && e.source === "todo" && !e.done;
+
+  /** Moves a to-do (only its own occurrence) to `date`; `time` as in `movePatch`. */
+  async function move(id: string, date: string, time: string | null | undefined) {
+    setDragId(null);
+    const event = allEvents.find((e) => e.id === id);
+    if (!event || event.source !== "todo") return;
+    if (event.date === date && (time === undefined || time === event.startTime)) return;
+    setMessage(null);
+    try {
+      const response = await fetch(`/api/v1/planner/todos/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(movePatch(date, time)),
+      });
+      if (!response.ok) throw new Error("request failed");
+      router.refresh();
+    } catch {
+      setMessage(t("moveError"));
+    }
+  }
+
+  const dragProps = (e: CalendarEvent) =>
+    movable(e)
+      ? {
+          draggable: true,
+          onDragStart: (ev: React.DragEvent) => {
+            ev.dataTransfer.setData("text/plain", e.id);
+            ev.dataTransfer.effectAllowed = "move";
+            setDragId(e.id);
+          },
+          onDragEnd: () => setDragId(null),
+        }
+      : {};
+  const dropProps = (onDropId: (id: string, ev: React.DragEvent<HTMLElement>) => void) =>
+    editable
+      ? {
+          onDragOver: (ev: React.DragEvent) => {
+            if (dragId) ev.preventDefault();
+          },
+          onDrop: (ev: React.DragEvent<HTMLElement>) => {
+            const id = dragId ?? ev.dataTransfer.getData("text/plain");
+            if (!id) return;
+            ev.preventDefault();
+            onDropId(id, ev);
+          },
+        }
+      : {};
+
   const chipClass = (e: CalendarEvent) =>
-    `truncate rounded-md border px-1.5 py-0.5 text-[11px] ${e.href ? "border-dashed border-accent/60 bg-accent/10" : "border-white/15 bg-white/[0.12]"} ${e.done ? "line-through opacity-50" : ""}`;
+    `truncate rounded-md border px-1.5 py-0.5 text-[11px] ${e.href ? "border-dashed border-accent/60 bg-accent/10" : "border-white/15 bg-white/[0.12]"} ${e.done ? "line-through opacity-50" : ""} ${movable(e) ? "cursor-grab" : ""}`;
 
   return (
     <div className="flex flex-col gap-4">
@@ -94,6 +156,9 @@ export function PlannerCalendar({ events: allEvents, today }: { events: Calendar
         </div>
       </div>
 
+      {message ? <p role="alert" className="text-sm text-warning">{message}</p> : null}
+      {editable ? <p className="text-[11px] text-foreground/45">{t("dragHint")}</p> : null}
+
       {view === "week" ? (
         <section className="overflow-x-auto rounded-3xl border border-white/10 bg-white/[0.05] p-3 backdrop-blur-md" aria-label={t("weekGrid")}>
           <div className="min-w-[720px]">
@@ -109,14 +174,19 @@ export function PlannerCalendar({ events: allEvents, today }: { events: Calendar
             <div className="grid grid-cols-[3rem_repeat(7,minmax(0,1fr))] gap-px border-y border-white/10 text-xs">
               <div className="py-1 text-[10px] text-foreground/45">{t("allDay")}</div>
               {days.map((d) => (
-                <div key={d} className="flex min-h-7 flex-col gap-0.5 border-l border-white/10 p-0.5">
+                <div
+                  key={d}
+                  data-testid={`allday-${d}`}
+                  className="flex min-h-7 flex-col gap-0.5 border-l border-white/10 p-0.5"
+                  {...dropProps((id) => move(id, d, null))}
+                >
                   {eventsOnDay(events, d)
                     .filter((e) => !e.startTime)
                     .map((e) => (
                       e.href ? (
                         <a key={e.id} href={e.href} title={`${e.title} — ${t("openDetails")}`} className={`${chipClass(e)} hover:bg-accent/20`}>{e.title}</a>
                       ) : (
-                        <span key={e.id} title={e.title} className={chipClass(e)}>{e.title}</span>
+                        <span key={e.id} title={e.title} className={chipClass(e)} {...dragProps(e)}>{e.title}</span>
                       )
                     ))}
                 </div>
@@ -131,7 +201,16 @@ export function PlannerCalendar({ events: allEvents, today }: { events: Calendar
                 ))}
               </div>
               {days.map((d) => (
-                <div key={d} data-testid={`day-${d}`} className="relative border-l border-white/10" style={{ height: hours.length * HOUR_PX }}>
+                <div
+                  key={d}
+                  data-testid={`day-${d}`}
+                  className="relative border-l border-white/10"
+                  style={{ height: hours.length * HOUR_PX }}
+                  {...dropProps((id, ev) => {
+                    const rect = ev.currentTarget.getBoundingClientRect();
+                    void move(id, d, dropTimeFromOffset(ev.clientY - rect.top, rect.height, fromHour));
+                  })}
+                >
                   {hours.map((h, i) => (
                     <div key={h} className="absolute inset-x-0 border-t border-white/[0.07]" style={{ top: i * HOUR_PX }} />
                   ))}
@@ -139,7 +218,8 @@ export function PlannerCalendar({ events: allEvents, today }: { events: Calendar
                     <div
                       key={event.id}
                       title={`${event.startTime}–${event.endTime} ${event.title}`}
-                      className={`absolute overflow-hidden rounded-lg border px-1.5 py-0.5 text-[11px] leading-tight ${event.href ? "border-dashed border-accent/60 bg-accent/15" : "border-white/20 bg-white/[0.16]"} ${event.done ? "line-through opacity-50" : ""}`}
+                      {...dragProps(event)}
+                      className={`absolute overflow-hidden rounded-lg border px-1.5 py-0.5 text-[11px] leading-tight ${movable(event) ? "cursor-grab" : ""} ${event.href ? "border-dashed border-accent/60 bg-accent/15" : "border-white/20 bg-white/[0.16]"} ${event.done ? "line-through opacity-50" : ""}`}
                       style={{ top: `${topPct}%`, height: `${heightPct}%`, left: `${(lane / lanes) * 100}%`, width: `${100 / lanes}%` }}
                     >
                       {event.href ? (
@@ -172,25 +252,34 @@ export function PlannerCalendar({ events: allEvents, today }: { events: Calendar
                   const list = eventsOnDay(events, d);
                   const inMonth = d.startsWith(month);
                   return (
-                    <button
+                    <div
                       key={d}
-                      type="button"
+                      role="button"
+                      tabIndex={0}
                       data-testid={`cell-${d}`}
                       onClick={() => {
                         setCursor(d);
                         setView("week");
                       }}
+                      onKeyDown={(ev) => {
+                        if (ev.key === "Enter" || ev.key === " ") {
+                          ev.preventDefault();
+                          setCursor(d);
+                          setView("week");
+                        }
+                      }}
+                      {...dropProps((id) => move(id, d, undefined))}
                       className={`flex min-h-24 flex-col gap-0.5 rounded-xl border p-1.5 text-left text-xs transition-colors hover:bg-white/10 ${d === today ? "border-white/50" : "border-white/[0.07]"} ${inMonth ? "" : "opacity-40"}`}
                     >
                       <span className="tabular-nums text-foreground/70">{Number(d.slice(8))}</span>
                       {list.slice(0, 3).map((e) => (
-                        <span key={e.id} className={chipClass(e)}>
+                        <span key={e.id} className={chipClass(e)} {...dragProps(e)}>
                           {e.startTime ? `${e.startTime} ` : ""}
                           {e.title}
                         </span>
                       ))}
                       {list.length > 3 ? <span className="text-[11px] text-foreground/50">+{list.length - 3}</span> : null}
-                    </button>
+                    </div>
                   );
                 })}
               </div>

@@ -21,9 +21,11 @@ import {
 import {
   DATE_PRESETS,
   TODO_PRIORITIES,
+  TODO_RECURRENCES,
   type TodoFilters,
   type TodoItem,
   type TodoPriority,
+  type TodoRecurrence,
   type TodoSort,
   type TodoStatusFilter,
 } from "../types";
@@ -42,6 +44,8 @@ type Payload = {
   dueTime: string | null;
   priority: TodoPriority;
   goalId: string | null;
+  recurrence: TodoRecurrence;
+  durationMin: number | null;
 };
 
 function TodoForm({
@@ -75,8 +79,16 @@ function TodoForm({
       setError(t("needContent"));
       return;
     }
+    const duration = Number(text("durationMin"));
+    if (text("durationMin") && (!Number.isInteger(duration) || duration < 5 || duration > 1440)) {
+      setError(t("needDuration"));
+      return;
+    }
     setError(null);
+    const hasDate = Boolean(text("dueDate"));
     onSubmit({
+      recurrence: hasDate && (TODO_RECURRENCES as readonly string[]).includes(text("recurrence")) ? (text("recurrence") as TodoRecurrence) : "none",
+      durationMin: hasDate && text("dueTime") && text("durationMin") ? duration : null,
       title: text("title"),
       description: text("description"),
       people: selected,
@@ -151,6 +163,20 @@ function TodoForm({
         {t("fieldTime")}
         <input name="dueTime" type="time" defaultValue={initial?.dueTime ?? ""} className={`${INPUT} mt-1`} />
         <span className="mt-1 block text-[11px] text-foreground/45">{t("timeHint")}</span>
+      </label>
+      <label className="text-xs text-foreground/60">
+        {t("fieldDuration")}
+        <input name="durationMin" type="number" min={5} max={1440} step={5} defaultValue={initial?.durationMin ?? ""} placeholder="60" className={`${INPUT} mt-1`} />
+        <span className="mt-1 block text-[11px] text-foreground/45">{t("durationHint")}</span>
+      </label>
+      <label className="text-xs text-foreground/60">
+        {t("fieldRecurrence")}
+        <select name="recurrence" defaultValue={initial?.recurrence ?? "none"} className={`${INPUT} mt-1`}>
+          {TODO_RECURRENCES.map((rule) => (
+            <option key={rule} value={rule} className="text-slate-900">{t(`recurrence.${rule}`)}</option>
+          ))}
+        </select>
+        <span className="mt-1 block text-[11px] text-foreground/45">{t("recurrenceHint")}</span>
       </label>
       <label className="text-xs text-foreground/60">
         {t("fieldPriority")}
@@ -503,6 +529,7 @@ export function TodoBoard({
                     {item.place && item.title ? <span>📍 {item.place}</span> : null}
                     {item.people.length ? <span>👥 {item.people.join(", ")}</span> : null}
                     {item.category ? <span>🏷 {item.category}</span> : null}
+                    {item.recurrence !== "none" ? <span>🔁 {t(`recurrence.${item.recurrence}`)}</span> : null}
                     {item.goalId && goalTitle.get(item.goalId) ? <span>🎯 {goalTitle.get(item.goalId)}</span> : null}
                     {done && item.completedAt ? (
                       <span>

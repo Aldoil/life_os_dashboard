@@ -1,6 +1,6 @@
 import { addDays, shiftMonth, weekStartOf } from "@/features/sport/calculations";
 import { distinctFolded, foldText } from "@/lib/text";
-import { PRIORITY_RANK, type DatePreset, type TodoFilters, type TodoItem, type TodoSort } from "./types";
+import { PRIORITY_RANK, type DatePreset, type TodoFilters, type TodoItem, type TodoRecurrence, type TodoSort } from "./types";
 
 const collator = new Intl.Collator("pl", { sensitivity: "base" });
 
@@ -22,6 +22,27 @@ export function normalizePeople(raw: string[], max = 10): string[] {
 /** Title, else place, else the first line of the description (never empty for valid items). */
 export function todoLabel(item: Pick<TodoItem, "title" | "place" | "description">): string {
   return item.title ?? item.place ?? item.description?.split("\n")[0] ?? "";
+}
+
+function advance(date: string, rule: Exclude<TodoRecurrence, "none">): string {
+  if (rule === "daily") return addDays(date, 1);
+  if (rule === "weekly") return addDays(date, 7);
+  const day = Number(date.slice(8, 10));
+  const month = shiftMonth(date.slice(0, 7), 1);
+  const lastDay = Number(addDays(`${shiftMonth(month, 1)}-01`, -1).slice(8, 10));
+  return `${month}-${String(Math.min(day, lastDay)).padStart(2, "0")}`;
+}
+
+/**
+ * Due date of the next occurrence of a recurring to-do completed now.
+ * Advances from the due date and skips dates that are already past, so a
+ * weekly chore finished three weeks late does not reappear overdue.
+ * Monthly clamps to the month length (31 Jan -> 28 Feb -> 28 Mar).
+ */
+export function nextOccurrence(dueDate: string, rule: Exclude<TodoRecurrence, "none">, today: string): string {
+  let next = advance(dueDate, rule);
+  for (let i = 0; i < 1000 && next <= today; i++) next = advance(next, rule);
+  return next;
 }
 
 export function isOverdue(item: Pick<TodoItem, "status" | "dueDate">, today: string): boolean {

@@ -15,11 +15,14 @@ function Tabs() {
     { href: base, label: t("today"), icon: "☀️" },
     { href: `${base}/todo`, label: t("todo"), icon: "✅" },
     { href: `${base}/goals`, label: t("goals"), icon: "🎯" },
+    { href: `${base}/habits`, label: t("habits"), icon: "🔥" },
+    { href: `${base}/reminders`, label: t("reminders"), icon: "🔔" },
     { href: `${base}/calendar`, label: t("calendar"), icon: "🗓️" },
+    { href: `${base}/review`, label: t("review"), icon: "📝" },
     { href: `${base}/places`, label: t("places"), icon: "📍" },
   ];
   return (
-    <nav aria-label={t("label")} className="mb-5 inline-flex rounded-full border border-white/10 bg-white/[0.04] p-1 text-sm">
+    <nav aria-label={t("label")} className="mb-5 flex max-w-full overflow-x-auto rounded-full w-fit border border-white/10 bg-white/[0.04] p-1 text-sm">
       {tabs.map((tab) => {
         const active = tab.href === base ? pathname === base : pathname.startsWith(tab.href);
         return (
@@ -27,7 +30,7 @@ function Tabs() {
             key={tab.href}
             href={`${tab.href}${demo}`}
             aria-current={active ? "page" : undefined}
-            className={`rounded-full px-4 py-1.5 transition-colors ${active ? "bg-white/90 text-slate-900" : "text-foreground/70 hover:bg-white/10"}`}
+            className={`whitespace-nowrap rounded-full px-4 py-1.5 transition-colors ${active ? "bg-white/90 text-slate-900" : "text-foreground/70 hover:bg-white/10"}`}
           >
             <span aria-hidden>{tab.icon} </span>
             {tab.label}

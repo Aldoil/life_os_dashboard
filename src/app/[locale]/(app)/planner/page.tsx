@@ -1,6 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import { PageHero } from "@/components/ui/glass";
 import { goalProgressMap, isCurrent } from "@/features/goals/goals";
+import { buildDemoHabits } from "@/features/habits/demo-data";
+import { checkinMap, dueToday } from "@/features/habits/habits";
+import { readHabits } from "@/features/habits/read-habits";
+import { buildDemoReminders } from "@/features/reminders/demo-data";
+import { readReminders } from "@/features/reminders/read-reminders";
+import { remindersForToday } from "@/features/reminders/reminders";
 import { loadPlannerData } from "@/features/planner/load-planner-data";
 import { sportLink } from "@/features/planner/sport-events";
 import { TodayView, type TodaySportSummary } from "@/features/planner/components/TodayView";
@@ -47,6 +53,11 @@ export default async function PlannerTodayPage({
       ? goalProgressMap(currentGoals, { activities: data.sport ? data.sport.activities : null, todos: data.todos })
       : {};
 
+  const habitData = demo ? buildDemoHabits(today) : data.state === "ok" ? await readHabits(today) : null;
+  const habitsDue = habitData ? dueToday(habitData.habits, checkinMap(habitData.checkins, today), today) : [];
+  const reminderData = demo ? buildDemoReminders(new Date()) : data.state === "ok" ? await readReminders() : null;
+  const todayReminders = reminderData ? remindersForToday(reminderData, today) : [];
+
   return (
     <div>
       {demo ? (
@@ -72,6 +83,12 @@ export default async function PlannerTodayPage({
           events={data.events}
           sport={summary}
           goals={currentGoals}
+          habits={habitsDue}
+          habitsAvailable={habitData !== null}
+          habitsHref={`${base}/habits${demoQuery}`}
+          reminders={todayReminders}
+          remindersAvailable={reminderData !== null}
+          remindersHref={`${base}/reminders${demoQuery}`}
           goalProgress={goalProgress}
           goalsAvailable={data.goals !== null}
           goalsHref={`${base}/goals${demoQuery}`}

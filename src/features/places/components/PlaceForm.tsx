@@ -27,6 +27,7 @@ export type PlacePayload = {
   cuisine: string;
   venueStyle: string;
   notes: string;
+  rating: number | null;
   status: PlaceStatus;
   visitedOn: string | null;
 };
@@ -60,6 +61,7 @@ export function PlaceForm({
   const [cuisine, setCuisine] = useState(initial?.cuisine ?? "");
   const [style, setStyle] = useState(initial?.venueStyle ?? "");
   const [notes, setNotes] = useState(initial?.notes ?? "");
+  const [rating, setRating] = useState<number | null>(initial?.rating ?? null);
   const [status, setStatus] = useState<PlaceStatus>(initial?.status ?? "want");
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<GeoResult[] | null>(null);
@@ -148,6 +150,7 @@ export function PlaceForm({
       cuisine: cuisine.trim(),
       venueStyle: style.trim(),
       notes: notes.trim(),
+      rating,
       status,
       visitedOn: status === "visited" ? (initial?.visitedOn ?? today) : null,
     });
@@ -312,6 +315,24 @@ export function PlaceForm({
           ) : null}
         </>
       ) : null}
+      <div className="text-xs text-foreground/60 sm:col-span-2" role="group" aria-label={t("fieldRating")}>
+        {t("fieldRating")}
+        <div className="mt-1 flex items-center gap-1">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <button
+              key={n}
+              type="button"
+              aria-label={t("ratingStars", { count: n })}
+              aria-pressed={rating === n}
+              onClick={() => setRating(rating === n ? null : n)}
+              className={`text-xl leading-none ${rating != null && n <= rating ? "text-warning" : "text-foreground/30 hover:text-foreground/60"}`}
+            >
+              ★
+            </button>
+          ))}
+          {rating != null ? <button type="button" onClick={() => setRating(null)} className={`${PILL} ml-2`}>{t("clearRating")}</button> : null}
+        </div>
+      </div>
       <label className="text-xs text-foreground/60 sm:col-span-2">
         {t("fieldNotes")}
         <textarea name="notes" rows={2} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)} className={`${INPUT} mt-1 resize-y`} />

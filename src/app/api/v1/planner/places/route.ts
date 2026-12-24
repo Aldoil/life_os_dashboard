@@ -32,6 +32,7 @@ export async function POST(request: NextRequest) {
       cuisine: p.cuisine,
       venue_style: p.venueStyle,
       notes: p.notes,
+      rating: p.rating,
       status: p.status,
       visited_on: p.status === "visited" ? p.visitedOn : null,
     })

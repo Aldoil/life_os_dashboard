@@ -27,6 +27,7 @@ export const placeInputSchema = z
     cuisine: text(60),
     venueStyle: text(60),
     notes: text(2000),
+    rating: z.number().int().min(1).max(5).nullish().transform((v) => v ?? null),
     status: z.enum(PLACE_STATUSES).default("want"),
     visitedOn: isoDate.nullish().transform((v) => v ?? null),
   })
@@ -46,6 +47,7 @@ export const placePatchSchema = z
     cuisine: textPatch(60),
     venueStyle: textPatch(60),
     notes: textPatch(2000),
+    rating: z.number().int().min(1).max(5).nullable().optional(),
     status: z.enum(PLACE_STATUSES).optional(),
     visitedOn: isoDate.nullable().optional(),
   })

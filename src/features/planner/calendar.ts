@@ -38,11 +38,34 @@ export function minutesToTime(minutes: number): string {
   return `${String(Math.floor(clamped / 60)).padStart(2, "0")}:${String(clamped % 60).padStart(2, "0")}`;
 }
 
+/** Snap for drag-and-drop in the time grid. */
+export const DROP_SNAP_MIN = 15;
+
+/**
+ * Time of day under a drop point: `offsetY` px from the top of a day column that is
+ * `heightPx` tall and covers [fromHour, 24). Snapped to 15 min, never later than 23:45.
+ */
+export function dropTimeFromOffset(offsetY: number, heightPx: number, fromHour: number): string {
+  if (heightPx <= 0) return minutesToTime(fromHour * 60);
+  const ratio = Math.min(1, Math.max(0, offsetY / heightPx));
+  const minutes = fromHour * 60 + ratio * (DAY_END_MIN - fromHour * 60);
+  const snapped = Math.round(minutes / DROP_SNAP_MIN) * DROP_SNAP_MIN;
+  return minutesToTime(Math.min(snapped, DAY_END_MIN - DROP_SNAP_MIN));
+}
+
+/**
+ * PATCH body for moving a to-do. `time`: undefined keeps the current time,
+ * null makes it all-day, a string sets the start time.
+ */
+export function movePatch(date: string, time: string | null | undefined): { dueDate: string; dueTime?: string | null } {
+  return time === undefined ? { dueDate: date } : { dueDate: date, dueTime: time };
+}
+
 /** Only dated to-dos appear; an item with a time gets a slot, one without is all-day. */
 export function todoEvents(todos: readonly TodoItem[]): CalendarEvent[] {
   return todos.flatMap((todo) => {
     if (!todo.dueDate) return [];
-    const end = todo.dueTime ? minutesToTime(timeToMinutes(todo.dueTime) + DEFAULT_DURATION_MIN) : null;
+    const end = todo.dueTime ? minutesToTime(timeToMinutes(todo.dueTime) + (todo.durationMin ?? DEFAULT_DURATION_MIN)) : null;
     return [
       {
         id: todo.id,

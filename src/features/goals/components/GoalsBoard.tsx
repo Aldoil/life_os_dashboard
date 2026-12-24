@@ -18,6 +18,7 @@ import {
   GOAL_METRIC_KEYS,
   GOAL_METRICS,
   GOAL_PERIODS,
+  metricMessageKey,
   type Goal,
   type GoalMetricKey,
   type GoalPeriod,
@@ -165,7 +166,7 @@ function GoalForm({
             <select value={metric} onChange={(e) => setMetric(e.target.value as GoalMetricKey | "")} className={`${INPUT} mt-1`}>
               <option value="" className="text-slate-900">{t("metricManual")}</option>
               {GOAL_METRIC_KEYS.map((k) => (
-                <option key={k} value={k} className="text-slate-900">{t(`metric.${k}`)}</option>
+                <option key={k} value={k} className="text-slate-900">{t(`metric.${metricMessageKey(k)}`)}</option>
               ))}
             </select>
           </label>

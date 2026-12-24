@@ -30,7 +30,7 @@ const run = (id: string, localDate: string, distanceM: number | null, extra: Par
 });
 const todo = (id: string, extra: Partial<TodoItem> = {}): TodoItem => ({
   id, title: id, description: null, people: [], category: null, place: null, dueDate: null, dueTime: null, priority: "normal",
-  goalId: null, status: "todo", completedAt: null, createdAt: "2026-12-01T00:00:00Z", ...extra,
+  goalId: null, recurrence: "none", durationMin: null, status: "todo", completedAt: null, createdAt: "2026-12-01T00:00:00Z", ...extra,
 });
 
 describe("periodRange", () => {

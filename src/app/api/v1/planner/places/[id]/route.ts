@@ -18,6 +18,7 @@ const COLUMNS = {
   cuisine: "cuisine",
   venueStyle: "venue_style",
   notes: "notes",
+  rating: "rating",
   status: "status",
   visitedOn: "visited_on",
 } as const;

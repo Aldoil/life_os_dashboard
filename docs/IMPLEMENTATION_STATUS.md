@@ -308,5 +308,9 @@ with an owner MFA session (API routes and RLS only reviewed, no integration test
 - Goals (this branch): see CHANGELOG; migration `20261224190000_add_planner_goals.sql` (hosted apply requires owner consent). Tests: 221 unit, 47 Playwright passed (2 skipped).
 - Known limits: no planned workouts (G4); no finance-linked goals; external calendars (Google/iCloud) still need owner OAuth setup (separate stage).
 
+## Planner — Habits, review, reminders, recurrence, DnD (owner-requested, branch g5-planner-next)
+- Built: see CHANGELOG. Evidence: typecheck, lint, vitest and Playwright (incl. console guard) results recorded in the commit/PR; DnD verified in a real browser with a mocked PATCH (timed move to another day/time and move to all-day).
+- Blockers/limits: migration `20261224200000` applies to hosted DB only after owner consent; authenticated live writes (habits, reminders, notes, recurrence spawn, DnD) not verified through an MFA session; reminders in-app only; DnD mouse-only; re-opening and re-completing a recurring item spawns another occurrence; places photos, finance goals, planned workouts (G4) not built.
+
 ## G4–G9
 Not started (except items noted above). See `docs/08_ROADMAP.md`.

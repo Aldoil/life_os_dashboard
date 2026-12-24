@@ -25,6 +25,8 @@ export type Place = {
   /** Free text, e.g. bar, restaurant, breakfast place, café. */
   venueStyle: string | null;
   notes: string | null;
+  /** 1-5 stars; null = not rated. */
+  rating: number | null;
   status: PlaceStatus;
   visitedOn: string | null;
   createdAt: string;

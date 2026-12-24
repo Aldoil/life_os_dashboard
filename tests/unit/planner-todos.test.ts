@@ -31,6 +31,8 @@ const item = (id: string, extra: Partial<TodoItem> = {}): TodoItem => ({
   dueTime: null,
   priority: "normal",
   goalId: null,
+  recurrence: "none",
+  durationMin: null,
   status: "todo",
   completedAt: null,
   createdAt: "2026-12-10T10:00:00Z",
@@ -111,7 +113,7 @@ describe("filtering", () => {
 describe("todoInputSchema", () => {
   it("accepts a minimal item and turns empty optional fields into null", () => {
     const parsed = todoInputSchema.parse({ title: "  Kino ", description: "", category: " ", people: [" Anna ", "anna"] });
-    expect(parsed).toEqual({ title: "Kino", description: null, people: ["Anna"], category: null, place: null, dueDate: null, dueTime: null, priority: "normal", goalId: null });
+    expect(parsed).toEqual({ title: "Kino", description: null, people: ["Anna"], category: null, place: null, dueDate: null, dueTime: null, priority: "normal", goalId: null, recurrence: "none", durationMin: null });
   });
   it("accepts an item with only a place or only a description", () => {
     expect(todoInputSchema.safeParse({ place: "Kawiarnia" }).success).toBe(true);

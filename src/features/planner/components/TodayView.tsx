@@ -8,6 +8,10 @@ import { formatDate } from "@/features/sport/format";
 import type { CalendarEvent } from "../calendar";
 import { GoalProgressBar, usePeriodLabel, useProgressText } from "@/features/goals/components/GoalsBoard";
 import type { Goal, GoalProgress } from "@/features/goals/types";
+import { putCheckin } from "@/features/habits/components/HabitsBoard";
+import type { Habit } from "@/features/habits/types";
+import { patchReminder, useReminderTime } from "@/features/reminders/components/RemindersBoard";
+import type { Reminder } from "@/features/reminders/types";
 import { agendaFor, daysUntil, dueTodayOrOverdue, topPriorities } from "../today";
 import { isOverdue, todoLabel } from "../todos";
 import type { TodoItem } from "../types";
@@ -25,6 +29,12 @@ export function TodayView({
   goalProgress,
   goalsAvailable,
   goalsHref,
+  habits,
+  habitsAvailable,
+  habitsHref,
+  reminders,
+  remindersAvailable,
+  remindersHref,
   sportAvailable,
   today,
   editable,
@@ -41,6 +51,14 @@ export function TodayView({
   /** False when the goals read failed. */
   goalsAvailable: boolean;
   goalsHref: string;
+  /** Habits that still need a check-in today. */
+  habits: Habit[];
+  habitsAvailable: boolean;
+  habitsHref: string;
+  /** Pending reminders for today (and overdue ones). */
+  reminders: Reminder[];
+  remindersAvailable: boolean;
+  remindersHref: string;
   /** False when the sport read failed (shown instead of pretending there is nothing). */
   sportAvailable: boolean;
   today: string;
@@ -54,6 +72,9 @@ export function TodayView({
   const tg = useTranslations("planner.goals");
   const progressText = useProgressText();
   const periodLabel = usePeriodLabel();
+  const th = useTranslations("planner.habits");
+  const tr = useTranslations("planner.reminders");
+  const reminderTime = useReminderTime();
   const locale = useLocale();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -221,6 +242,77 @@ export function TodayView({
           )}
           <a href={goalsHref} className="mt-3 inline-block text-xs text-foreground/70 underline underline-offset-4 hover:text-foreground">
             {t("openGoals")}
+          </a>
+        </GlassCard>
+
+        <GlassCard title={t("habits")} badge={habitsAvailable ? String(habits.length) : null} footer={`${footer} · ${t("habitsRule")}`}>
+          {!habitsAvailable ? (
+            empty(t("habitsUnavailable"))
+          ) : habits.length === 0 ? (
+            empty(t("habitsDone"))
+          ) : (
+            <ul className="flex flex-col gap-1">
+              {habits.map((h) => (
+                <li key={h.id} className="flex items-center gap-3 py-1 text-sm">
+                  <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={false}
+                    aria-label={`${th("checkIn")}: ${h.title}`}
+                    disabled={!editable || busy}
+                    onClick={async () => {
+                      setBusy(true);
+                      setMessage(null);
+                      const ok = await putCheckin(h.id, today, true).catch(() => false);
+                      setBusy(false);
+                      if (ok) router.refresh();
+                      else setMessage(tp("saveError"));
+                    }}
+                    className="flex h-5 w-5 shrink-0 rounded-full border border-white/35 hover:bg-white/15 disabled:cursor-not-allowed"
+                  />
+                  <span>🔥 {h.title}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <a href={habitsHref} className="mt-3 inline-block text-xs text-foreground/70 underline underline-offset-4 hover:text-foreground">
+            {t("openHabits")}
+          </a>
+        </GlassCard>
+
+        <GlassCard title={t("reminders")} badge={remindersAvailable ? String(reminders.length) : null} footer={`${footer} · ${t("remindersRule")}`}>
+          {!remindersAvailable ? (
+            empty(t("remindersUnavailable"))
+          ) : reminders.length === 0 ? (
+            empty(t("remindersEmpty"))
+          ) : (
+            <ul className="flex flex-col gap-1">
+              {reminders.map((r) => (
+                <li key={r.id} className="flex items-center justify-between gap-3 py-1 text-sm">
+                  <span>🔔 {r.title} <span className="text-xs text-foreground/55">· {reminderTime(r.remindAt)}</span></span>
+                  {editable ? (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={async () => {
+                        setBusy(true);
+                        setMessage(null);
+                        const ok = await patchReminder(r.id, { status: "done" }).catch(() => false);
+                        setBusy(false);
+                        if (ok) router.refresh();
+                        else setMessage(tp("saveError"));
+                      }}
+                      className="shrink-0 rounded-full border border-white/10 px-3 py-1 text-xs hover:bg-white/10"
+                    >
+                      {tr("done")}
+                    </button>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
+          <a href={remindersHref} className="mt-3 inline-block text-xs text-foreground/70 underline underline-offset-4 hover:text-foreground">
+            {t("openReminders")}
           </a>
         </GlassCard>
 
