@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { PageHero } from "@/components/ui/glass";
+import { goalProgressMap, isCurrent } from "@/features/goals/goals";
 import { loadPlannerData } from "@/features/planner/load-planner-data";
 import { sportLink } from "@/features/planner/sport-events";
 import { TodayView, type TodaySportSummary } from "@/features/planner/components/TodayView";
@@ -39,6 +40,13 @@ export default async function PlannerTodayPage({
     }
   }
 
+  const currentGoals =
+    data.state === "ok" ? (data.goals ?? []).filter((g) => g.status === "active" && isCurrent(g, today)) : [];
+  const goalProgress =
+    data.state === "ok"
+      ? goalProgressMap(currentGoals, { activities: data.sport ? data.sport.activities : null, todos: data.todos })
+      : {};
+
   return (
     <div>
       {demo ? (
@@ -63,6 +71,10 @@ export default async function PlannerTodayPage({
           todos={data.todos}
           events={data.events}
           sport={summary}
+          goals={currentGoals}
+          goalProgress={goalProgress}
+          goalsAvailable={data.goals !== null}
+          goalsHref={`${base}/goals${demoQuery}`}
           sportAvailable={data.sport !== null}
           today={today}
           editable={!demo}

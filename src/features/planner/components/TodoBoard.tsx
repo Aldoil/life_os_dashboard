@@ -41,10 +41,12 @@ type Payload = {
   dueDate: string | null;
   dueTime: string | null;
   priority: TodoPriority;
+  goalId: string | null;
 };
 
 function TodoForm({
   initial,
+  goals,
   categories,
   people,
   busy,
@@ -52,6 +54,7 @@ function TodoForm({
   onCancel,
 }: {
   initial?: TodoItem;
+  goals: GoalOption[];
   categories: string[];
   people: string[];
   busy: boolean;
@@ -81,6 +84,7 @@ function TodoForm({
       place: text("place"),
       dueDate: text("dueDate") || null,
       dueTime: text("dueDate") ? text("dueTime") || null : null,
+      goalId: text("goalId") || null,
       priority: (TODO_PRIORITIES as readonly string[]).includes(text("priority")) ? (text("priority") as TodoPriority) : "normal",
     });
   }
@@ -156,6 +160,17 @@ function TodoForm({
           ))}
         </select>
       </label>
+      {goals.length > 0 || initial?.goalId ? (
+        <label className="text-xs text-foreground/60">
+          {t("fieldGoal")}
+          <select name="goalId" defaultValue={initial?.goalId ?? ""} className={`${INPUT} mt-1`}>
+            <option value="" className="text-slate-900">{t("noGoal")}</option>
+            {goals.map((g) => (
+              <option key={g.id} value={g.id} className="text-slate-900">{g.title}</option>
+            ))}
+          </select>
+        </label>
+      ) : null}
       <p className="text-xs text-foreground/45 sm:col-span-2">{t("formHint")}</p>
       {error ? (
         <p role="alert" className="text-xs text-warning sm:col-span-2">
@@ -178,12 +193,17 @@ function TodoForm({
   );
 }
 
+export type GoalOption = { id: string; title: string };
+
 export function TodoBoard({
   items,
+  goals = [],
   today,
   editable,
 }: {
   items: TodoItem[];
+  /** Active goals a to-do can be linked to. */
+  goals?: GoalOption[];
   today: string;
   /** False in demo mode: nothing can be saved. */
   editable: boolean;
@@ -199,6 +219,7 @@ export function TodoBoard({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
+  const goalTitle = useMemo(() => new Map(goals.map((g) => [g.id, g.title])), [goals]);
   const categories = useMemo(() => distinctCategories(items), [items]);
   const people = useMemo(() => distinctPeople(items), [items]);
   const places = useMemo(() => distinctPlaces(items), [items]);
@@ -284,7 +305,7 @@ export function TodoBoard({
       {showForm && editable ? (
         <section className="rounded-3xl border border-white/10 bg-white/[0.05] p-5 backdrop-blur-md">
           <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/55">{t("addItem")}</h2>
-          <TodoForm categories={categories} people={people} busy={busy} onSubmit={create} onCancel={() => setShowForm(false)} />
+          <TodoForm goals={goals} categories={categories} people={people} busy={busy} onSubmit={create} onCancel={() => setShowForm(false)} />
         </section>
       ) : null}
 
@@ -423,6 +444,7 @@ export function TodoBoard({
                 <li key={item.id} className="rounded-3xl border border-white/20 bg-white/[0.08] p-5 backdrop-blur-md">
                   <TodoForm
                     initial={item}
+                    goals={goals}
                     categories={categories}
                     people={people}
                     busy={busy}
@@ -481,6 +503,7 @@ export function TodoBoard({
                     {item.place && item.title ? <span>📍 {item.place}</span> : null}
                     {item.people.length ? <span>👥 {item.people.join(", ")}</span> : null}
                     {item.category ? <span>🏷 {item.category}</span> : null}
+                    {item.goalId && goalTitle.get(item.goalId) ? <span>🎯 {goalTitle.get(item.goalId)}</span> : null}
                     {done && item.completedAt ? (
                       <span>
                         ✓ {t("doneOn", { date: formatDate(item.completedAt.slice(0, 10), locale, "long") })}

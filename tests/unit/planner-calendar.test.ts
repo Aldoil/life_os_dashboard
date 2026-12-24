@@ -19,6 +19,7 @@ const todo = (id: string, extra: Partial<TodoItem> = {}): TodoItem => ({
   dueDate: null,
   dueTime: null,
   priority: "normal",
+  goalId: null,
   status: "todo",
   completedAt: null,
   createdAt: "2026-12-01T10:00:00Z",

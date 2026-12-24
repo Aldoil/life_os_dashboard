@@ -23,6 +23,8 @@ export type TodoItem = {
   /** Optional time of day (HH:MM); only meaningful together with a date. */
   dueTime: string | null;
   priority: TodoPriority;
+  /** Optional link to a planner goal. */
+  goalId: string | null;
   status: TodoStatus;
   completedAt: string | null;
   createdAt: string;

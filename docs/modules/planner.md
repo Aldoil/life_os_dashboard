@@ -33,4 +33,4 @@ Local list only; no external calendars. Table `todo_items` (owner RLS + restrict
 
 
 ## Status (2026-12-24)
-Today view, read-only Sport entries (activities, races) in the calendar, to-do priority and `in_progress` status are implemented. Not yet: planned workouts (G4), goals, external calendars.
+Today view, read-only Sport entries (activities, races) in the calendar, to-do priority and `in_progress` status are implemented. Goals (period, hierarchy, checkbox/numeric, metric links except finance) are implemented. Not yet: planned workouts (G4), finance-linked goals, weekly review, external calendars.

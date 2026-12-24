@@ -6,6 +6,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { GlassCard } from "@/components/ui/glass";
 import { formatDate } from "@/features/sport/format";
 import type { CalendarEvent } from "../calendar";
+import { GoalProgressBar, usePeriodLabel, useProgressText } from "@/features/goals/components/GoalsBoard";
+import type { Goal, GoalProgress } from "@/features/goals/types";
 import { agendaFor, daysUntil, dueTodayOrOverdue, topPriorities } from "../today";
 import { isOverdue, todoLabel } from "../todos";
 import type { TodoItem } from "../types";
@@ -19,6 +21,10 @@ export function TodayView({
   todos,
   events,
   sport,
+  goals,
+  goalProgress,
+  goalsAvailable,
+  goalsHref,
   sportAvailable,
   today,
   editable,
@@ -29,6 +35,12 @@ export function TodayView({
   todos: TodoItem[];
   events: CalendarEvent[];
   sport: TodaySportSummary;
+  /** Active goals whose period includes today. */
+  goals: Goal[];
+  goalProgress: Record<string, GoalProgress>;
+  /** False when the goals read failed. */
+  goalsAvailable: boolean;
+  goalsHref: string;
   /** False when the sport read failed (shown instead of pretending there is nothing). */
   sportAvailable: boolean;
   today: string;
@@ -39,6 +51,9 @@ export function TodayView({
 }) {
   const t = useTranslations("planner.today");
   const tp = useTranslations("planner");
+  const tg = useTranslations("planner.goals");
+  const progressText = useProgressText();
+  const periodLabel = usePeriodLabel();
   const locale = useLocale();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -176,6 +191,36 @@ export function TodayView({
           {tasks.length === 0 ? empty(t("tasksEmpty")) : <ul>{tasks.map(taskRow)}</ul>}
           <a href={todoHref} className="mt-3 inline-block text-xs text-foreground/70 underline underline-offset-4 hover:text-foreground">
             {t("openTodo")}
+          </a>
+        </GlassCard>
+
+        <GlassCard title={t("goals")} badge={goalsAvailable ? String(goals.length) : null} footer={`${footer} · ${t("goalsRule")}`}>
+          {!goalsAvailable ? (
+            empty(t("goalsUnavailable"))
+          ) : goals.length === 0 ? (
+            empty(t("goalsEmpty"))
+          ) : (
+            <ul className="flex flex-col gap-3">
+              {goals.map((g) => {
+                const p = goalProgress[g.id] ?? { actual: null, ratio: null, reason: null };
+                return (
+                  <li key={g.id} className="text-sm">
+                    <p>
+                      🎯 {g.title} <span className="text-[11px] text-foreground/50">· {tg(`period.${g.period}`)} {periodLabel(g)}</span>
+                    </p>
+                    {g.target != null ? (
+                      <div className="mt-1 flex flex-col gap-1">
+                        <GoalProgressBar ratio={p.ratio} />
+                        <p className="text-xs tabular-nums text-foreground/65">{progressText(g, p)}</p>
+                      </div>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <a href={goalsHref} className="mt-3 inline-block text-xs text-foreground/70 underline underline-offset-4 hover:text-foreground">
+            {t("openGoals")}
           </a>
         </GlassCard>
 

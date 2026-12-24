@@ -33,6 +33,7 @@ export async function PATCH(request: NextRequest, context: Context) {
   if (patch.dueDate !== undefined) update.due_date = patch.dueDate;
   if (patch.dueTime !== undefined) update.due_time = patch.dueTime;
   if (patch.priority !== undefined) update.priority = patch.priority;
+  if (patch.goalId !== undefined) update.goal_id = patch.goalId;
   // A time never outlives its date.
   if (patch.dueDate === null) update.due_time = null;
   if (patch.status !== undefined) {

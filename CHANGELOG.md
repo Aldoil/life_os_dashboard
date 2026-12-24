@@ -3,6 +3,16 @@
 All notable decisions and deliverables per gate are recorded here, newest first. See
 `docs/08_ROADMAP.md` for gate scope and `docs/IMPLEMENTATION_STATUS.md` for current status/blockers.
 
+## [Planner] 2026-12-24 — Goals
+- New tab `/planner/goals`: goals per day / week (Monday) / month / quarter / year, parent hierarchy (cycles rejected by a DB trigger and in the UI),
+  checkbox goals (status done) and numeric goals with manual progress or an allowlisted metric: `sport.running.distance_m`, `sport.training.duration_sec`,
+  `planner.tasks.completed`. `finance.selected_savings_balance_pln` is NOT offered (no finance module yet).
+- Progress is computed on read, never stored; unknown is not zero (Sport read failure / no Sport data / unset manual value show a reason); the displayed
+  number is uncapped, the bar caps at 100%. Targets are stored in base units (m, s, count) and converted in the UI.
+- To-dos can link to a goal (`todo_items.goal_id`, set null on goal delete); Today shows active goals of the current period.
+- API: `POST /api/v1/planner/goals`, `PATCH|DELETE /api/v1/planner/goals/:id` (owner check, zod, RLS + AAL2). Migration `20261224190000_add_planner_goals.sql`.
+- Not built: goal progress from finance, weekly review, reminders.
+
 ## [Planner] 2026-12-24 — Today view, Sport in the calendar, to-do priority + "in progress"
 - Today view (`/planner`, first tab): agenda (all-day + timed, from to-dos and Sport), Top 3 priorities (rule: priority, then in progress, then deadline),
   open items due today/overdue with inline done / start / pause, and Sport summary (next race, last workout). The to-do list moved to `/planner/todo`.

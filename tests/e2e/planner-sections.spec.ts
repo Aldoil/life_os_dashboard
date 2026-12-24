@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("planner has Today / To do / Calendar / Places tabs and keeps demo mode", async ({ page }) => {
+test("planner has Today / To do / Goals / Calendar / Places tabs and keeps demo mode", async ({ page }) => {
   await page.goto("/pl/planner?demo=1");
   await page.waitForLoadState("networkidle");
   const nav = page.getByRole("navigation", { name: "Sekcje planera" });
@@ -106,4 +106,34 @@ test("calendar shows Sport workouts and races as read-only entries with a detail
   await filter.getByRole("button", { name: /^Treningi/ }).click();
   await expect(filter.getByRole("button", { name: /^Treningi/ })).toHaveAttribute("aria-pressed", "false");
   await expect(week.locator('a[href*="view=activities"]')).toHaveCount(0);
+});
+
+test("goals: hierarchy, computed progress with source, checkbox and manual goals; demo is read-only", async ({ page }) => {
+  await page.goto("/pl/planner/goals?demo=1");
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByText("TRYB DEMO")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Dodaj cel/ })).toHaveCount(0);
+
+  await expect(page.getByText("Demo: forma na półmaraton")).toBeVisible();
+  await expect(page.getByText(/Podcele osiągnięte: \d z 2/)).toBeVisible();
+  // Linked metrics are computed from demo Sport data and show their source.
+  await expect(page.getByTestId("goal-progress-demo-goal-run")).toContainText(/\/ 80 km \(\d+%\)/);
+  await expect(page.getByText("źródło: Sport (Garmin)").first()).toBeVisible();
+  await expect(page.getByTestId("goal-progress-demo-goal-tasks")).toContainText(/\/ 5 \(\d+%\)/);
+  await expect(page.getByText("źródło: zadania z Planera")).toBeVisible();
+  // Manual numeric goal keeps its owner-entered value.
+  await expect(page.getByTestId("goal-progress-demo-goal-books")).toContainText("1 / 2 książki (50%)");
+  // Checkbox goal is disabled in demo.
+  await expect(page.getByRole("checkbox", { name: /Demo: umówić przegląd auta/ })).toBeDisabled();
+
+  await page.getByLabel("Okres", { exact: true }).selectOption("year");
+  await expect(page.getByText("Demo: 80 km biegania w miesiącu")).toHaveCount(0);
+});
+
+test("today shows goals of the current period with progress", async ({ page }) => {
+  await page.goto("/pl/planner?demo=1");
+  await page.waitForLoadState("networkidle");
+  const card = page.locator("section").filter({ has: page.getByRole("heading", { name: "Cele" }) });
+  await expect(card.getByText("Demo: 80 km biegania w miesiącu")).toBeVisible();
+  await expect(card.getByText(/\/ 80 km/)).toBeVisible();
 });

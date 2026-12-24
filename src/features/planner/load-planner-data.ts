@@ -1,5 +1,8 @@
 import "server-only";
 
+import { buildDemoGoals } from "@/features/goals/demo-data";
+import { readGoals } from "@/features/goals/read-goals";
+import type { Goal } from "@/features/goals/types";
 import { isLocalPreviewMode } from "@/lib/auth/local-preview";
 import { addDays } from "@/features/sport/calculations";
 import { buildDemoSportDataset } from "@/features/sport/demo-data";
@@ -21,6 +24,8 @@ export type PlannerData =
   | {
       state: "ok";
       todos: TodoItem[];
+      /** null when the goals read failed (never shown as "no goals"). */
+      goals: Goal[] | null;
       events: CalendarEvent[];
       /** null when the Sport read failed — callers must say so, not show "nothing planned". */
       sport: { activities: Activity[]; races: Race[] } | null;
@@ -38,9 +43,11 @@ export async function loadPlannerData(options: { demo: boolean; locale: string; 
   const sportBase = `/${locale}/sport`;
 
   let todos: TodoItem[];
+  let goals: Goal[] | null;
   let sport: { activities: Activity[]; races: Race[] } | null;
   if (demo) {
     todos = buildDemoTodos(today);
+    goals = buildDemoGoals(today);
     const dataset = buildDemoSportDataset(today);
     sport = {
       activities: dataset.activities.filter((a) => a.localDate >= from && a.localDate <= to),
@@ -51,12 +58,15 @@ export async function loadPlannerData(options: { demo: boolean; locale: string; 
     const live = await readTodos();
     if (live === null) return { state: "unavailable", preview: false };
     todos = live;
-    sport = await readSportItems(from, to);
+    goals = await readGoals();
+    // Goals may reach back further than the calendar window (e.g. a yearly goal).
+    const earliest = (goals ?? []).reduce((min, g) => (g.periodStart < min ? g.periodStart : min), from);
+    sport = await readSportItems(earliest, to);
   }
 
   const events = [
     ...todoEvents(todos),
     ...(sport ? [...activityEvents(sport.activities, sportBase, demo), ...raceEvents(sport.races, sportBase, demo)] : []),
   ];
-  return { state: "ok", todos, events, sport };
+  return { state: "ok", todos, goals, events, sport };
 }

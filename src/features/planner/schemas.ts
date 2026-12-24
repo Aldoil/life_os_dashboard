@@ -40,6 +40,7 @@ export const todoInputSchema = z
     dueDate: isoDate.nullish().transform((value) => value ?? null),
     dueTime: isoTime.nullish().transform((value) => value ?? null),
     priority: z.enum(TODO_PRIORITIES).default("normal"),
+    goalId: z.string().uuid().nullish().transform((value) => value ?? null),
   })
   .refine((v) => v.title || v.description || v.place, {
     message: "title, description or place required",
@@ -61,6 +62,7 @@ export const todoPatchSchema = z
     dueDate: isoDate.nullable().optional(),
     dueTime: isoTime.nullable().optional(),
     priority: z.enum(TODO_PRIORITIES).optional(),
+    goalId: z.string().uuid().nullable().optional(),
     status: z.enum(TODO_STATUSES).optional(),
   })
   .refine((v) => Object.values(v).some((value) => value !== undefined), {

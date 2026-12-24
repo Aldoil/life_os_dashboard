@@ -13,6 +13,7 @@ export function buildDemoTodos(today: string): TodoItem[] {
     dueDate: null,
     dueTime: null,
     priority: "normal",
+    goalId: null,
     status: "todo",
     completedAt: null,
     createdAt: `2026-12-${String(10 + n).padStart(2, "0")}T10:00:00Z`,

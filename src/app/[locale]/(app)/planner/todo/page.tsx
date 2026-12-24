@@ -1,6 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { PageHero } from "@/components/ui/glass";
 import { buildDemoTodos } from "@/features/planner/demo-data";
+import { readGoals } from "@/features/goals/read-goals";
+import { buildDemoGoals } from "@/features/goals/demo-data";
 import { readTodos } from "@/features/planner/read-todos";
 import { TodoBoard } from "@/features/planner/components/TodoBoard";
 import { localToday } from "@/features/sport/get-sport-data";
@@ -26,6 +28,8 @@ export default async function PlannerTodoPage({
   // Local preview has no owner session, so RLS-protected data is unavailable.
   const live = !demo && !isLocalPreviewMode() ? await readTodos() : null;
   const unavailable = !demo && live === null;
+  const allGoals = demo ? buildDemoGoals(today) : live ? ((await readGoals()) ?? []) : [];
+  const goals = allGoals.filter((g) => g.status === "active").map((g) => ({ id: g.id, title: g.title }));
 
   const items = demo ? buildDemoTodos(today) : (live ?? []);
   const open = items.filter((i) => i.status !== "done").length;
@@ -54,7 +58,7 @@ export default async function PlannerTodoPage({
           </a>
         </div>
       ) : (
-        <TodoBoard items={items} today={today} editable={!demo} />
+        <TodoBoard items={items} goals={goals} today={today} editable={!demo} />
       )}
     </div>
   );
