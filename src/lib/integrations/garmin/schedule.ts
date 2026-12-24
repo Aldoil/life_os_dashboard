@@ -1,6 +1,6 @@
 import { addDays } from "@/features/sport/calculations";
 import { toZoned } from "@/lib/dates";
-import type { SyncSource } from "./sync";
+import { ALL_SYNC_SOURCES, type SyncSource } from "./sync";
 
 /**
  * Tiered refresh plan for the scheduled (cron) Garmin sync, evaluated in
@@ -58,6 +58,32 @@ export const FAILURE_BACKOFF_MINUTES = {
 
 /** Hard cap of upstream requests for one scheduled run (token + data calls). */
 export const SCHEDULED_MAX_REQUESTS = 20;
+
+/** Longest manual backfill (Body Battery accepts a 29-day span; chunks are 28 days). */
+export const MAX_BACKFILL_DAYS = 28;
+
+/**
+ * Optional manual backfill request body: `{ backfillDays, sources? }`. Returns a plan that
+ * re-reads the last N days for the chosen sources (default: sleep + bodyBattery), or null when
+ * the body is not a valid backfill (the caller then uses the normal scheduled plan).
+ */
+export function parseBackfill(raw: unknown, today: string): SyncPlan | null {
+  if (!raw || typeof raw !== "object") return null;
+  const { backfillDays, sources } = raw as { backfillDays?: unknown; sources?: unknown };
+  if (typeof backfillDays !== "number" || !Number.isInteger(backfillDays)) return null;
+  if (backfillDays < 1 || backfillDays > MAX_BACKFILL_DAYS) return null;
+  let chosen: SyncSource[] = ["sleep", "bodyBattery"];
+  if (sources !== undefined) {
+    if (
+      !Array.isArray(sources) ||
+      sources.length === 0 ||
+      !sources.every((s): s is SyncSource => ALL_SYNC_SOURCES.includes(s as SyncSource))
+    )
+      return null;
+    chosen = [...new Set(sources)];
+  }
+  return { sources: chosen, from: addDays(today, -backfillDays), to: today };
+}
 
 export function backoffMinutes(errorCode: string | null | undefined): number {
   if (errorCode === "rate_limited") return FAILURE_BACKOFF_MINUTES.rate_limited;

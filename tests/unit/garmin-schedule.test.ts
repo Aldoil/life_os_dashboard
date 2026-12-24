@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { GarminClient } from "@/lib/integrations/garmin/client";
 import {
   backoffMinutes,
+  parseBackfill,
   planScheduledSync,
   shouldBackOff,
 } from "@/lib/integrations/garmin/schedule";
@@ -147,5 +148,25 @@ describe("request budget and source selection", () => {
     await expect(
       syncGarminWindow(db, "o", client, "2026-12-22", "2026-12-23"),
     ).rejects.toMatchObject({ code: "rate_limited" });
+  });
+});
+
+describe("parseBackfill", () => {
+  it("builds a window for valid requests with sleep + bodyBattery by default", () => {
+    expect(parseBackfill({ backfillDays: 28 }, "2026-12-24")).toEqual({
+      sources: ["sleep", "bodyBattery"],
+      from: "2026-11-26",
+      to: "2026-12-24",
+    });
+    expect(parseBackfill({ backfillDays: 7, sources: ["hrv", "hrv"] }, "2026-12-24")).toEqual({
+      sources: ["hrv"],
+      from: "2026-12-17",
+      to: "2026-12-24",
+    });
+  });
+
+  it("rejects anything else so the normal scheduled plan is used", () => {
+    for (const bad of [null, "x", {}, { backfillDays: 0 }, { backfillDays: 29 }, { backfillDays: 1.5 }, { backfillDays: "7" }, { backfillDays: 7, sources: [] }, { backfillDays: 7, sources: ["nope"] }, { backfillDays: 7, sources: "sleep" }])
+      expect(parseBackfill(bad, "2026-12-24")).toBeNull();
   });
 });

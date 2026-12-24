@@ -224,6 +224,8 @@
     "bodyBattery": "Body Battery",
     "observedAt": "observed at {time}",
     "bodyBatteryTrend": "Body Battery trend, 28 days",
+    "bbNoSamples": "No Body Battery samples are stored yet. Run the Garmin sync (sync panel on this page) — sleep times and samples are fetched after the update.",
+    "bbNoMatch": "No measurements near waking up or going to bed in these 28 days.",
     "bodyBatteryNote": "Garmin provides only a few samples per day, so the sample nearest to waking/bedtime (within ±3 h) is used; none in that window means no value.",
     "sleep7": "Sleep, 7 nights",
     "hoursUnit": "hours",

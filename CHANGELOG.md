@@ -3,6 +3,14 @@
 All notable decisions and deliverables per gate are recorded here, newest first. See
 `docs/08_ROADMAP.md` for gate scope and `docs/IMPLEMENTATION_STATUS.md` for current status/blockers.
 
+## [G3 fix] 2026-12-24 — Body Battery chart was empty
+- Cause: the sleep window and Body Battery samples are only fetched by sync after migration 20261223210000, and the scheduled sync re-reads just
+  yesterday + today, so history stayed empty (no code defect in the chart: with the real data 11 start / 6 end points are found).
+- `POST /api/internal/sync` accepts an optional `{ "backfillDays": 1..28, "sources": [...] }` (same bearer secret) for a manual backfill
+  (default sleep + bodyBattery; ignores quiet hours; never widens confirmed coverage). The owner's local DB was backfilled with it (28 days).
+- The card now explains an empty state ("no stored samples, run the sync" / "no measurements near waking or bedtime") instead of blank axes.
+- Limitation: Garmin returned a sleep window for only 11 of the last 29 days, so other days have no after-sleep / before-sleep value (shown as missing).
+
 ## [G3] 2026-12-23 — Body Battery day edges + activities calendar
 - Recovery: Body Battery card shows the first and last sample of each day (white/orange dots, 28 days, hover with
   sample times and charged/drained). Source: `GET /wellness-service/wellness/bodyBattery/reports/daily` (official spec;

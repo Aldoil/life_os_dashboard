@@ -860,6 +860,11 @@ export async function RecoveryView({ data, today, locale }: SportViewProps) {
                 : ""}
             </p>
           </div>
+          {series28.every((d) => batteryEdges.get(d.date)?.start == null && batteryEdges.get(d.date)?.end == null) ? (
+            <p role="status" className="rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-6 text-sm text-foreground/65">
+              {data.health.some((d) => d.bodyBatterySamples?.length) ? t("bbNoMatch") : t("bbNoSamples")}
+            </p>
+          ) : (
           <BodyBatteryDays
             items={series28.map((d) => {
               const edges = batteryEdges.get(d.date);
@@ -887,6 +892,7 @@ export async function RecoveryView({ data, today, locale }: SportViewProps) {
             missingLabel={t("noMeasurement")}
             height={140}
           />
+          )}
         </GlassCard>
       </div>
     </>

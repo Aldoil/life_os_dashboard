@@ -224,6 +224,8 @@
     "bodyBattery": "Body Battery",
     "observedAt": "obserwacja o {time}",
     "bodyBatteryTrend": "Trend Body Battery, 28 dni",
+    "bbNoSamples": "Brak zapisanych próbek Body Battery. Uruchom synchronizację Garmin (panel synchronizacji na tej stronie) — po aktualizacji pobierane są także godziny snu i próbki.",
+    "bbNoMatch": "W tych 28 dniach nie ma pomiarów w oknie po przebudzeniu ani przed snem.",
     "bodyBatteryNote": "Garmin podaje tylko kilka pomiarów na dobę, więc biorę najbliższy pobudce/zaśnięciu (do ±3 h); bez pomiaru w tym oknie brak wartości.",
     "sleep7": "Sen, 7 nocy",
     "hoursUnit": "godziny",
