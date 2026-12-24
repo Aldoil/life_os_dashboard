@@ -1,10 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-test("planner has To do / Calendar / Places tabs and keeps demo mode", async ({ page }) => {
+test("planner has Today / To do / Calendar / Places tabs and keeps demo mode", async ({ page }) => {
   await page.goto("/pl/planner?demo=1");
   await page.waitForLoadState("networkidle");
   const nav = page.getByRole("navigation", { name: "Sekcje planera" });
-  await expect(nav.getByRole("link", { name: /Do zrobienia/ })).toHaveAttribute("aria-current", "page");
+  await expect(nav.getByRole("link", { name: /Dziś/ })).toHaveAttribute("aria-current", "page");
+  await nav.getByRole("link", { name: /Do zrobienia/ }).click();
+  await expect(page).toHaveURL(/\/pl\/planner\/todo\?demo=1/);
   await nav.getByRole("link", { name: /Kalendarz/ }).click();
   await expect(page).toHaveURL(/\/pl\/planner\/calendar\?demo=1/);
   await expect(page.getByText("TRYB DEMO")).toBeVisible();
@@ -67,4 +69,41 @@ test("places and calendar work in English", async ({ page }) => {
   await expect(page.getByRole("button", { name: /Restaurants/ })).toBeVisible();
   await page.goto("/en/planner/calendar?demo=1");
   await expect(page.getByRole("button", { name: "Month" })).toBeVisible();
+});
+
+test("today view: agenda, top priorities, due tasks and sport summary; demo is read-only", async ({ page }) => {
+  await page.goto("/pl/planner?demo=1");
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByText("TRYB DEMO")).toBeVisible();
+  const agenda = page.locator("section").filter({ has: page.getByRole("heading", { name: "Agenda" }) });
+  await expect(agenda.getByText("Demo: spotkanie z klientem")).toBeVisible();
+  await expect(agenda.getByText("09:30–10:30")).toBeVisible();
+  await expect(agenda.getByText("Demo: zakupy na weekend")).toBeVisible();
+  const top = page.locator("section").filter({ has: page.getByRole("heading", { name: "Top 3 priorytety" }) });
+  await expect(top.getByRole("listitem")).toHaveCount(3);
+  await expect(top.getByRole("listitem").first()).toContainText("Wysoki");
+  const tasks = page.locator("section").filter({ has: page.getByRole("heading", { name: "Na dziś i zaległe" }) });
+  await expect(tasks.getByText("po terminie").first()).toBeVisible();
+  await expect(tasks.getByText("Demo: bilety na koncert")).toHaveCount(0); // due later
+  await expect(tasks.getByRole("checkbox").first()).toBeDisabled(); // demo is read-only
+  await expect(page.getByText("Demo Half Marathon")).toBeVisible();
+  await expect(page.getByText("zaplanowane treningi pojawią się po etapie G4")).toBeVisible();
+});
+
+test("calendar shows Sport workouts and races as read-only entries with a details link and a source filter", async ({ page }) => {
+  await page.goto("/pl/planner/calendar?demo=1");
+  await page.waitForLoadState("networkidle");
+  const filter = page.getByRole("group", { name: "Źródła wpisów" });
+  await expect(filter.getByRole("button", { name: /^Treningi/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(filter.getByRole("button", { name: /^Zawody/ })).toBeVisible();
+
+  await page.getByRole("button", { name: "Poprzedni" }).click();
+  const week = page.getByRole("region", { name: "Siatka tygodnia" });
+  const link = week.locator('a[href*="view=activities"][href*="activity="]').first();
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute("href", /demo=1/);
+
+  await filter.getByRole("button", { name: /^Treningi/ }).click();
+  await expect(filter.getByRole("button", { name: /^Treningi/ })).toHaveAttribute("aria-pressed", "false");
+  await expect(week.locator('a[href*="view=activities"]')).toHaveCount(0);
 });

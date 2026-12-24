@@ -6,7 +6,14 @@ import type { TodoItem } from "./types";
 export const DEFAULT_DURATION_MIN = 60;
 export const DAY_END_MIN = 24 * 60;
 
-/** A calendar entry. `source` is the extension point for read-only external calendars (G5). */
+export type CalendarSource = "todo" | "activity" | "race";
+export const CALENDAR_SOURCES: readonly CalendarSource[] = ["todo", "activity", "race"];
+
+/**
+ * A calendar entry. `source` is the extension point for further read-only
+ * sources (e.g. external calendars, planned workouts). Entries with an `href`
+ * are read-only and link to their detail view.
+ */
 export type CalendarEvent = {
   id: string;
   title: string;
@@ -16,7 +23,9 @@ export type CalendarEvent = {
   startTime: string | null;
   endTime: string | null;
   done: boolean;
-  source: "todo";
+  source: CalendarSource;
+  /** Detail link for read-only entries; null for editable to-dos. */
+  href: string | null;
 };
 
 export function timeToMinutes(time: string): number {
@@ -43,6 +52,7 @@ export function todoEvents(todos: readonly TodoItem[]): CalendarEvent[] {
         endTime: end,
         done: todo.status === "done",
         source: "todo" as const,
+        href: null,
       },
     ];
   });

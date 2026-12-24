@@ -4,18 +4,33 @@ import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { addDays, monthWeeks, shiftMonth } from "@/features/sport/calculations";
 import { formatDate, formatWeekday } from "@/features/sport/format";
-import { eventsOnDay, layoutDay, timeToMinutes, weekDates, type CalendarEvent } from "../calendar";
+import { CALENDAR_SOURCES, eventsOnDay, layoutDay, timeToMinutes, weekDates, type CalendarEvent, type CalendarSource } from "../calendar";
 
 const PILL = "rounded-full border border-white/10 px-3 py-1.5 text-xs transition-colors hover:bg-white/10";
 const HOUR_PX = 44;
 
 type View = "week" | "month";
 
-export function PlannerCalendar({ events, today }: { events: CalendarEvent[]; today: string }) {
+export function PlannerCalendar({ events: allEvents, today }: { events: CalendarEvent[]; today: string }) {
   const t = useTranslations("planner.calendar");
   const locale = useLocale();
   const [view, setView] = useState<View>("week");
   const [cursor, setCursor] = useState(today);
+  const [hidden, setHidden] = useState<ReadonlySet<CalendarSource>>(new Set());
+
+  const counts = useMemo(() => {
+    const result: Record<CalendarSource, number> = { todo: 0, activity: 0, race: 0 };
+    for (const e of allEvents) result[e.source] += 1;
+    return result;
+  }, [allEvents]);
+  const events = useMemo(() => allEvents.filter((e) => !hidden.has(e.source)), [allEvents, hidden]);
+  const toggleSource = (source: CalendarSource) =>
+    setHidden((prev) => {
+      const next = new Set(prev);
+      if (next.has(source)) next.delete(source);
+      else next.add(source);
+      return next;
+    });
 
   const month = cursor.slice(0, 7);
   const days = useMemo(() => weekDates(cursor), [cursor]);
@@ -38,8 +53,9 @@ export function PlannerCalendar({ events, today }: { events: CalendarEvent[]; to
       ? new Intl.DateTimeFormat(locale, { timeZone: "UTC", month: "long", year: "numeric" }).format(new Date(`${month}-01T00:00:00Z`))
       : `${formatDate(days[0]!, locale, "short")} – ${formatDate(days[6]!, locale, "long")}`;
 
-  const chipClass = (done: boolean) =>
-    `truncate rounded-md border border-white/15 bg-white/[0.12] px-1.5 py-0.5 text-[11px] ${done ? "line-through opacity-50" : ""}`;
+  /** Read-only entries (linked to details) use a dashed border so they are distinguishable from editable to-dos. */
+  const chipClass = (e: CalendarEvent) =>
+    `truncate rounded-md border px-1.5 py-0.5 text-[11px] ${e.href ? "border-dashed border-accent/60 bg-accent/10" : "border-white/15 bg-white/[0.12]"} ${e.done ? "line-through opacity-50" : ""}`;
 
   return (
     <div className="flex flex-col gap-4">
@@ -49,6 +65,19 @@ export function PlannerCalendar({ events, today }: { events: CalendarEvent[]; to
           <button type="button" onClick={() => setCursor(today)} className={PILL}>{t("today")}</button>
           <button type="button" aria-label={t("next")} onClick={() => step(1)} className={PILL}>›</button>
           <h2 className="ml-2 text-lg font-light capitalize" aria-live="polite">{title}</h2>
+        </div>
+        <div role="group" aria-label={t("sourceFilter")} className="flex flex-wrap items-center gap-2 text-xs">
+          {CALENDAR_SOURCES.map((source) => (
+            <button
+              key={source}
+              type="button"
+              aria-pressed={!hidden.has(source)}
+              onClick={() => toggleSource(source)}
+              className={`${PILL} ${hidden.has(source) ? "opacity-50" : "border-white/40 bg-white/15"}`}
+            >
+              {t(`source.${source}`)} <span className="tabular-nums opacity-60">{counts[source]}</span>
+            </button>
+          ))}
         </div>
         <div role="group" aria-label={t("viewLabel")} className="inline-flex rounded-full border border-white/10 bg-white/[0.04] p-1 text-sm">
           {(["week", "month"] as const).map((v) => (
@@ -84,7 +113,11 @@ export function PlannerCalendar({ events, today }: { events: CalendarEvent[]; to
                   {eventsOnDay(events, d)
                     .filter((e) => !e.startTime)
                     .map((e) => (
-                      <span key={e.id} title={e.title} className={chipClass(e.done)}>{e.title}</span>
+                      e.href ? (
+                        <a key={e.id} href={e.href} title={`${e.title} — ${t("openDetails")}`} className={`${chipClass(e)} hover:bg-accent/20`}>{e.title}</a>
+                      ) : (
+                        <span key={e.id} title={e.title} className={chipClass(e)}>{e.title}</span>
+                      )
                     ))}
                 </div>
               ))}
@@ -106,10 +139,18 @@ export function PlannerCalendar({ events, today }: { events: CalendarEvent[]; to
                     <div
                       key={event.id}
                       title={`${event.startTime}–${event.endTime} ${event.title}`}
-                      className={`absolute overflow-hidden rounded-lg border border-white/20 bg-white/[0.16] px-1.5 py-0.5 text-[11px] leading-tight ${event.done ? "line-through opacity-50" : ""}`}
+                      className={`absolute overflow-hidden rounded-lg border px-1.5 py-0.5 text-[11px] leading-tight ${event.href ? "border-dashed border-accent/60 bg-accent/15" : "border-white/20 bg-white/[0.16]"} ${event.done ? "line-through opacity-50" : ""}`}
                       style={{ top: `${topPct}%`, height: `${heightPct}%`, left: `${(lane / lanes) * 100}%`, width: `${100 / lanes}%` }}
                     >
-                      <span className="tabular-nums text-foreground/70">{event.startTime}</span> {event.title}
+                      {event.href ? (
+                        <a href={event.href} aria-label={`${event.title} — ${t("openDetails")}`} className="block h-full hover:underline">
+                          <span className="tabular-nums text-foreground/70">{event.startTime}</span> {event.title}
+                        </a>
+                      ) : (
+                        <>
+                          <span className="tabular-nums text-foreground/70">{event.startTime}</span> {event.title}
+                        </>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -143,7 +184,7 @@ export function PlannerCalendar({ events, today }: { events: CalendarEvent[]; to
                     >
                       <span className="tabular-nums text-foreground/70">{Number(d.slice(8))}</span>
                       {list.slice(0, 3).map((e) => (
-                        <span key={e.id} className={chipClass(e.done)}>
+                        <span key={e.id} className={chipClass(e)}>
                           {e.startTime ? `${e.startTime} ` : ""}
                           {e.title}
                         </span>

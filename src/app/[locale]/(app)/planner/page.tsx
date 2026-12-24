@@ -1,14 +1,13 @@
 import { getTranslations } from "next-intl/server";
 import { PageHero } from "@/components/ui/glass";
-import { buildDemoTodos } from "@/features/planner/demo-data";
-import { readTodos } from "@/features/planner/read-todos";
-import { TodoBoard } from "@/features/planner/components/TodoBoard";
+import { loadPlannerData } from "@/features/planner/load-planner-data";
+import { sportLink } from "@/features/planner/sport-events";
+import { TodayView, type TodaySportSummary } from "@/features/planner/components/TodayView";
 import { localToday } from "@/features/sport/get-sport-data";
-import { isLocalPreviewMode } from "@/lib/auth/local-preview";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-export default async function PlannerPage({
+export default async function PlannerTodayPage({
   params,
   searchParams,
 }: {
@@ -19,42 +18,58 @@ export default async function PlannerPage({
   const query = await searchParams;
   const demo = (Array.isArray(query.demo) ? query.demo[0] : query.demo) === "1";
   const t = await getTranslations("planner");
+  const tt = await getTranslations("planner.today");
   const tc = await getTranslations("common");
   const base = `/${locale}/planner`;
+  const demoQuery = demo ? "?demo=1" : "";
   const today = localToday();
 
-  // Local preview has no owner session, so RLS-protected data is unavailable.
-  const live = !demo && !isLocalPreviewMode() ? await readTodos() : null;
-  const unavailable = !demo && live === null;
+  const data = await loadPlannerData({ demo, locale, today });
 
-  const items = demo ? buildDemoTodos(today) : (live ?? []);
-  const open = items.filter((i) => i.status === "todo").length;
+  const sportBase = `/${locale}/sport`;
+  const summary: TodaySportSummary = { nextRace: null, lastActivity: null };
+  if (data.state === "ok" && data.sport) {
+    const race = data.sport.races.filter((r) => r.raceDate >= today).sort((a, b) => a.raceDate.localeCompare(b.raceDate))[0];
+    if (race) {
+      summary.nextRace = { title: race.title, date: race.raceDate, href: sportLink(sportBase, demo, { view: "races" }) };
+    }
+    const last = data.sport.activities.filter((a) => a.localDate <= today).sort((a, b) => b.startAt.localeCompare(a.startAt))[0];
+    if (last) {
+      summary.lastActivity = { title: last.title, date: last.localDate, href: sportLink(sportBase, demo, { view: "activities", activity: last.id }) };
+    }
+  }
 
   return (
     <div>
       {demo ? (
         <div role="status" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-warning/40 bg-warning/10 px-4 py-2.5 text-sm text-warning">
           <span>{t("demoBanner")}</span>
-          <a href={base} className="rounded-full border border-warning/50 px-3 py-1 text-xs hover:bg-warning/10">
-            {t("exitDemo")}
-          </a>
+          <a href={base} className="rounded-full border border-warning/50 px-3 py-1 text-xs hover:bg-warning/10">{t("exitDemo")}</a>
         </div>
       ) : null}
       <PageHero
-        eyebrow={t("eyebrow")}
-        headline={unavailable ? t("title") : t("headline", { count: open })}
-        accent={unavailable ? undefined : t("headlineAccent")}
-        sub={`${tc("source")}: ${demo ? t("sourceDemo") : t("sourceLocal")}`}
+        eyebrow={tt("eyebrow")}
+        headline={tt("headline")}
+        accent={tt("headlineAccent")}
+        sub={`${tc("source")}: ${demo ? t("sourceDemo") : tt("source")}`}
       />
-      {unavailable ? (
+      {data.state === "unavailable" ? (
         <div className="rounded-3xl border border-white/10 bg-white/[0.05] p-6 text-sm text-foreground/70">
-          <p>{isLocalPreviewMode() ? t("previewUnavailable") : t("loadError")}</p>
-          <a href={`${base}?demo=1`} className="mt-4 inline-block rounded-full bg-white/90 px-5 py-2 text-sm font-medium text-slate-900 hover:bg-white">
-            {t("openDemo")}
-          </a>
+          <p>{data.preview ? t("previewUnavailable") : t("loadError")}</p>
+          <a href={`${base}?demo=1`} className="mt-4 inline-block rounded-full bg-white/90 px-5 py-2 text-sm font-medium text-slate-900 hover:bg-white">{t("openDemo")}</a>
         </div>
       ) : (
-        <TodoBoard items={items} today={today} editable={!demo} />
+        <TodayView
+          todos={data.todos}
+          events={data.events}
+          sport={summary}
+          sportAvailable={data.sport !== null}
+          today={today}
+          editable={!demo}
+          todoHref={`${base}/todo${demoQuery}`}
+          calendarHref={`${base}/calendar${demoQuery}`}
+          sourceLabel={demo ? t("sourceDemo") : tt("source")}
+        />
       )}
     </div>
   );

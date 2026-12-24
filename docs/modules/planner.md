@@ -30,3 +30,7 @@ Local list only; no external calendars. Table `todo_items` (owner RLS + restrict
 - Separate from the G5 `tasks` table (priority/goal/reminders); merge or link when G5 is built.
 - API: `POST /api/v1/planner/todos`, `PATCH|DELETE /api/v1/planner/todos/:id` (owner guard, same-origin, zod validation).
 - Demo mode `?demo=1`: synthetic, read-only, labeled.
+
+
+## Status (2026-12-24)
+Today view, read-only Sport entries (activities, races) in the calendar, to-do priority and `in_progress` status are implemented. Not yet: planned workouts (G4), goals, external calendars.

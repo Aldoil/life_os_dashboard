@@ -1,6 +1,6 @@
 import { addDays, shiftMonth, weekStartOf } from "@/features/sport/calculations";
 import { distinctFolded, foldText } from "@/lib/text";
-import type { DatePreset, TodoFilters, TodoItem } from "./types";
+import { PRIORITY_RANK, type DatePreset, type TodoFilters, type TodoItem, type TodoSort } from "./types";
 
 const collator = new Intl.Collator("pl", { sensitivity: "base" });
 
@@ -25,28 +25,30 @@ export function todoLabel(item: Pick<TodoItem, "title" | "place" | "description"
 }
 
 export function isOverdue(item: Pick<TodoItem, "status" | "dueDate">, today: string): boolean {
-  return item.status === "todo" && item.dueDate != null && item.dueDate < today;
+  return item.status !== "done" && item.dueDate != null && item.dueDate < today;
 }
 
 /**
- * Open items first: dated ones by date (overdue naturally first), then undated
- * (newest first); done items last, most recently completed first.
+ * Open items first, done items last (most recently completed first).
+ * - "due": dated items by date, then time, then priority (high first); undated after, newest first.
+ * - "priority": by priority (high first), then dated before undated and by date/time.
  */
-export function sortTodos(items: TodoItem[]): TodoItem[] {
-  const rank = (item: TodoItem) => (item.status === "done" ? 2 : item.dueDate ? 0 : 1);
+export function sortTodos(items: TodoItem[], mode: TodoSort = "due"): TodoItem[] {
+  const group = (item: TodoItem) => (item.status === "done" ? 2 : item.dueDate ? 0 : 1);
+  const byPriority = (a: TodoItem, b: TodoItem) => PRIORITY_RANK[b.priority] - PRIORITY_RANK[a.priority];
+  const byDateTime = (a: TodoItem, b: TodoItem) =>
+    (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999") || (a.dueTime ?? "").localeCompare(b.dueTime ?? "");
   return [...items].sort((a, b) => {
-    const byRank = rank(a) - rank(b);
-    if (byRank !== 0) return byRank;
-    if (rank(a) === 0) {
-      const byDate = a.dueDate!.localeCompare(b.dueDate!);
-      if (byDate !== 0) return byDate;
-      const byTime = (a.dueTime ?? "").localeCompare(b.dueTime ?? "");
-      if (byTime !== 0) return byTime;
+    const ga = group(a);
+    const gb = group(b);
+    if (ga === 2 && gb === 2) return (b.completedAt ?? "").localeCompare(a.completedAt ?? "");
+    if (ga === 2 || gb === 2) return ga - gb;
+    if (mode === "priority") {
+      return byPriority(a, b) || ga - gb || byDateTime(a, b) || b.createdAt.localeCompare(a.createdAt);
     }
-    if (rank(a) === 2) {
-      return (b.completedAt ?? "").localeCompare(a.completedAt ?? "");
-    }
-    return b.createdAt.localeCompare(a.createdAt);
+    if (ga !== gb) return ga - gb;
+    if (ga === 0) return byDateTime(a, b) || byPriority(a, b);
+    return byPriority(a, b) || b.createdAt.localeCompare(a.createdAt);
   });
 }
 
@@ -55,8 +57,10 @@ export function filterTodos(items: TodoItem[], filters: TodoFilters): TodoItem[]
   const category = filters.category ? foldText(filters.category) : null;
   const place = filters.place ? foldText(filters.place) : null;
   return items.filter((item) => {
-    if (filters.status === "open" && item.status !== "todo") return false;
+    if (filters.status === "open" && item.status === "done") return false;
+    if (filters.status === "in_progress" && item.status !== "in_progress") return false;
     if (filters.status === "done" && item.status !== "done") return false;
+    if (filters.priority && item.priority !== filters.priority) return false;
     if (category && (item.category ? foldText(item.category) : null) !== category) return false;
     if (filters.from || filters.to) {
       if (!item.dueDate) return false;
@@ -83,7 +87,8 @@ export const distinctPeople = (items: TodoItem[]) => distinct(items.flatMap((i) 
 
 export function countByStatus(items: TodoItem[]) {
   const done = items.filter((i) => i.status === "done").length;
-  return { open: items.length - done, done, all: items.length };
+  const inProgress = items.filter((i) => i.status === "in_progress").length;
+  return { open: items.length - done, inProgress, done, all: items.length };
 }
 
 /** Inclusive range for a quick date filter; weeks run Monday to Sunday, months are calendar months. */

@@ -662,13 +662,68 @@
       "allDay": "cały dzień",
       "externalTitle": "Kalendarze zewnętrzne",
       "externalBody": "Google, iCloud i inne kalendarze nie są jeszcze podłączone. Połączenie (tylko do odczytu, bez zapisu do Twoich kalendarzy) pojawi się w osobnym etapie, po skonfigurowaniu dostępu. Tymczasem w kalendarzu widać zadania z datą; zadania z godziną trafiają do odpowiedniego okienka, bez godziny – do „cały dzień”.",
-      "footer": "Źródło: lista „Do zrobienia” · świeżość: na bieżąco z bazy. Bez daty zadanie nie pojawia się w kalendarzu."
+      "footer": "Źródła: lista „Do zrobienia” (edytowalna) oraz Sport: wykonane treningi i zawody (tylko odczyt, kreskowana ramka, link do szczegółów). Zaplanowane treningi pojawią się po etapie G4 (plan treningowy). Świeżość: na bieżąco z bazy.",
+      "sourceAll": "zadania (lokalnie) oraz treningi i zawody ze Sportu (tylko odczyt)",
+      "sourceFilter": "Źródła wpisów",
+      "openDetails": "otwórz szczegóły",
+      "source": {
+        "todo": "Zadania",
+        "activity": "Treningi",
+        "race": "Zawody"
+      },
+      "sportUnavailable": "Nie udało się wczytać danych Sportu — w kalendarzu widać tylko zadania."
     },
     "tabs": {
       "label": "Sekcje planera",
       "todo": "Do zrobienia",
       "calendar": "Kalendarz",
-      "places": "Miejsca"
+      "places": "Miejsca",
+      "today": "Dziś"
+    },
+    "fieldPriority": "Priorytet",
+    "priority": {
+      "low": "Niski",
+      "normal": "Normalny",
+      "high": "Wysoki"
+    },
+    "allPriorities": "Wszystkie priorytety",
+    "sortBy": "Sortowanie",
+    "sortDue": "Sortuj: termin",
+    "sortPriority": "Sortuj: priorytet",
+    "statusInProgress": "W trakcie",
+    "startProgress": "Zacznij",
+    "stopProgress": "Wstrzymaj",
+    "today": {
+      "eyebrow": "Planer · dziś",
+      "headline": "Twój",
+      "headlineAccent": "dzień.",
+      "source": {
+        "todo": "zadanie",
+        "activity": "trening",
+        "race": "zawody"
+      },
+      "freshness": "świeżość: na bieżąco z bazy",
+      "allDay": "cały dzień",
+      "agenda": "Agenda",
+      "agendaEmpty": "Nic w kalendarzu na dziś.",
+      "agendaSources": "wpisy z zadań i ze Sportu",
+      "openCalendar": "Otwórz kalendarz →",
+      "top": "Top 3 priorytety",
+      "topEmpty": "Brak otwartych zadań na dziś ani zaległych.",
+      "topRule": "reguła: priorytet, potem „w trakcie”, potem termin",
+      "tasks": "Na dziś i zaległe",
+      "tasksEmpty": "Nic do zrobienia na dziś. Zadania bez daty są na liście „Do zrobienia”.",
+      "tasksRule": "otwarte zadania z terminem do dziś",
+      "openTodo": "Cała lista zadań →",
+      "sport": "Sport",
+      "sportSource": "Źródło: Sport (Garmin, tylko odczyt)",
+      "sportNote": "zaplanowane treningi pojawią się po etapie G4",
+      "sportUnavailable": "Nie udało się wczytać danych Sportu.",
+      "nextRace": "Najbliższe zawody",
+      "noRace": "Brak zapisanych nadchodzących zawodów.",
+      "inDays": "{count, plural, =0 {dziś} =1 {jutro} other {za # dni}}",
+      "lastActivity": "Ostatni trening",
+      "noActivity": "Brak zapisanych treningów."
     }
   },
   "recipes": {

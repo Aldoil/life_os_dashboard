@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { isValidIsoDate } from "@/lib/dates";
 import { normalizePeople } from "./todos";
-import { TODO_STATUSES } from "./types";
+import { TODO_PRIORITIES, TODO_STATUSES } from "./types";
 
 const isoTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "invalid time");
 const isoDate = z.string().refine(isValidIsoDate, "invalid date");
@@ -39,6 +39,7 @@ export const todoInputSchema = z
     place: clean(160),
     dueDate: isoDate.nullish().transform((value) => value ?? null),
     dueTime: isoTime.nullish().transform((value) => value ?? null),
+    priority: z.enum(TODO_PRIORITIES).default("normal"),
   })
   .refine((v) => v.title || v.description || v.place, {
     message: "title, description or place required",
@@ -59,6 +60,7 @@ export const todoPatchSchema = z
     place: cleanPatch(160),
     dueDate: isoDate.nullable().optional(),
     dueTime: isoTime.nullable().optional(),
+    priority: z.enum(TODO_PRIORITIES).optional(),
     status: z.enum(TODO_STATUSES).optional(),
   })
   .refine((v) => Object.values(v).some((value) => value !== undefined), {

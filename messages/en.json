@@ -662,13 +662,68 @@
       "allDay": "all day",
       "externalTitle": "External calendars",
       "externalBody": "Google, iCloud and other calendars are not connected yet. Connecting them (read-only, never writing to your calendars) comes as a separate stage once access is configured. For now the calendar shows dated to-dos; items with a time land in the matching slot, items without one appear as all-day.",
-      "footer": "Source: the to-do list · freshness: live from the database. A to-do without a date does not appear in the calendar."
+      "footer": "Sources: the To-do list (editable) and Sport: completed workouts and races (read-only, dashed border, link to details). Planned workouts arrive with gate G4 (training plan). Freshness: live from the database.",
+      "sourceAll": "to-dos (local) plus Sport workouts and races (read-only)",
+      "sourceFilter": "Entry sources",
+      "openDetails": "open details",
+      "source": {
+        "todo": "To-dos",
+        "activity": "Workouts",
+        "race": "Races"
+      },
+      "sportUnavailable": "Could not load Sport data — the calendar shows to-dos only."
     },
     "tabs": {
       "label": "Planner sections",
       "todo": "To do",
       "calendar": "Calendar",
-      "places": "Places"
+      "places": "Places",
+      "today": "Today"
+    },
+    "fieldPriority": "Priority",
+    "priority": {
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High"
+    },
+    "allPriorities": "All priorities",
+    "sortBy": "Sorting",
+    "sortDue": "Sort: deadline",
+    "sortPriority": "Sort: priority",
+    "statusInProgress": "In progress",
+    "startProgress": "Start",
+    "stopProgress": "Pause",
+    "today": {
+      "eyebrow": "Planner · today",
+      "headline": "Your",
+      "headlineAccent": "day.",
+      "source": {
+        "todo": "to-do",
+        "activity": "workout",
+        "race": "race"
+      },
+      "freshness": "freshness: live from the database",
+      "allDay": "all day",
+      "agenda": "Agenda",
+      "agendaEmpty": "Nothing on the calendar today.",
+      "agendaSources": "entries from to-dos and Sport",
+      "openCalendar": "Open calendar →",
+      "top": "Top 3 priorities",
+      "topEmpty": "No open to-dos due today and nothing overdue.",
+      "topRule": "rule: priority, then in progress, then deadline",
+      "tasks": "Due today & overdue",
+      "tasksEmpty": "Nothing due today. Undated items are on the To-do list.",
+      "tasksRule": "open to-dos due today or earlier",
+      "openTodo": "Full to-do list →",
+      "sport": "Sport",
+      "sportSource": "Source: Sport (Garmin, read-only)",
+      "sportNote": "planned workouts arrive with gate G4",
+      "sportUnavailable": "Could not load Sport data.",
+      "nextRace": "Next race",
+      "noRace": "No upcoming races saved.",
+      "inDays": "{count, plural, =0 {today} =1 {tomorrow} other {in # days}}",
+      "lastActivity": "Last workout",
+      "noActivity": "No workouts recorded."
     }
   },
   "recipes": {

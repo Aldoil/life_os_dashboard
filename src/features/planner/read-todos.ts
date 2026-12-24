@@ -20,7 +20,8 @@ export function mapTodoRow(row: Row): TodoItem {
     place: str(row.place),
     dueDate: str(row.due_date),
     dueTime: str(row.due_time)?.slice(0, 5) ?? null,
-    status: row.status === "done" ? "done" : "todo",
+    priority: row.priority === "low" || row.priority === "high" ? row.priority : "normal",
+    status: row.status === "done" ? "done" : row.status === "in_progress" ? "in_progress" : "todo",
     completedAt: str(row.completed_at),
     createdAt: String(row.created_at),
   };

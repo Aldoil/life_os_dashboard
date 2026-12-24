@@ -12,7 +12,8 @@ function Tabs() {
   const demo = useSearchParams().get("demo") === "1" ? "?demo=1" : "";
   const base = `/${locale}/planner`;
   const tabs = [
-    { href: base, label: t("todo"), icon: "✅" },
+    { href: base, label: t("today"), icon: "☀️" },
+    { href: `${base}/todo`, label: t("todo"), icon: "✅" },
     { href: `${base}/calendar`, label: t("calendar"), icon: "🗓️" },
     { href: `${base}/places`, label: t("places"), icon: "📍" },
   ];

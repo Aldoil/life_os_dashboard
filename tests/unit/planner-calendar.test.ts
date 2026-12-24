@@ -18,6 +18,7 @@ const todo = (id: string, extra: Partial<TodoItem> = {}): TodoItem => ({
   place: null,
   dueDate: null,
   dueTime: null,
+  priority: "normal",
   status: "todo",
   completedAt: null,
   createdAt: "2026-12-01T10:00:00Z",
@@ -82,7 +83,7 @@ describe("calendar projection", () => {
   });
 
   it("lays out events in the grid and splits overlaps into lanes", () => {
-    const ev = (id: string, s: string, e: string): CalendarEvent => ({ id, title: id, date: "2026-12-24", startTime: s, endTime: e, done: false, source: "todo" });
+    const ev = (id: string, s: string, e: string): CalendarEvent => ({ id, title: id, date: "2026-12-24", startTime: s, endTime: e, done: false, source: "todo", href: null });
     const [a, b, c] = layoutDay([ev("a", "08:00", "09:00"), ev("b", "08:30", "09:30"), ev("c", "10:00", "11:00")], 6, 24);
     expect(a).toMatchObject({ lane: 0, lanes: 2 });
     expect(a!.topPct).toBeCloseTo(((2 * 60) / (18 * 60)) * 100);

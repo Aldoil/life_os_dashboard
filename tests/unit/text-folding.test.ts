@@ -64,7 +64,7 @@ describe("places ignore diacritics and case", () => {
 });
 
 const todo = (id: string, extra: Partial<TodoItem>): TodoItem => ({
-  id, title: id, description: null, people: [], category: null, place: null, dueDate: null, dueTime: null,
+  id, title: id, description: null, people: [], category: null, place: null, dueDate: null, dueTime: null, priority: "normal",
   status: "todo", completedAt: null, createdAt: "2026-12-01T00:00:00Z", ...extra,
 });
 const TF: TodoFilters = { status: "all", category: null, person: null, place: null, from: null, to: null };

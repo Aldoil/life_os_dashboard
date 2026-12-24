@@ -3,6 +3,15 @@
 All notable decisions and deliverables per gate are recorded here, newest first. See
 `docs/08_ROADMAP.md` for gate scope and `docs/IMPLEMENTATION_STATUS.md` for current status/blockers.
 
+## [Planner] 2026-12-24 — Today view, Sport in the calendar, to-do priority + "in progress"
+- Today view (`/planner`, first tab): agenda (all-day + timed, from to-dos and Sport), Top 3 priorities (rule: priority, then in progress, then deadline),
+  open items due today/overdue with inline done / start / pause, and Sport summary (next race, last workout). The to-do list moved to `/planner/todo`.
+  Spec items not built: local goals (no goals module yet). Planned workouts do not exist yet (G4 Training Plan) - the UI says so.
+- Calendar: recorded Sport activities (timed, local time) and races (all-day) as read-only entries (dashed border, link to Sport details), source filter
+  chips (to-dos / workouts / races); `CalendarEvent.source` + `href` remain the extension point for external calendars.
+- To-dos: priority (low / normal / high), status `in_progress`, status tab "W trakcie", priority filter, sort by deadline or priority.
+  Migration `20261224180000_add_todo_priority_and_in_progress.sql` (column + check constraints; `done <=> completed_at` unchanged).
+
 ## [G3 fix] 2026-12-24 — Body Battery chart was empty
 - Cause: the sleep window and Body Battery samples are only fetched by sync after migration 20261223210000, and the scheduled sync re-reads just
   yesterday + today, so history stayed empty (no code defect in the chart: with the real data 11 start / 6 end points are found).

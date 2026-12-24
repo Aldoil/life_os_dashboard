@@ -18,7 +18,15 @@ import {
   sortTodos,
   todoLabel,
 } from "../todos";
-import { DATE_PRESETS, type TodoFilters, type TodoItem, type TodoStatusFilter } from "../types";
+import {
+  DATE_PRESETS,
+  TODO_PRIORITIES,
+  type TodoFilters,
+  type TodoItem,
+  type TodoPriority,
+  type TodoSort,
+  type TodoStatusFilter,
+} from "../types";
 
 const INPUT =
   "w-full rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-sm outline-none focus:border-accent";
@@ -32,6 +40,7 @@ type Payload = {
   place: string;
   dueDate: string | null;
   dueTime: string | null;
+  priority: TodoPriority;
 };
 
 function TodoForm({
@@ -72,6 +81,7 @@ function TodoForm({
       place: text("place"),
       dueDate: text("dueDate") || null,
       dueTime: text("dueDate") ? text("dueTime") || null : null,
+      priority: (TODO_PRIORITIES as readonly string[]).includes(text("priority")) ? (text("priority") as TodoPriority) : "normal",
     });
   }
 
@@ -138,6 +148,14 @@ function TodoForm({
         <input name="dueTime" type="time" defaultValue={initial?.dueTime ?? ""} className={`${INPUT} mt-1`} />
         <span className="mt-1 block text-[11px] text-foreground/45">{t("timeHint")}</span>
       </label>
+      <label className="text-xs text-foreground/60">
+        {t("fieldPriority")}
+        <select name="priority" defaultValue={initial?.priority ?? "normal"} className={`${INPUT} mt-1`}>
+          {TODO_PRIORITIES.map((p) => (
+            <option key={p} value={p} className="text-slate-900">{t(`priority.${p}`)}</option>
+          ))}
+        </select>
+      </label>
       <p className="text-xs text-foreground/45 sm:col-span-2">{t("formHint")}</p>
       {error ? (
         <p role="alert" className="text-xs text-warning sm:col-span-2">
@@ -174,6 +192,7 @@ export function TodoBoard({
   const locale = useLocale();
   const router = useRouter();
   const [filters, setFilters] = useState<TodoFilters>({ status: "open", category: null, person: null, place: null, from: null, to: null });
+  const [sort, setSort] = useState<TodoSort>("due");
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
@@ -184,9 +203,9 @@ export function TodoBoard({
   const people = useMemo(() => distinctPeople(items), [items]);
   const places = useMemo(() => distinctPlaces(items), [items]);
   const counts = useMemo(() => countByStatus(items), [items]);
-  const visible = useMemo(() => sortTodos(filterTodos(items, filters)), [items, filters]);
+  const visible = useMemo(() => sortTodos(filterTodos(items, filters), sort), [items, filters, sort]);
   const dateFiltered = filters.from != null || filters.to != null;
-  const filtered = filters.category != null || filters.person != null || filters.place != null || dateFiltered;
+  const filtered = filters.category != null || filters.person != null || filters.place != null || filters.priority != null || dateFiltered;
   const preset = activePreset(filters, [...DATE_PRESETS], today);
 
   async function call(method: "POST" | "PATCH" | "DELETE", url: string, body?: unknown) {
@@ -217,12 +236,15 @@ export function TodoBoard({
   }
   const toggle = (item: TodoItem) =>
     call("PATCH", `/api/v1/planner/todos/${item.id}`, { status: item.status === "done" ? "todo" : "done" });
+  const toggleProgress = (item: TodoItem) =>
+    call("PATCH", `/api/v1/planner/todos/${item.id}`, { status: item.status === "in_progress" ? "todo" : "in_progress" });
   async function remove(id: string) {
     if (await call("DELETE", `/api/v1/planner/todos/${id}`)) setConfirmId(null);
   }
 
   const statusTabs: Array<[TodoStatusFilter, string, number]> = [
     ["open", t("statusOpen"), counts.open],
+    ["in_progress", t("statusInProgress"), counts.inProgress],
     ["done", t("statusDone"), counts.done],
     ["all", t("statusAll"), counts.all],
   ];
@@ -308,11 +330,31 @@ export function TodoBoard({
               ))}
             </select>
           ) : null}
+          <select
+            aria-label={t("fieldPriority")}
+            value={filters.priority ?? ""}
+            onChange={(e) => setFilters({ ...filters, priority: (e.target.value || null) as TodoPriority | null })}
+            className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs outline-none"
+          >
+            <option value="" className="text-slate-900">{t("allPriorities")}</option>
+            {TODO_PRIORITIES.map((p) => (
+              <option key={p} value={p} className="text-slate-900">{t(`priority.${p}`)}</option>
+            ))}
+          </select>
+          <select
+            aria-label={t("sortBy")}
+            value={sort}
+            onChange={(e) => setSort(e.target.value as TodoSort)}
+            className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs outline-none"
+          >
+            <option value="due" className="text-slate-900">{t("sortDue")}</option>
+            <option value="priority" className="text-slate-900">{t("sortPriority")}</option>
+          </select>
           {filtered ? (
             <button
               type="button"
               className={PILL}
-              onClick={() => setFilters({ ...filters, category: null, person: null, place: null, from: null, to: null })}
+              onClick={() => setFilters({ ...filters, category: null, person: null, place: null, priority: null, from: null, to: null })}
             >
               {t("clearFilters")}
             </button>
@@ -409,7 +451,23 @@ export function TodoBoard({
                   {done ? "✓" : ""}
                 </button>
                 <div className="min-w-0 flex-1">
-                  <p className={`text-sm font-medium ${done ? "line-through" : ""}`}>{todoLabel(item)}</p>
+                  <p className={`text-sm font-medium ${done ? "line-through" : ""}`}>
+                    {todoLabel(item)}
+                    {item.status === "in_progress" ? (
+                      <span className="ml-2 rounded-full border border-accent/50 px-2 py-0.5 align-middle text-[10px] uppercase tracking-wider text-accent">
+                        {t("statusInProgress")}
+                      </span>
+                    ) : null}
+                    {item.priority !== "normal" && !done ? (
+                      <span
+                        className={`ml-2 rounded-full border px-2 py-0.5 align-middle text-[10px] uppercase tracking-wider ${
+                          item.priority === "high" ? "border-warning/60 text-warning" : "border-white/20 text-foreground/50"
+                        }`}
+                      >
+                        {t(`priority.${item.priority}`)}
+                      </span>
+                    ) : null}
+                  </p>
                   {item.description && item.title ? (
                     <p className="mt-1 whitespace-pre-line text-sm text-foreground/65">{item.description}</p>
                   ) : null}
@@ -443,6 +501,11 @@ export function TodoBoard({
                       </>
                     ) : (
                       <>
+                        {!done ? (
+                          <button type="button" disabled={busy} onClick={() => toggleProgress(item)} className={PILL}>
+                            {item.status === "in_progress" ? t("stopProgress") : t("startProgress")}
+                          </button>
+                        ) : null}
                         <button
                           type="button"
                           onClick={() => {

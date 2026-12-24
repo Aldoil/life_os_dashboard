@@ -1,11 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { PageHero } from "@/components/ui/glass";
-import { todoEvents } from "@/features/planner/calendar";
-import { buildDemoTodos } from "@/features/planner/demo-data";
 import { PlannerCalendar } from "@/features/planner/components/PlannerCalendar";
-import { readTodos } from "@/features/planner/read-todos";
+import { loadPlannerData } from "@/features/planner/load-planner-data";
 import { localToday } from "@/features/sport/get-sport-data";
-import { isLocalPreviewMode } from "@/lib/auth/local-preview";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -25,9 +22,7 @@ export default async function PlannerCalendarPage({
   const base = `/${locale}/planner/calendar`;
   const today = localToday();
 
-  const live = !demo && !isLocalPreviewMode() ? await readTodos() : null;
-  const unavailable = !demo && live === null;
-  const events = todoEvents(demo ? buildDemoTodos(today) : (live ?? []));
+  const data = await loadPlannerData({ demo, locale, today });
 
   return (
     <div>
@@ -41,16 +36,19 @@ export default async function PlannerCalendarPage({
         eyebrow={t("eyebrow")}
         headline={t("headline")}
         accent={t("headlineAccent")}
-        sub={`${tc("source")}: ${demo ? tp("sourceDemo") : t("sourceTodos")}`}
+        sub={`${tc("source")}: ${demo ? tp("sourceDemo") : t("sourceAll")}`}
       />
-      {unavailable ? (
+      {data.state === "unavailable" ? (
         <div className="rounded-3xl border border-white/10 bg-white/[0.05] p-6 text-sm text-foreground/70">
-          <p>{isLocalPreviewMode() ? tp("previewUnavailable") : tp("loadError")}</p>
+          <p>{data.preview ? tp("previewUnavailable") : tp("loadError")}</p>
           <a href={`${base}?demo=1`} className="mt-4 inline-block rounded-full bg-white/90 px-5 py-2 text-sm font-medium text-slate-900 hover:bg-white">{tp("openDemo")}</a>
         </div>
       ) : (
         <>
-          <PlannerCalendar events={events} today={today} />
+          {data.sport === null ? (
+            <p role="status" className="mb-3 rounded-2xl border border-warning/40 bg-warning/10 px-4 py-2.5 text-sm text-warning">{t("sportUnavailable")}</p>
+          ) : null}
+          <PlannerCalendar events={data.events} today={today} />
           <section className="mt-4 rounded-3xl border border-white/10 bg-white/[0.04] p-5 text-sm text-foreground/65 backdrop-blur-md" aria-label={t("externalTitle")}>
             <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/55">{t("externalTitle")}</h2>
             <p className="mt-2">{t("externalBody")}</p>

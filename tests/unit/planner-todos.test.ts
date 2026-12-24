@@ -29,6 +29,7 @@ const item = (id: string, extra: Partial<TodoItem> = {}): TodoItem => ({
   place: null,
   dueDate: null,
   dueTime: null,
+  priority: "normal",
   status: "todo",
   completedAt: null,
   createdAt: "2026-12-10T10:00:00Z",
@@ -102,14 +103,14 @@ describe("filtering", () => {
   it("lists distinct sorted categories and people and counts statuses", () => {
     expect(distinctCategories(items)).toEqual(["Podróże", "Sport"]);
     expect(distinctPeople(items)).toEqual(["Anna", "Marek"]);
-    expect(countByStatus(items)).toEqual({ open: 3, done: 1, all: 4 });
+    expect(countByStatus(items)).toEqual({ open: 3, inProgress: 0, done: 1, all: 4 });
   });
 });
 
 describe("todoInputSchema", () => {
   it("accepts a minimal item and turns empty optional fields into null", () => {
     const parsed = todoInputSchema.parse({ title: "  Kino ", description: "", category: " ", people: [" Anna ", "anna"] });
-    expect(parsed).toEqual({ title: "Kino", description: null, people: ["Anna"], category: null, place: null, dueDate: null, dueTime: null });
+    expect(parsed).toEqual({ title: "Kino", description: null, people: ["Anna"], category: null, place: null, dueDate: null, dueTime: null, priority: "normal" });
   });
   it("accepts an item with only a place or only a description", () => {
     expect(todoInputSchema.safeParse({ place: "Kawiarnia" }).success).toBe(true);

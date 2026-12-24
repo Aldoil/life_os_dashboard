@@ -301,5 +301,11 @@ hosted Supabase with consent. Evidence (2026-12-23): typecheck, lint, 141 unit t
 Playwright 34 passed (3 new in `tests/e2e/planner.spec.ts`, demo mode). NOT verified: create/edit/complete/delete against the real database
 with an owner MFA session (API routes and RLS only reviewed, no integration test); calendar view (needs G5).
 
+## Planner — Today view, Sport in calendar, priority (owner-requested, branch g5-planner-next)
+- Built: `/planner` Today view; `/planner/todo` list with priority + "in progress"; calendar shows Sport workouts and races read-only with detail links and source filter.
+- Migration `20261224180000_add_todo_priority_and_in_progress.sql`: see CHANGELOG for hosted-apply status.
+- Tests: 205 unit, 45 Playwright passed (2 skipped); typecheck, lint, build clean. Live DB writes were not exercised through an authenticated MFA session.
+- Known limits: no planned workouts (G4); no local goals in Today; external calendars (Google/iCloud) still need owner OAuth setup (separate stage).
+
 ## G4–G9
 Not started (except items noted above). See `docs/08_ROADMAP.md`.
