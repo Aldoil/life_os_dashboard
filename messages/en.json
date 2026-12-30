@@ -21,7 +21,8 @@
     "markets": "Markets",
     "weather": "Weather",
     "settings": "Settings",
-    "recipes": "Recipes"
+    "recipes": "Recipes",
+    "watchlist": "Watchlist"
   },
   "auth": {
     "signInTitle": "Sign in to LIFE OS",
@@ -1050,5 +1051,71 @@
         "none": "Found no usable data on that page. Fill the recipe in by hand."
       }
     }
+  },
+  "watchlist": {
+    "eyebrow": "Movies · series",
+    "title": "Watchlist",
+    "headline": "{count, plural, one {# title} other {# titles}}",
+    "headlineAccent": "to watch and rate",
+    "sourceLocal": "Your list (stored in your database); suggestions and covers from TMDB",
+    "sourceDemo": "Synthetic demo data (not saved)",
+    "demoBanner": "Demo mode: synthetic data, read-only.",
+    "exitDemo": "Exit demo",
+    "openDemo": "Open demo",
+    "previewUnavailable": "Local preview without sign-in cannot reach your list. Sign in or open the demo.",
+    "loadError": "Could not load the list. Please try again.",
+    "search": {
+      "title": "Find a movie or series",
+      "placeholder": "Start typing a title…",
+      "searching": "Searching…",
+      "none": "No matches.",
+      "add": "Add",
+      "listed": "On the list",
+      "notConfigured": "Title search is off: TMDB_READ_ACCESS_TOKEN is not configured on the server. You can still add titles manually.",
+      "timeout": "The title database timed out. Try again.",
+      "failed": "The title database is unavailable. Try again or add manually.",
+      "attribution": "This product uses the TMDB API but is not endorsed or certified by TMDB."
+    },
+    "manualAdd": "Add manually",
+    "manualInvalid": "Enter a title and a year between 1870 and 2100 (or leave the year empty).",
+    "cancel": "Cancel",
+    "save": "Add",
+    "fieldKind": "Type",
+    "fieldTitle": "Title",
+    "fieldYear": "Year",
+    "kind": {
+      "movie": "Movie",
+      "tv": "Series"
+    },
+    "kindPlural": {
+      "movie": "Movies",
+      "tv": "Series"
+    },
+    "status": {
+      "all": "All",
+      "want": "To watch",
+      "watched": "Watched"
+    },
+    "statusFilter": "Status",
+    "kindFilter": "Type",
+    "filterSearch": "Filter by title",
+    "average": "Your average: {value}/10",
+    "averageNone": "No ratings yet",
+    "yearUnknown": "year unknown",
+    "watchedOn": "watched {date}",
+    "ratingLabel": "Your rating (1-10)",
+    "rateAs": "Rate {n} out of 10",
+    "noRating": "not rated",
+    "notes": "Notes",
+    "markWatched": "Mark as watched",
+    "backToWant": "Back to the list",
+    "delete": "Delete",
+    "confirmDelete": "Delete \"{title}\"?",
+    "empty": "The list is empty. Search for a title above.",
+    "noMatches": "No titles match the filters.",
+    "duplicate": "This title is already on your list.",
+    "saveError": "Could not save. Please try again.",
+    "sessionError": "Your session expired. Sign in again.",
+    "footer": "Covers and data: TMDB (loaded from TMDB, not copied). Ratings are private and stay in your database."
   }
 }

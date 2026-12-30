@@ -83,7 +83,7 @@ test("no console errors or warnings on planner pages (PL and EN)", async ({ page
     if (message.type() === "error" || message.type() === "warning") problems.push(`${where} ${message.type()}: ${message.text().slice(0, 200)}`);
   });
   page.on("pageerror", (error) => problems.push(`${where} pageerror: ${String(error).slice(0, 200)}`));
-  const routes = ["planner", "planner/todo", "planner/goals", "planner/habits", "planner/reminders", "planner/calendar", "planner/review", "planner/places"];
+  const routes = ["planner", "planner/todo", "planner/goals", "planner/habits", "planner/reminders", "planner/calendar", "planner/review", "planner/places", "watchlist"];
   for (const locale of ["pl", "en"]) {
     for (const route of routes) {
       where = `/${locale}/${route}`;

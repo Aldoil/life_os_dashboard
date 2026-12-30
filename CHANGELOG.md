@@ -3,6 +3,12 @@
 All notable decisions and deliverables per gate are recorded here, newest first. See
 `docs/08_ROADMAP.md` for gate scope and `docs/IMPLEMENTATION_STATUS.md` for current status/blockers.
 
+## [Watchlist] 2026-12-30 — Movies and series to watch
+- New sidebar entry "Do obejrzenia / Watchlist" (right under Recipes), `/watchlist`: list with statuses to-watch / watched, type and title filters, private 1-10 rating (only after watching), watch date, notes, manual add, duplicate protection per TMDB title. Demo mode is labeled and read-only.
+- Title suggestions (title, production year, cover) from TMDB: server-only adapter `src/lib/tmdb/search.ts` (`GET /3/search/multi`, Bearer read-access token, verified against developer.themoviedb.org), owner-triggered only, 6 s timeout, safe errors; only the typed query leaves the app. Disabled until `TMDB_READ_ACCESS_TOKEN` is set (manual add still works). Only the TMDB id and the poster *path* are stored; the cover loads from TMDB's CDN in the browser (no referrer) and is never copied. TMDB attribution is shown in the UI.
+- Migration `20261230200000_add_planner_watchlist.sql` (owner RLS + AAL2). API: `POST /api/v1/planner/watchlist`, `PATCH|DELETE .../:id`, `POST .../search`.
+- Not verified: live TMDB calls (needs your token) and authenticated writes via an MFA session.
+
 ## [Planner] 2026-12-24 — Habits, weekly review, reminders, recurrence, drag & drop
 - Console fix: next-intl INVALID_KEY (dots in goal metric message keys) on every page -> `metricMessageKey`; new Playwright guard fails on any console error/warning on all planner pages (PL+EN). The guard also caught a prod-only hydration error #418 on Places (d3 SVG path floats differ between Node and the browser): the world map and Intl country names now render client-side only.
 - Habits (`/planner/habits`): daily or N-per-week cadence, idempotent check-ins (PUT, no future dates, 400-day lookback), streaks, last-14-day strip, archive. Habit data never leaves the app.

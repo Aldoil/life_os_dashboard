@@ -312,5 +312,10 @@ with an owner MFA session (API routes and RLS only reviewed, no integration test
 - Built: see CHANGELOG. Evidence: typecheck, lint, vitest and Playwright (incl. console guard) results recorded in the commit/PR; DnD verified in a real browser with a mocked PATCH (timed move to another day/time and move to all-day).
 - Blockers/limits: migration `20261224200000` applies to hosted DB only after owner consent; authenticated live writes (habits, reminders, notes, recurrence spawn, DnD) not verified through an MFA session; reminders in-app only; DnD mouse-only; re-opening and re-completing a recurring item spawns another occurrence; places photos, finance goals, planned workouts (G4) not built.
 
+## Watchlist — movies and series (owner-requested, branch g5-planner-next)
+- Built: see CHANGELOG. Evidence: typecheck, lint, vitest (253) and Playwright (56 + watchlist specs, console guard incl. `/watchlist`).
+- Manual setup: create a free TMDB account, copy the "API Read Access Token" into `TMDB_READ_ACCESS_TOKEN` (server env only). Hosted migration `20261230200000` applies only after owner consent.
+- Limits: TMDB search/covers unverified live (no token in this environment); personal non-commercial use per TMDB terms; no episode tracking, no rewatch counts.
+
 ## G4–G9
 Not started (except items noted above). See `docs/08_ROADMAP.md`.

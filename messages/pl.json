@@ -21,7 +21,8 @@
     "markets": "Rynki",
     "weather": "Pogoda",
     "settings": "Ustawienia",
-    "recipes": "Przepisy"
+    "recipes": "Przepisy",
+    "watchlist": "Do obejrzenia"
   },
   "auth": {
     "signInTitle": "Zaloguj się do LIFE OS",
@@ -1050,5 +1051,71 @@
         "none": "Nie znalazłem żadnych danych na tej stronie. Uzupełnij przepis ręcznie."
       }
     }
+  },
+  "watchlist": {
+    "eyebrow": "Filmy · seriale",
+    "title": "Do obejrzenia",
+    "headline": "{count, plural, one {# tytuł} few {# tytuły} many {# tytułów} other {# tytułu}}",
+    "headlineAccent": "do obejrzenia i oceny",
+    "sourceLocal": "Twoja lista (w Twojej bazie); podpowiedzi i okładki z TMDB",
+    "sourceDemo": "Syntetyczne dane demo (bez zapisu)",
+    "demoBanner": "Tryb demo: dane syntetyczne, tylko do odczytu.",
+    "exitDemo": "Wyjdź z demo",
+    "openDemo": "Otwórz demo",
+    "previewUnavailable": "Lokalny podgląd bez logowania nie ma dostępu do Twojej listy. Zaloguj się lub otwórz demo.",
+    "loadError": "Nie udało się wczytać listy. Spróbuj ponownie.",
+    "search": {
+      "title": "Znajdź film lub serial",
+      "placeholder": "Zacznij wpisywać tytuł…",
+      "searching": "Szukam…",
+      "none": "Brak wyników.",
+      "add": "Dodaj",
+      "listed": "Na liście",
+      "notConfigured": "Wyszukiwanie tytułów jest wyłączone: na serwerze nie ustawiono TMDB_READ_ACCESS_TOKEN. Tytuły możesz dodawać ręcznie.",
+      "timeout": "Baza tytułów nie odpowiedziała na czas. Spróbuj ponownie.",
+      "failed": "Baza tytułów jest niedostępna. Spróbuj ponownie lub dodaj ręcznie.",
+      "attribution": "Ten produkt korzysta z API TMDB, ale nie jest przez TMDB popierany ani certyfikowany."
+    },
+    "manualAdd": "Dodaj ręcznie",
+    "manualInvalid": "Podaj tytuł i rok z zakresu 1870–2100 (lub zostaw rok pusty).",
+    "cancel": "Anuluj",
+    "save": "Dodaj",
+    "fieldKind": "Rodzaj",
+    "fieldTitle": "Tytuł",
+    "fieldYear": "Rok",
+    "kind": {
+      "movie": "Film",
+      "tv": "Serial"
+    },
+    "kindPlural": {
+      "movie": "Filmy",
+      "tv": "Seriale"
+    },
+    "status": {
+      "all": "Wszystkie",
+      "want": "Do obejrzenia",
+      "watched": "Obejrzane"
+    },
+    "statusFilter": "Status",
+    "kindFilter": "Rodzaj",
+    "filterSearch": "Filtruj po tytule",
+    "average": "Twoja średnia: {value}/10",
+    "averageNone": "Brak ocen",
+    "yearUnknown": "rok nieznany",
+    "watchedOn": "obejrzano {date}",
+    "ratingLabel": "Twoja ocena (1-10)",
+    "rateAs": "Oceń na {n} z 10",
+    "noRating": "bez oceny",
+    "notes": "Notatki",
+    "markWatched": "Oznacz jako obejrzane",
+    "backToWant": "Wróć na listę",
+    "delete": "Usuń",
+    "confirmDelete": "Usunąć „{title}”?",
+    "empty": "Lista jest pusta. Wyszukaj tytuł powyżej.",
+    "noMatches": "Żaden tytuł nie pasuje do filtrów.",
+    "duplicate": "Ten tytuł jest już na Twojej liście.",
+    "saveError": "Nie udało się zapisać. Spróbuj ponownie.",
+    "sessionError": "Sesja wygasła. Zaloguj się ponownie.",
+    "footer": "Okładki i dane: TMDB (ładowane z TMDB, nie kopiowane). Oceny są prywatne i zostają w Twojej bazie."
   }
 }
