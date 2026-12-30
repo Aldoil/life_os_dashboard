@@ -17,4 +17,7 @@ test("watchlist filters by status in Polish", async ({ page }) => {
   await page.getByRole("button", { name: /^Obejrzane/ }).click();
   await expect(page.getByText("Demo: Film o kosmosie")).toHaveCount(0);
   await expect(page.getByText("Demo: Dramat")).toBeVisible();
+  await page.getByRole("button", { name: /^Oglądam/ }).click();
+  await expect(page.getByText("Demo: Serial w trakcie")).toBeVisible();
+  await expect(page.getByText("Demo: Dramat")).toHaveCount(0);
 });

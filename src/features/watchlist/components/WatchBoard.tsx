@@ -173,7 +173,7 @@ export function WatchBoard({ items, today, editable }: { items: WatchItem[]; tod
 
       <div className="flex flex-wrap items-center gap-3">
         <div role="group" aria-label={t("statusFilter")} className="inline-flex rounded-full border border-white/10 bg-white/[0.04] p-1 text-sm">
-          {(["all", "want", "watched"] as const).map((s) => (
+          {(["all", "want", "watching", "watched"] as const).map((s) => (
             <button key={s} type="button" aria-pressed={filters.status === s} onClick={() => setFilters({ ...filters, status: s })}
               className={`rounded-full px-4 py-1.5 transition-colors ${filters.status === s ? "bg-white/90 text-slate-900" : "text-foreground/70 hover:bg-white/10"}`}>
               {t(`status.${s}`)} <span className="tabular-nums opacity-60">{s === "all" ? items.length : counts[s]}</span>
@@ -223,6 +223,7 @@ function WatchCard({ item, today, editable, busy, patch, remove }: {
         <div>
           <p className="text-sm font-medium">{item.title}</p>
           <p className="text-xs text-foreground/60">
+            {item.status === "watching" ? <span className="mr-1.5 rounded-full border border-white/20 px-2 py-0.5 text-[10px] uppercase tracking-wide">▶ {t("status.watching")}</span> : null}
             {KIND_EMOJI[item.kind]} {t(`kind.${item.kind}`)} · {item.releaseYear ?? t("yearUnknown")}
             {watched && item.watchedOn ? ` · ${t("watchedOn", { date: item.watchedOn })}` : ""}
           </p>
@@ -248,11 +249,15 @@ function WatchCard({ item, today, editable, busy, patch, remove }: {
         ) : item.notes ? <p className="whitespace-pre-line text-sm text-foreground/65">{item.notes}</p> : null}
         {editable ? (
           <div className="mt-auto flex flex-wrap gap-1.5">
-            {watched ? (
-              <button type="button" disabled={busy} onClick={() => patch(item.id, { status: "want" })} className={PILL}>{t("backToWant")}</button>
-            ) : (
+            {item.status === "want" ? (
+              <button type="button" disabled={busy} onClick={() => patch(item.id, { status: "watching" })} className={PILL}>▶ {t("startWatching")}</button>
+            ) : null}
+            {!watched ? (
               <button type="button" disabled={busy} onClick={() => patch(item.id, { status: "watched", watchedOn: today })} className={PILL}>✓ {t("markWatched")}</button>
-            )}
+            ) : null}
+            {item.status !== "want" ? (
+              <button type="button" disabled={busy} onClick={() => patch(item.id, { status: "want" })} className={PILL}>{t("backToWant")}</button>
+            ) : null}
             <button type="button" disabled={busy} onClick={remove} className={`${PILL} text-danger`}>{t("delete")}</button>
           </div>
         ) : null}

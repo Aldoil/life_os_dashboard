@@ -38,8 +38,8 @@ export async function PATCH(request: NextRequest, context: Context) {
     const value = parsed.data[key as keyof typeof COLUMNS];
     if (value !== undefined) update[column] = value;
   }
-  // Back to "want" forgets the score and watch date.
-  if (parsed.data.status === "want") {
+  // Anything but "watched" forgets the score and watch date.
+  if (parsed.data.status === "want" || parsed.data.status === "watching") {
     update.rating = null;
     update.watched_on = null;
   }

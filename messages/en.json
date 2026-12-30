@@ -1136,7 +1136,8 @@
     "status": {
       "all": "All",
       "want": "To watch",
-      "watched": "Watched"
+      "watched": "Watched",
+      "watching": "Watching now"
     },
     "statusFilter": "Status",
     "kindFilter": "Type",
@@ -1158,6 +1159,7 @@
     "duplicate": "This title is already on your list.",
     "saveError": "Could not save. Please try again.",
     "sessionError": "Your session expired. Sign in again.",
-    "footer": "Covers and data: TMDB (loaded from TMDB, not copied). Ratings are private and stay in your database."
+    "footer": "Covers and data: TMDB (loaded from TMDB, not copied). Ratings are private and stay in your database.",
+    "startWatching": "Start watching"
   }
 }

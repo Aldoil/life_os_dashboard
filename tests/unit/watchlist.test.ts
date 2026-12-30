@@ -10,11 +10,16 @@ describe("watchlist helpers", () => {
   const items = buildDemoWatchlist();
   it("sorts unwatched first, then watched by date", () => {
     const sorted = sortItems(items);
-    expect(sorted.slice(0, 3).every((i) => i.status === "want")).toBe(true);
-    expect(sorted[3]!.watchedOn).toBe("2026-12-05");
+    expect(sorted[0]!.status).toBe("watching");
+    expect(sorted.slice(1, 4).every((i) => i.status === "want")).toBe(true);
+    expect(sorted[4]!.watchedOn).toBe("2026-12-05");
+  });
+  it("rejects a score on an item that is only being watched", () => {
+    expect(watchInputSchema.safeParse({ kind: "tv", title: "A", status: "watching", rating: 7 }).success).toBe(false);
+    expect(watchInputSchema.safeParse({ kind: "tv", title: "A", status: "watching" }).success).toBe(true);
   });
   it("filters by kind, status and accent-insensitive title", () => {
-    expect(filterItems(items, { kind: "tv", status: "all", query: "" })).toHaveLength(2);
+    expect(filterItems(items, { kind: "tv", status: "all", query: "" })).toHaveLength(3);
     expect(filterItems(items, { kind: "all", status: "watched", query: "" })).toHaveLength(2);
     expect(filterItems(items, { kind: "all", status: "all", query: "KOMEDIA" })).toHaveLength(1);
   });
@@ -24,7 +29,7 @@ describe("watchlist helpers", () => {
     expect(averageRating(items)).toBe(7);
   });
   it("counts and duplicate detection", () => {
-    expect(countByStatus(items)).toEqual({ want: 3, watched: 2 });
+    expect(countByStatus(items)).toEqual({ want: 3, watching: 1, watched: 2 });
     expect(alreadyListed([{ ...items[0]!, tmdbId: 5 }], "movie", 5)).toBe(true);
     expect(alreadyListed([{ ...items[0]!, tmdbId: 5 }], "tv", 5)).toBe(false);
   });

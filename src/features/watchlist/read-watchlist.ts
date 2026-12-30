@@ -7,7 +7,7 @@ type Row = Record<string, unknown>;
 const str = (v: unknown) => (typeof v === "string" && v ? v : null);
 
 export function mapWatchRow(row: Row): WatchItem {
-  const status = row.status === "watched" ? "watched" : "want";
+  const status = row.status === "watched" ? "watched" : row.status === "watching" ? "watching" : "want";
   const rating = typeof row.rating === "number" && row.rating >= 1 && row.rating <= 10 ? row.rating : null;
   return {
     id: String(row.id),

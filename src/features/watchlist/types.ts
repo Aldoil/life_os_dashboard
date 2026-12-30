@@ -1,6 +1,6 @@
 export const WATCH_KINDS = ["movie", "tv"] as const;
 export type WatchKind = (typeof WATCH_KINDS)[number];
-export const WATCH_STATUSES = ["want", "watched"] as const;
+export const WATCH_STATUSES = ["want", "watching", "watched"] as const;
 export type WatchStatus = (typeof WATCH_STATUSES)[number];
 
 export const KIND_EMOJI: Record<WatchKind, string> = { movie: "🎬", tv: "📺" };

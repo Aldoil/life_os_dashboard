@@ -3,6 +3,9 @@
 All notable decisions and deliverables per gate are recorded here, newest first. See
 `docs/08_ROADMAP.md` for gate scope and `docs/IMPLEMENTATION_STATUS.md` for current status/blockers.
 
+## [Watchlist] 2026-12-30 — "Watching now" status
+- Statuses are now to watch / watching now / watched (filter chips, badge on the card, "Start watching" button; watching titles sort first). Score and watch date still only exist for watched titles and are cleared when going back. Migration `20261230220000_add_watching_status.sql`.
+
 ## [Planner] 2026-12-30 — Daily routine
 - New tab `/planner/routine`: routines with a title, optional time and weekdays (presets: every day / Mon-Fri / weekend, or any custom days). A routine repeats by rule, computed on read - nothing is pre-generated, so it replicates every matching day indefinitely; editing the days changes future occurrences only. Completions are stored per local date (idempotent PUT, no future dates, 120-day lookback).
 - Views: today's checklist, a Monday-first week table (tick today and past days), archive/restore, delete with confirmation. Today view shows a "Routine today" card. Demo mode is labeled and read-only.

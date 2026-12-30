@@ -14,10 +14,12 @@ export function filterItems(items: WatchItem[], f: WatchFilters): WatchItem[] {
   );
 }
 
-/** Unwatched first (newest added first), then watched by watch date (newest first). */
+const ORDER = { watching: 0, want: 1, watched: 2 } as const;
+
+/** Currently watching first, then to-watch (newest added first), then watched by watch date (newest first). */
 export function sortItems(items: WatchItem[]): WatchItem[] {
   return [...items].sort((a, b) => {
-    if (a.status !== b.status) return a.status === "want" ? -1 : 1;
+    if (a.status !== b.status) return ORDER[a.status] - ORDER[b.status];
     if (a.status === "watched") {
       const byDate = (b.watchedOn ?? "").localeCompare(a.watchedOn ?? "");
       if (byDate) return byDate;
@@ -35,6 +37,7 @@ export function averageRating(items: WatchItem[]): number | null {
 
 export const countByStatus = (items: WatchItem[]) => ({
   want: items.filter((i) => i.status === "want").length,
+  watching: items.filter((i) => i.status === "watching").length,
   watched: items.filter((i) => i.status === "watched").length,
 });
 

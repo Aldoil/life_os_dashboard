@@ -1136,7 +1136,8 @@
     "status": {
       "all": "Wszystkie",
       "want": "Do obejrzenia",
-      "watched": "Obejrzane"
+      "watched": "Obejrzane",
+      "watching": "Oglądam"
     },
     "statusFilter": "Status",
     "kindFilter": "Rodzaj",
@@ -1158,6 +1159,7 @@
     "duplicate": "Ten tytuł jest już na Twojej liście.",
     "saveError": "Nie udało się zapisać. Spróbuj ponownie.",
     "sessionError": "Sesja wygasła. Zaloguj się ponownie.",
-    "footer": "Okładki i dane: TMDB (ładowane z TMDB, nie kopiowane). Oceny są prywatne i zostają w Twojej bazie."
+    "footer": "Okładki i dane: TMDB (ładowane z TMDB, nie kopiowane). Oceny są prywatne i zostają w Twojej bazie.",
+    "startWatching": "Zacznij oglądać"
   }
 }
