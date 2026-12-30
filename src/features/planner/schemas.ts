@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { isValidIsoDate } from "@/lib/dates";
 import { normalizePeople } from "./todos";
-import { TODO_STATUSES } from "./types";
+import { TODO_PRIORITIES, TODO_RECURRENCES, TODO_STATUSES } from "./types";
 
 const isoTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "invalid time");
 const isoDate = z.string().refine(isValidIsoDate, "invalid date");
@@ -39,13 +39,19 @@ export const todoInputSchema = z
     place: clean(160),
     dueDate: isoDate.nullish().transform((value) => value ?? null),
     dueTime: isoTime.nullish().transform((value) => value ?? null),
+    priority: z.enum(TODO_PRIORITIES).default("normal"),
+    goalId: z.string().uuid().nullish().transform((value) => value ?? null),
+    recurrence: z.enum(TODO_RECURRENCES).default("none"),
+    durationMin: z.number().int().min(5).max(1440).nullish().transform((value) => value ?? null),
   })
   .refine((v) => v.title || v.description || v.place, {
     message: "title, description or place required",
   })
   .refine((v) => v.dueTime == null || v.dueDate != null, {
     message: "time needs a date",
-  });
+  })
+  .refine((v) => v.recurrence === "none" || v.dueDate != null, { message: "recurrence needs a date" })
+  .refine((v) => v.durationMin == null || v.dueTime != null, { message: "duration needs a time" });
 
 export type TodoInput = z.infer<typeof todoInputSchema>;
 
@@ -59,6 +65,10 @@ export const todoPatchSchema = z
     place: cleanPatch(160),
     dueDate: isoDate.nullable().optional(),
     dueTime: isoTime.nullable().optional(),
+    priority: z.enum(TODO_PRIORITIES).optional(),
+    goalId: z.string().uuid().nullable().optional(),
+    recurrence: z.enum(TODO_RECURRENCES).optional(),
+    durationMin: z.number().int().min(5).max(1440).nullable().optional(),
     status: z.enum(TODO_STATUSES).optional(),
   })
   .refine((v) => Object.values(v).some((value) => value !== undefined), {

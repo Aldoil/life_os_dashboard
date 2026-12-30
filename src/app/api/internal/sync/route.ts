@@ -1,9 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { localToday } from "@/features/sport/get-sport-data";
 import { serverEnv } from "@/lib/env";
 import { timingSafeEqual } from "@/lib/crypto";
 import { GarminClient, GarminError } from "@/lib/integrations/garmin/client";
 import {
   SCHEDULED_MAX_REQUESTS,
+  parseBackfill,
   planScheduledSync,
   shouldBackOff,
 } from "@/lib/integrations/garmin/schedule";
@@ -11,6 +13,7 @@ import { recordSyncOutcome, syncGarminWindow } from "@/lib/integrations/garmin/s
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 
 export const maxDuration = 60;
+
 
 /**
  * Bounded entry point the cron dispatcher calls (every 30 min) to refresh
@@ -36,7 +39,10 @@ export async function POST(request: NextRequest) {
   }
 
   const now = new Date();
-  const plan = planScheduledSync(now);
+  const raw: unknown = await request.json().catch(() => null);
+  // A backfill is an explicit owner action (same bearer secret), so quiet hours do not apply to it.
+  const backfill = parseBackfill(raw, localToday(now));
+  const plan = backfill ?? planScheduledSync(now);
   if (!plan) return NextResponse.json({ data: { skipped: "quiet_hours" } });
 
   const supabase = createServiceRoleClient();
@@ -71,7 +77,7 @@ export async function POST(request: NextRequest) {
       ok: true,
       from: plan.from,
       to: plan.to,
-      partial: result.failedSources.length > 0,
+      partial: backfill != null || result.failedSources.length > 0,
     });
     return NextResponse.json(
       { data: { ...plan, ...result } },

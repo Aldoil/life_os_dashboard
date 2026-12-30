@@ -301,5 +301,25 @@ hosted Supabase with consent. Evidence (2026-12-23): typecheck, lint, 141 unit t
 Playwright 34 passed (3 new in `tests/e2e/planner.spec.ts`, demo mode). NOT verified: create/edit/complete/delete against the real database
 with an owner MFA session (API routes and RLS only reviewed, no integration test); calendar view (needs G5).
 
+## Planner — Today view, Sport in calendar, priority (owner-requested, branch g5-planner-next)
+- Built: `/planner` Today view; `/planner/todo` list with priority + "in progress"; calendar shows Sport workouts and races read-only with detail links and source filter.
+- Migration `20261224180000_add_todo_priority_and_in_progress.sql`: see CHANGELOG for hosted-apply status.
+- Tests: 205 unit, 45 Playwright passed (2 skipped); typecheck, lint, build clean. Live DB writes were not exercised through an authenticated MFA session.
+- Goals (this branch): see CHANGELOG; migration `20261224190000_add_planner_goals.sql` (hosted apply requires owner consent). Tests: 221 unit, 47 Playwright passed (2 skipped).
+- Known limits: no planned workouts (G4); no finance-linked goals; external calendars (Google/iCloud) still need owner OAuth setup (separate stage).
+
+## Planner — Habits, review, reminders, recurrence, DnD (owner-requested, branch g5-planner-next)
+- Built: see CHANGELOG. Evidence: typecheck, lint, vitest and Playwright (incl. console guard) results recorded in the commit/PR; DnD verified in a real browser with a mocked PATCH (timed move to another day/time and move to all-day).
+- Blockers/limits: migration `20261224200000` applies to hosted DB only after owner consent; authenticated live writes (habits, reminders, notes, recurrence spawn, DnD) not verified through an MFA session; reminders in-app only; DnD mouse-only; re-opening and re-completing a recurring item spawns another occurrence; places photos, finance goals, planned workouts (G4) not built.
+
+## Watchlist — movies and series (owner-requested, branch g5-planner-next)
+- Built: see CHANGELOG. Evidence: typecheck, lint, vitest (253) and Playwright (56 + watchlist specs, console guard incl. `/watchlist`).
+- Manual setup: create a free TMDB account, copy the "API Read Access Token" into `TMDB_READ_ACCESS_TOKEN` (server env only). Hosted migration `20261230200000` applies only after owner consent.
+- Limits: TMDB search/covers unverified live (no token in this environment); personal non-commercial use per TMDB terms; no episode tracking, no rewatch counts.
+
+## Planner — Daily routine (owner-requested, branch g5-planner-next)
+- Built: see CHANGELOG. Evidence: typecheck, lint, vitest (261), Playwright (58 passed, 2 skipped; console guard covers `/planner/routine`).
+- Hosted migration `20261230210000` applies only after owner consent. Limits: no calendar integration, no streaks/reminders per routine; live writes unverified via MFA session.
+
 ## G4–G9
 Not started (except items noted above). See `docs/08_ROADMAP.md`.

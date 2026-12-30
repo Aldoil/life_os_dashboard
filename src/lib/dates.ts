@@ -57,3 +57,24 @@ export function isValidIsoDate(value: string): boolean {
     date.getUTCDate() === day
   );
 }
+
+const LOCAL_DATETIME = /^(\d{4}-\d{2}-\d{2})T([01]\d|2[0-3]):([0-5]\d)$/;
+
+/**
+ * Converts a `YYYY-MM-DDTHH:mm` wall-clock value (a datetime-local input) in `timeZone`
+ * to a UTC ISO string. Returns null for malformed input.
+ */
+export function zonedLocalToIso(local: string, timeZone = DEFAULT_TIME_ZONE): string | null {
+  const match = LOCAL_DATETIME.exec(local);
+  if (!match || !isValidIsoDate(match[1]!)) return null;
+  const [year, month, day] = match[1]!.split("-").map(Number);
+  // TZDate#toISOString keeps the zone offset; a plain Date gives the canonical UTC form.
+  return new Date(new TZDate(year!, month! - 1, day!, Number(match[2]), Number(match[3]), 0, timeZone).getTime()).toISOString();
+}
+
+/** Inverse of `zonedLocalToIso`: a UTC instant as `YYYY-MM-DDTHH:mm` wall-clock time in `timeZone`. */
+export function isoToZonedLocal(iso: string, timeZone = DEFAULT_TIME_ZONE): string {
+  const z = toZoned(iso, timeZone);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${z.getFullYear()}-${pad(z.getMonth() + 1)}-${pad(z.getDate())}T${pad(z.getHours())}:${pad(z.getMinutes())}`;
+}

@@ -1,5 +1,14 @@
-export const TODO_STATUSES = ["todo", "done"] as const;
+export const TODO_STATUSES = ["todo", "in_progress", "done"] as const;
 export type TodoStatus = (typeof TODO_STATUSES)[number];
+
+export const TODO_PRIORITIES = ["low", "normal", "high"] as const;
+export type TodoPriority = (typeof TODO_PRIORITIES)[number];
+
+export const TODO_RECURRENCES = ["none", "daily", "weekly", "monthly"] as const;
+export type TodoRecurrence = (typeof TODO_RECURRENCES)[number];
+
+/** Higher number = more important. */
+export const PRIORITY_RANK: Record<TodoPriority, number> = { low: 0, normal: 1, high: 2 };
 
 /**
  * A local to-do / place to visit. Every field except `status` is optional;
@@ -16,15 +25,27 @@ export type TodoItem = {
   dueDate: string | null;
   /** Optional time of day (HH:MM); only meaningful together with a date. */
   dueTime: string | null;
+  priority: TodoPriority;
+  /** Repeats after completion (needs a due date). */
+  recurrence: TodoRecurrence;
+  /** Length in minutes for a timed item; null = default block in the calendar. */
+  durationMin: number | null;
+  /** Optional link to a planner goal. */
+  goalId: string | null;
   status: TodoStatus;
   completedAt: string | null;
   createdAt: string;
 };
 
-export type TodoStatusFilter = "open" | "done" | "all";
+/** "open" = to do + in progress. */
+export type TodoStatusFilter = "open" | "in_progress" | "done" | "all";
+
+export type TodoSort = "due" | "priority";
 
 export type TodoFilters = {
   status: TodoStatusFilter;
+  /** Optional: only items with this priority. */
+  priority?: TodoPriority | null;
   category: string | null;
   person: string | null;
   place: string | null;

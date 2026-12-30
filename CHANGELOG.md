@@ -3,6 +3,60 @@
 All notable decisions and deliverables per gate are recorded here, newest first. See
 `docs/08_ROADMAP.md` for gate scope and `docs/IMPLEMENTATION_STATUS.md` for current status/blockers.
 
+## [Planner] 2026-12-30 — Routine description
+- A routine has an optional long description (up to 4000 chars, line breaks kept), e.g. the steps and products of a skin-care routine: one routine with a title, details in the description. Shown under the routine in the list and as a collapsible "Details" in today's checklist and the Today card. Migration `20261230230000_add_routine_notes.sql`.
+
+## [Watchlist] 2026-12-30 — "Watching now" status
+- Statuses are now to watch / watching now / watched (filter chips, badge on the card, "Start watching" button; watching titles sort first). Score and watch date still only exist for watched titles and are cleared when going back. Migration `20261230220000_add_watching_status.sql`.
+
+## [Planner] 2026-12-30 — Daily routine
+- New tab `/planner/routine`: routines with a title, optional time and weekdays (presets: every day / Mon-Fri / weekend, or any custom days). A routine repeats by rule, computed on read - nothing is pre-generated, so it replicates every matching day indefinitely; editing the days changes future occurrences only. Completions are stored per local date (idempotent PUT, no future dates, 120-day lookback).
+- Views: today's checklist, a Monday-first week table (tick today and past days), archive/restore, delete with confirmation. Today view shows a "Routine today" card. Demo mode is labeled and read-only.
+- Migration `20261230210000_add_planner_routines.sql` (owner RLS + AAL2, owner-consistency trigger on completions). API: `POST /api/v1/planner/routines`, `PATCH|DELETE .../:id`, `PUT .../:id/checkins`.
+- Not built: routines in the calendar grid, per-routine streaks, reminders per routine. Authenticated live writes not verified through an MFA session.
+
+## [Watchlist] 2026-12-30 — Movies and series to watch
+- New sidebar entry "Do obejrzenia / Watchlist" (right under Recipes), `/watchlist`: list with statuses to-watch / watched, type and title filters, private 1-10 rating (only after watching), watch date, notes, manual add, duplicate protection per TMDB title. Demo mode is labeled and read-only.
+- Title suggestions (title, production year, cover) from TMDB: server-only adapter `src/lib/tmdb/search.ts` (`GET /3/search/multi`, Bearer read-access token, verified against developer.themoviedb.org), owner-triggered only, 6 s timeout, safe errors; only the typed query leaves the app. Disabled until `TMDB_READ_ACCESS_TOKEN` is set (manual add still works). Only the TMDB id and the poster *path* are stored; the cover loads from TMDB's CDN in the browser (no referrer) and is never copied. TMDB attribution is shown in the UI.
+- Migration `20261230200000_add_planner_watchlist.sql` (owner RLS + AAL2). API: `POST /api/v1/planner/watchlist`, `PATCH|DELETE .../:id`, `POST .../search`.
+- Not verified: live TMDB calls (needs your token) and authenticated writes via an MFA session.
+
+## [Planner] 2026-12-24 — Habits, weekly review, reminders, recurrence, drag & drop
+- Console fix: next-intl INVALID_KEY (dots in goal metric message keys) on every page -> `metricMessageKey`; new Playwright guard fails on any console error/warning on all planner pages (PL+EN). The guard also caught a prod-only hydration error #418 on Places (d3 SVG path floats differ between Node and the browser): the world map and Intl country names now render client-side only.
+- Habits (`/planner/habits`): daily or N-per-week cadence, idempotent check-ins (PUT, no future dates, 400-day lookback), streaks, last-14-day strip, archive. Habit data never leaves the app.
+- Weekly review (`/planner/review`): week navigation, completed to-dos, habit hit-rate, goal progress, note per week (PUT upsert).
+- Reminders (`/planner/reminders`): in-app only (no push); due banner polls every 60 s while the tab is visible and on focus; done / snooze 10 min, 1 h, tomorrow; Today card.
+- To-dos: recurrence (daily/weekly/monthly; next occurrence is spawned server-side on completion, status-guarded so double clicks cannot duplicate; past dates skipped, month ends clamped), editable duration (5-1440 min) used for the calendar block, drag a to-do to another day/time in week and month calendar (15-min snap, mouse only).
+- Places: 1-5 star rating. Photos NOT built (needs a storage decision).
+- Migration `20261224200000_add_habits_reminders_recurrence.sql` (new tables with RLS + AAL2, new columns and checks).
+
+## [Planner] 2026-12-24 — Goals
+- New tab `/planner/goals`: goals per day / week (Monday) / month / quarter / year, parent hierarchy (cycles rejected by a DB trigger and in the UI),
+  checkbox goals (status done) and numeric goals with manual progress or an allowlisted metric: `sport.running.distance_m`, `sport.training.duration_sec`,
+  `planner.tasks.completed`. `finance.selected_savings_balance_pln` is NOT offered (no finance module yet).
+- Progress is computed on read, never stored; unknown is not zero (Sport read failure / no Sport data / unset manual value show a reason); the displayed
+  number is uncapped, the bar caps at 100%. Targets are stored in base units (m, s, count) and converted in the UI.
+- To-dos can link to a goal (`todo_items.goal_id`, set null on goal delete); Today shows active goals of the current period.
+- API: `POST /api/v1/planner/goals`, `PATCH|DELETE /api/v1/planner/goals/:id` (owner check, zod, RLS + AAL2). Migration `20261224190000_add_planner_goals.sql`.
+- Not built: goal progress from finance, weekly review, reminders.
+
+## [Planner] 2026-12-24 — Today view, Sport in the calendar, to-do priority + "in progress"
+- Today view (`/planner`, first tab): agenda (all-day + timed, from to-dos and Sport), Top 3 priorities (rule: priority, then in progress, then deadline),
+  open items due today/overdue with inline done / start / pause, and Sport summary (next race, last workout). The to-do list moved to `/planner/todo`.
+  Spec items not built: local goals (no goals module yet). Planned workouts do not exist yet (G4 Training Plan) - the UI says so.
+- Calendar: recorded Sport activities (timed, local time) and races (all-day) as read-only entries (dashed border, link to Sport details), source filter
+  chips (to-dos / workouts / races); `CalendarEvent.source` + `href` remain the extension point for external calendars.
+- To-dos: priority (low / normal / high), status `in_progress`, status tab "W trakcie", priority filter, sort by deadline or priority.
+  Migration `20261224180000_add_todo_priority_and_in_progress.sql` (column + check constraints; `done <=> completed_at` unchanged).
+
+## [G3 fix] 2026-12-24 — Body Battery chart was empty
+- Cause: the sleep window and Body Battery samples are only fetched by sync after migration 20261223210000, and the scheduled sync re-reads just
+  yesterday + today, so history stayed empty (no code defect in the chart: with the real data 11 start / 6 end points are found).
+- `POST /api/internal/sync` accepts an optional `{ "backfillDays": 1..28, "sources": [...] }` (same bearer secret) for a manual backfill
+  (default sleep + bodyBattery; ignores quiet hours; never widens confirmed coverage). The owner's local DB was backfilled with it (28 days).
+- The card now explains an empty state ("no stored samples, run the sync" / "no measurements near waking or bedtime") instead of blank axes.
+- Limitation: Garmin returned a sleep window for only 11 of the last 29 days, so other days have no after-sleep / before-sleep value (shown as missing).
+
 ## [G3] 2026-12-23 — Body Battery day edges + activities calendar
 - Recovery: Body Battery card shows the first and last sample of each day (white/orange dots, 28 days, hover with
   sample times and charged/drained). Source: `GET /wellness-service/wellness/bodyBattery/reports/daily` (official spec;
