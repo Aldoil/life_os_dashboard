@@ -317,5 +317,9 @@ with an owner MFA session (API routes and RLS only reviewed, no integration test
 - Manual setup: create a free TMDB account, copy the "API Read Access Token" into `TMDB_READ_ACCESS_TOKEN` (server env only). Hosted migration `20261230200000` applies only after owner consent.
 - Limits: TMDB search/covers unverified live (no token in this environment); personal non-commercial use per TMDB terms; no episode tracking, no rewatch counts.
 
+## Planner — Daily routine (owner-requested, branch g5-planner-next)
+- Built: see CHANGELOG. Evidence: typecheck, lint, vitest (261), Playwright (58 passed, 2 skipped; console guard covers `/planner/routine`).
+- Hosted migration `20261230210000` applies only after owner consent. Limits: no calendar integration, no streaks/reminders per routine; live writes unverified via MFA session.
+
 ## G4–G9
 Not started (except items noted above). See `docs/08_ROADMAP.md`.

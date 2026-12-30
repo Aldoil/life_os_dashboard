@@ -688,7 +688,8 @@
       "goals": "Goals",
       "habits": "Habits",
       "reminders": "Reminders",
-      "review": "Weekly review"
+      "review": "Weekly review",
+      "routine": "Routine"
     },
     "fieldPriority": "Priority",
     "priority": {
@@ -962,6 +963,47 @@
       "noteError": "Could not save the note.",
       "noteDemo": "Demo mode: notes are not saved.",
       "noteLoadError": "Could not load the note."
+    },
+    "routine": {
+      "eyebrow": "Daily routine",
+      "title": "Daily routine",
+      "headline": "{count, plural, one {# routine} other {# routines}}",
+      "headlineAccent": "repeating by itself",
+      "sourceLocal": "Your routines (stored in your database)",
+      "loadError": "Could not load routines. Please try again.",
+      "freshness": "repeats by rule, completions saved per day",
+      "todayTitle": "Routine today",
+      "weekTitle": "This week",
+      "none": "none",
+      "empty": "No routines yet. Add what you want to do regularly.",
+      "nothingToday": "No routines scheduled for today.",
+      "markDone": "Done",
+      "routine": "Routine",
+      "addRoutine": "Add routine",
+      "editRoutine": "Edit routine",
+      "add": "Add",
+      "saveChanges": "Save",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "archive": "Archive",
+      "restore": "Restore",
+      "delete": "Delete",
+      "confirmDelete": "Confirm delete",
+      "showArchived": "Archived ({count})",
+      "hideArchived": "Hide archived",
+      "fieldTitle": "What do you want to do?",
+      "fieldTime": "Time (optional)",
+      "fieldDays": "Repeat on",
+      "preset": {
+        "daily": "Every day",
+        "workdays": "Mon–Fri",
+        "weekend": "Weekend"
+      },
+      "needTitle": "Enter a title.",
+      "needDays": "Pick at least one day.",
+      "saveError": "Could not save. Please try again.",
+      "openRoutine": "Whole routine →",
+      "rule": "A routine repeats every selected weekday automatically; you tick it off per day. You can tick today and past days of this week, not future ones."
     }
   },
   "recipes": {

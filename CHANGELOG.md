@@ -3,6 +3,12 @@
 All notable decisions and deliverables per gate are recorded here, newest first. See
 `docs/08_ROADMAP.md` for gate scope and `docs/IMPLEMENTATION_STATUS.md` for current status/blockers.
 
+## [Planner] 2026-12-30 — Daily routine
+- New tab `/planner/routine`: routines with a title, optional time and weekdays (presets: every day / Mon-Fri / weekend, or any custom days). A routine repeats by rule, computed on read - nothing is pre-generated, so it replicates every matching day indefinitely; editing the days changes future occurrences only. Completions are stored per local date (idempotent PUT, no future dates, 120-day lookback).
+- Views: today's checklist, a Monday-first week table (tick today and past days), archive/restore, delete with confirmation. Today view shows a "Routine today" card. Demo mode is labeled and read-only.
+- Migration `20261230210000_add_planner_routines.sql` (owner RLS + AAL2, owner-consistency trigger on completions). API: `POST /api/v1/planner/routines`, `PATCH|DELETE .../:id`, `PUT .../:id/checkins`.
+- Not built: routines in the calendar grid, per-routine streaks, reminders per routine. Authenticated live writes not verified through an MFA session.
+
 ## [Watchlist] 2026-12-30 — Movies and series to watch
 - New sidebar entry "Do obejrzenia / Watchlist" (right under Recipes), `/watchlist`: list with statuses to-watch / watched, type and title filters, private 1-10 rating (only after watching), watch date, notes, manual add, duplicate protection per TMDB title. Demo mode is labeled and read-only.
 - Title suggestions (title, production year, cover) from TMDB: server-only adapter `src/lib/tmdb/search.ts` (`GET /3/search/multi`, Bearer read-access token, verified against developer.themoviedb.org), owner-triggered only, 6 s timeout, safe errors; only the typed query leaves the app. Disabled until `TMDB_READ_ACCESS_TOKEN` is set (manual add still works). Only the TMDB id and the poster *path* are stored; the cover loads from TMDB's CDN in the browser (no referrer) and is never copied. TMDB attribution is shown in the UI.

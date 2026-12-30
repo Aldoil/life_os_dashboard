@@ -4,6 +4,9 @@ import { goalProgressMap, isCurrent } from "@/features/goals/goals";
 import { buildDemoHabits } from "@/features/habits/demo-data";
 import { checkinMap, dueToday } from "@/features/habits/habits";
 import { readHabits } from "@/features/habits/read-habits";
+import { buildDemoRoutines } from "@/features/routine/demo-data";
+import { RoutineToday } from "@/features/routine/components/RoutineToday";
+import { readRoutines } from "@/features/routine/read-routine";
 import { buildDemoReminders } from "@/features/reminders/demo-data";
 import { readReminders } from "@/features/reminders/read-reminders";
 import { remindersForToday } from "@/features/reminders/reminders";
@@ -55,6 +58,7 @@ export default async function PlannerTodayPage({
 
   const habitData = demo ? buildDemoHabits(today) : data.state === "ok" ? await readHabits(today) : null;
   const habitsDue = habitData ? dueToday(habitData.habits, checkinMap(habitData.checkins, today), today) : [];
+  const routineData = demo ? buildDemoRoutines(today) : data.state === "ok" ? await readRoutines(today) : null;
   const reminderData = demo ? buildDemoReminders(new Date()) : data.state === "ok" ? await readReminders() : null;
   const todayReminders = reminderData ? remindersForToday(reminderData, today) : [];
 
@@ -78,6 +82,10 @@ export default async function PlannerTodayPage({
           <a href={`${base}?demo=1`} className="mt-4 inline-block rounded-full bg-white/90 px-5 py-2 text-sm font-medium text-slate-900 hover:bg-white">{t("openDemo")}</a>
         </div>
       ) : (
+        <>
+        <div className="mb-4">
+          <RoutineToday routines={routineData?.routines ?? null} checkins={routineData?.checkins ?? []} today={today} editable={!demo} href={`${base}/routine${demoQuery}`} sourceLabel={demo ? t("sourceDemo") : tt("source")} />
+        </div>
         <TodayView
           todos={data.todos}
           events={data.events}
@@ -99,6 +107,7 @@ export default async function PlannerTodayPage({
           calendarHref={`${base}/calendar${demoQuery}`}
           sourceLabel={demo ? t("sourceDemo") : tt("source")}
         />
+        </>
       )}
     </div>
   );

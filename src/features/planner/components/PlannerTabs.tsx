@@ -15,6 +15,7 @@ function Tabs() {
     { href: base, label: t("today"), icon: "☀️" },
     { href: `${base}/todo`, label: t("todo"), icon: "✅" },
     { href: `${base}/goals`, label: t("goals"), icon: "🎯" },
+    { href: `${base}/routine`, label: t("routine"), icon: "🔁" },
     { href: `${base}/habits`, label: t("habits"), icon: "🔥" },
     { href: `${base}/reminders`, label: t("reminders"), icon: "🔔" },
     { href: `${base}/calendar`, label: t("calendar"), icon: "🗓️" },

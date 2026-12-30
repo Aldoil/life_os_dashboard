@@ -688,7 +688,8 @@
       "goals": "Cele",
       "habits": "Nawyki",
       "reminders": "Przypomnienia",
-      "review": "Przegląd tygodnia"
+      "review": "Przegląd tygodnia",
+      "routine": "Rutyna"
     },
     "fieldPriority": "Priorytet",
     "priority": {
@@ -962,6 +963,47 @@
       "noteError": "Nie udało się zapisać notatki.",
       "noteDemo": "Tryb demo: notatki nie są zapisywane.",
       "noteLoadError": "Nie udało się wczytać notatki."
+    },
+    "routine": {
+      "eyebrow": "Codzienna rutyna",
+      "title": "Codzienna rutyna",
+      "headline": "{count, plural, one {# rutyna} few {# rutyny} many {# rutyn} other {# rutyny}}",
+      "headlineAccent": "powtarzane same",
+      "sourceLocal": "Twoje rutyny (w Twojej bazie)",
+      "loadError": "Nie udało się wczytać rutyn. Spróbuj ponownie.",
+      "freshness": "powtarza się wg reguły, wykonania zapisywane dla każdego dnia",
+      "todayTitle": "Rutyna na dziś",
+      "weekTitle": "Ten tydzień",
+      "none": "brak",
+      "empty": "Brak rutyn. Dodaj to, co chcesz robić regularnie.",
+      "nothingToday": "Na dziś nie zaplanowano rutyn.",
+      "markDone": "Zrobione",
+      "routine": "Rutyna",
+      "addRoutine": "Dodaj rutynę",
+      "editRoutine": "Edytuj rutynę",
+      "add": "Dodaj",
+      "saveChanges": "Zapisz",
+      "cancel": "Anuluj",
+      "edit": "Edytuj",
+      "archive": "Archiwizuj",
+      "restore": "Przywróć",
+      "delete": "Usuń",
+      "confirmDelete": "Potwierdź usunięcie",
+      "showArchived": "Zarchiwizowane ({count})",
+      "hideArchived": "Ukryj zarchiwizowane",
+      "fieldTitle": "Co chcesz robić?",
+      "fieldTime": "Godzina (opcjonalnie)",
+      "fieldDays": "Powtarzaj w",
+      "preset": {
+        "daily": "Codziennie",
+        "workdays": "Pn–Pt",
+        "weekend": "Weekend"
+      },
+      "needTitle": "Podaj tytuł.",
+      "needDays": "Wybierz co najmniej jeden dzień.",
+      "saveError": "Nie udało się zapisać. Spróbuj ponownie.",
+      "openRoutine": "Cała rutyna →",
+      "rule": "Rutyna powtarza się automatycznie w wybrane dni tygodnia; odhaczasz ją osobno dla każdego dnia. Możesz odhaczać dziś i dni minione tego tygodnia, nie przyszłe."
     }
   },
   "recipes": {
