@@ -8,6 +8,8 @@ export type Routine = {
   weekdays: number[];
   /** "HH:MM" local time, or null for "any time that day". */
   startTime: string | null;
+  /** Longer description (steps, products, details); null = none. */
+  notes: string | null;
   archived: boolean;
   createdAt: string;
 };

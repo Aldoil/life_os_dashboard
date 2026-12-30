@@ -29,7 +29,7 @@ function useWeekdayLabel() {
   };
 }
 
-type Payload = { title: string; weekdays: number[]; startTime: string | null };
+type Payload = { title: string; weekdays: number[]; startTime: string | null; notes: string | null };
 
 function RoutineForm({ initial, busy, onSubmit, onCancel }: { initial?: Routine; busy: boolean; onSubmit: (p: Payload) => void; onCancel: () => void }) {
   const t = useTranslations("planner.routine");
@@ -45,7 +45,7 @@ function RoutineForm({ initial, busy, onSubmit, onCancel }: { initial?: Routine;
     if (!title) return setError(t("needTitle"));
     if (days.length === 0) return setError(t("needDays"));
     setError(null);
-    onSubmit({ title, weekdays: days, startTime: String(form.get("startTime") ?? "") || null });
+    onSubmit({ title, weekdays: days, startTime: String(form.get("startTime") ?? "") || null, notes: String(form.get("notes") ?? "").trim() || null });
   }
 
   return (
@@ -57,6 +57,10 @@ function RoutineForm({ initial, busy, onSubmit, onCancel }: { initial?: Routine;
       <label className="text-xs text-foreground/60">
         {t("fieldTime")}
         <input name="startTime" type="time" defaultValue={initial?.startTime ?? ""} className={`${INPUT} mt-1`} />
+      </label>
+      <label className="text-xs text-foreground/60 sm:col-span-3">
+        {t("fieldNotes")}
+        <textarea name="notes" rows={4} maxLength={4000} defaultValue={initial?.notes ?? ""} placeholder={t("notesPlaceholder")} className={`${INPUT} mt-1 resize-y`} />
       </label>
       <fieldset className="sm:col-span-3">
         <legend className="text-xs text-foreground/60">{t("fieldDays")}</legend>
@@ -148,7 +152,10 @@ export function RoutineBoard({ routines, checkins, today, editable, sourceLabel 
                     className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] disabled:cursor-not-allowed ${isDone ? "border-transparent bg-white/90 text-slate-900" : "border-white/35 hover:bg-white/15"}`}>
                     {isDone ? "✓" : ""}
                   </button>
-                  <span className={isDone ? "text-foreground/45 line-through" : ""}>{r.startTime ? <span className="mr-2 tabular-nums text-foreground/55">{r.startTime}</span> : null}{r.title}</span>
+                  <div className="min-w-0">
+                    <span className={isDone ? "text-foreground/45 line-through" : ""}>{r.startTime ? <span className="mr-2 tabular-nums text-foreground/55">{r.startTime}</span> : null}{r.title}</span>
+                    <Details notes={r.notes} />
+                  </div>
                 </li>
               );
             })}
@@ -223,6 +230,7 @@ export function RoutineBoard({ routines, checkins, today, editable, sourceLabel 
                   <div>
                     <p className="text-sm font-medium">{r.title}</p>
                     <p className="text-xs text-foreground/55">{describe(r)}</p>
+                    {r.notes ? <p className="mt-1 whitespace-pre-line text-sm text-foreground/65">{r.notes}</p> : null}
                   </div>
                   {editable ? (
                     <div className="flex flex-wrap gap-1.5">
@@ -259,6 +267,18 @@ export function RoutineBoard({ routines, checkins, today, editable, sourceLabel 
       ) : null}
       <p className="text-[11px] text-foreground/45">{t("rule")}</p>
     </div>
+  );
+}
+
+/** Collapsible long description of a routine (steps, products, ...). */
+export function Details({ notes }: { notes: string | null }) {
+  const t = useTranslations("planner.routine");
+  if (!notes) return null;
+  return (
+    <details className="mt-0.5 text-xs text-foreground/65">
+      <summary className="cursor-pointer select-none text-foreground/55 hover:text-foreground">{t("showDetails")}</summary>
+      <p className="mt-1 whitespace-pre-line">{notes}</p>
+    </details>
   );
 }
 

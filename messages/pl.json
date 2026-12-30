@@ -1003,7 +1003,10 @@
       "needDays": "Wybierz co najmniej jeden dzień.",
       "saveError": "Nie udało się zapisać. Spróbuj ponownie.",
       "openRoutine": "Cała rutyna →",
-      "rule": "Rutyna powtarza się automatycznie w wybrane dni tygodnia; odhaczasz ją osobno dla każdego dnia. Możesz odhaczać dziś i dni minione tego tygodnia, nie przyszłe."
+      "rule": "Rutyna powtarza się automatycznie w wybrane dni tygodnia; odhaczasz ją osobno dla każdego dnia. Możesz odhaczać dziś i dni minione tego tygodnia, nie przyszłe.",
+      "fieldNotes": "Opis (opcjonalnie)",
+      "notesPlaceholder": "Kroki, produkty, szczegóły… np. jakich kosmetyków użyć i kiedy",
+      "showDetails": "Szczegóły"
     }
   },
   "recipes": {

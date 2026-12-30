@@ -14,6 +14,7 @@ export function mapRoutineRow(row: Row): Routine {
     title: String(row.title ?? ""),
     weekdays: days,
     startTime: typeof row.start_time === "string" && row.start_time ? row.start_time.slice(0, 5) : null,
+    notes: typeof row.notes === "string" && row.notes ? row.notes : null,
     archived: row.archived === true,
     createdAt: String(row.created_at),
   };

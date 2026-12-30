@@ -24,6 +24,7 @@ export async function POST(request: NextRequest) {
       title: parsed.data.title,
       weekdays: parsed.data.weekdays,
       start_time: parsed.data.startTime,
+      notes: parsed.data.notes,
     })
     .select("id")
     .single();

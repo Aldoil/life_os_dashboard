@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { GlassCard } from "@/components/ui/glass";
 import { checkinKey, checkinSet, dayProgress, routinesFor } from "../routine";
 import type { Routine, RoutineCheckin } from "../types";
-import { putRoutineCheckin } from "./RoutineBoard";
+import { Details, putRoutineCheckin } from "./RoutineBoard";
 
 /** Today's routine checklist (Today view). `routines` null = the read failed. */
 export function RoutineToday({ routines, checkins, today, editable, href, sourceLabel }: {
@@ -42,7 +42,10 @@ export function RoutineToday({ routines, checkins, today, editable, href, source
                   className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] disabled:cursor-not-allowed ${isDone ? "border-transparent bg-white/90 text-slate-900" : "border-white/35 hover:bg-white/15"}`}>
                   {isDone ? "✓" : ""}
                 </button>
-                <span className={isDone ? "text-foreground/45 line-through" : ""}>{r.startTime ? <span className="mr-2 tabular-nums text-foreground/55">{r.startTime}</span> : null}{r.title}</span>
+                <div className="min-w-0">
+                  <span className={isDone ? "text-foreground/45 line-through" : ""}>{r.startTime ? <span className="mr-2 tabular-nums text-foreground/55">{r.startTime}</span> : null}{r.title}</span>
+                  <Details notes={r.notes} />
+                </div>
               </li>
             );
           })}

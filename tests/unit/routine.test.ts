@@ -4,7 +4,7 @@ import { checkinKey, checkinSet, dayProgress, isScheduled, isoWeekday, matchPres
 import { routineCheckinSchema, routineInputSchema, routinePatchSchema } from "@/features/routine/schemas";
 import type { Routine } from "@/features/routine/types";
 
-const r = (extra: Partial<Routine>): Routine => ({ id: "a", title: "T", weekdays: [1], startTime: null, archived: false, createdAt: "x", ...extra });
+const r = (extra: Partial<Routine>): Routine => ({ id: "a", title: "T", weekdays: [1], startTime: null, notes: null, archived: false, createdAt: "x", ...extra });
 
 describe("routine schedule", () => {
   it("computes ISO weekdays independent of the machine zone", () => {
@@ -52,7 +52,14 @@ describe("routine schemas", () => {
     expect(routineInputSchema.safeParse({ title: "A", weekdays: [] }).success).toBe(false);
     expect(routineInputSchema.safeParse({ title: "A", weekdays: [0] }).success).toBe(false);
     expect(routineInputSchema.safeParse({ title: "A", weekdays: [8] }).success).toBe(false);
-    expect(routineInputSchema.parse({ title: " A ", weekdays: [3, 1, 3] })).toEqual({ title: "A", weekdays: [1, 3], startTime: null });
+    expect(routineInputSchema.parse({ title: " A ", weekdays: [3, 1, 3] })).toEqual({ title: "A", weekdays: [1, 3], startTime: null, notes: null });
+  });
+  it("keeps a long description trimmed; empty means none; capped at 4000 chars", () => {
+    expect(routineInputSchema.parse({ title: "A", weekdays: [1], notes: "  krok 1\nkrok 2  " }).notes).toBe("krok 1\nkrok 2");
+    expect(routineInputSchema.parse({ title: "A", weekdays: [1], notes: "   " }).notes).toBeNull();
+    expect(routineInputSchema.safeParse({ title: "A", weekdays: [1], notes: "x".repeat(4001) }).success).toBe(false);
+    expect(routinePatchSchema.parse({ notes: "" }).notes).toBeNull();
+    expect(routinePatchSchema.parse({ title: "B" }).notes).toBeUndefined();
   });
   it("validates HH:MM start times; patch needs a field", () => {
     expect(routineInputSchema.safeParse({ title: "A", weekdays: [1], startTime: "24:00" }).success).toBe(false);

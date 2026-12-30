@@ -3,6 +3,9 @@
 All notable decisions and deliverables per gate are recorded here, newest first. See
 `docs/08_ROADMAP.md` for gate scope and `docs/IMPLEMENTATION_STATUS.md` for current status/blockers.
 
+## [Planner] 2026-12-30 — Routine description
+- A routine has an optional long description (up to 4000 chars, line breaks kept), e.g. the steps and products of a skin-care routine: one routine with a title, details in the description. Shown under the routine in the list and as a collapsible "Details" in today's checklist and the Today card. Migration `20261230230000_add_routine_notes.sql`.
+
 ## [Watchlist] 2026-12-30 — "Watching now" status
 - Statuses are now to watch / watching now / watched (filter chips, badge on the card, "Start watching" button; watching titles sort first). Score and watch date still only exist for watched titles and are cleared when going back. Migration `20261230220000_add_watching_status.sql`.
 

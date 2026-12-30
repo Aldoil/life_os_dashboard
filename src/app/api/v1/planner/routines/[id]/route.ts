@@ -28,6 +28,7 @@ export async function PATCH(request: NextRequest, context: Context) {
   if (patch.title !== undefined) update.title = patch.title;
   if (patch.weekdays !== undefined) update.weekdays = patch.weekdays;
   if (patch.startTime !== undefined) update.start_time = patch.startTime;
+  if (patch.notes !== undefined) update.notes = patch.notes;
   if (patch.archived !== undefined) update.archived = patch.archived;
 
   const supabase = await createClient();

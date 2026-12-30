@@ -1003,7 +1003,10 @@
       "needDays": "Pick at least one day.",
       "saveError": "Could not save. Please try again.",
       "openRoutine": "Whole routine →",
-      "rule": "A routine repeats every selected weekday automatically; you tick it off per day. You can tick today and past days of this week, not future ones."
+      "rule": "A routine repeats every selected weekday automatically; you tick it off per day. You can tick today and past days of this week, not future ones.",
+      "fieldNotes": "Description (optional)",
+      "notesPlaceholder": "Steps, products, details… e.g. which cosmetics to use and when",
+      "showDetails": "Details"
     }
   },
   "recipes": {
