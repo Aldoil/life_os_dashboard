@@ -3,6 +3,13 @@
 All notable decisions and deliverables per gate are recorded here, newest first. See
 `docs/08_ROADMAP.md` for gate scope and `docs/IMPLEMENTATION_STATUS.md` for current status/blockers.
 
+## [Languages] 2027-01-01 — New module "Języki" (branch g7-languages)
+- Sidebar entry "Języki". Owner adds languages (e.g. English); each has tabs: **Losowanie** (random 10 words, known / not known), **Baza słówek**, **Czasy i gramatyka**, **Inne notatki**.
+- Practice: spaced-repetition light (Leitner boxes). "Known" moves a word up a box (drawn less often), "not known" sends it to box 0 (drawn most often); new words are drawn often, recently answered words are cooled down for 30 min; weighted sampling without replacement, optional reverse direction, keyboard shortcuts. Answers are saved per word (`box`, `seen_count`, `known_count`, `last_seen_at`); mastered % is null when there are no words.
+- Word bank: manual add/edit/delete, search, and import from pasted text or files (.txt/.csv/.tsv/.md/.json; separators tab, `;`, `|`, dash, `=`, `:`, `,`; CSV quotes; optional example column; Anki text export; JSON) with a preview, skipped lines with reasons and duplicate detection (server-side too, idempotent). PDF text can be pasted; no PDF parser (no new dependency).
+- Migration `20270101100000_add_study_languages.sql` (`study_languages`, `study_words`, `study_notes`; RLS owner + AAL2). API under `/api/v1/languages/**` (owner/same-origin guard, zod). Demo mode `?demo=1` (synthetic English data, read-only, labeled). PL/EN keys.
+- Tests: unit (SRS weights/draw/answers, importer formats), e2e (demo list, practice flow, vocab), console guard covers the new routes.
+
 ## [Sport] 2027-01-01 — Older years were hidden after New Year
 - Cause: the live reader loaded activities only from Jan 1 of *last* year (`today.year - 1`), so after the turn of the year 2025 was never loaded even though it was imported. It now reads all synced history (from `EARLIEST_SYNC_DATE`, paged), so the analytics period selector lists every year with data.
 

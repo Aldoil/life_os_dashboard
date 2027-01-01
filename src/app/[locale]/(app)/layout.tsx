@@ -36,6 +36,7 @@ export default async function AppLayout({
     { href: `/${locale}/weather`, label: t("weather"), icon: "⛅" },
     { href: `/${locale}/recipes`, label: t("recipes"), icon: "🍳" },
     { href: `/${locale}/watchlist`, label: t("watchlist"), icon: "🎬" },
+    { href: `/${locale}/languages`, label: t("languages"), icon: "🌍" },
     { href: `/${locale}/settings`, label: t("settings"), icon: "⚙️" },
   ];
 

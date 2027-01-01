@@ -321,5 +321,9 @@ with an owner MFA session (API routes and RLS only reviewed, no integration test
 - Built: see CHANGELOG. Evidence: typecheck, lint, vitest (261), Playwright (58 passed, 2 skipped; console guard covers `/planner/routine`).
 - Hosted migration `20261230210000` applies only after owner consent. Limits: no calendar integration, no streaks/reminders per routine; live writes unverified via MFA session.
 
+## Languages — vocabulary, tenses, notes (owner-requested, branch g7-languages)
+- Built: see CHANGELOG. Evidence: typecheck, lint, vitest (new SRS and importer suites), Playwright (languages specs + console guard on all language routes).
+- Hosted migration `20270101100000` applies only after owner consent. Limits: no PDF parser (paste text instead); no TTS/pronunciation; live writes unverified via MFA session; weights are heuristic and tunable in `srs.ts`.
+
 ## G4–G9
 Not started (except items noted above). See `docs/08_ROADMAP.md`.
