@@ -178,7 +178,8 @@ test("month summary filters by one or several sports and greys out the rest", as
   const one = Number(await sessions.innerText());
   expect(one).toBeGreaterThan(0);
   expect(one).toBeLessThan(all);
-  await expect(page.getByRole("button", { pressed: true })).toHaveCount(1);
+  // Count only the sport chips: the calendar grid may also show today as a pressed day cell.
+  await expect(page.getByRole("button", { pressed: true }).filter({ hasText: /×/ })).toHaveCount(1);
   await expect(page.locator("li:has(button[aria-pressed=false]) button.grayscale").first()).toBeVisible();
 
   await page.getByRole("button", { pressed: false }).filter({ hasText: /×/ }).first().click();
@@ -186,4 +187,13 @@ test("month summary filters by one or several sports and greys out the rest", as
 
   await page.getByRole("button", { name: /Wyczyść wybór/ }).click();
   expect(Number(await sessions.innerText())).toBe(all);
+});
+
+test("analytics defaults to the last 12 months and can switch to a calendar year", async ({ page }) => {
+  await page.goto("/pl/sport?demo=1&view=analytics");
+  const nav = page.getByRole("navigation", { name: "Okres" });
+  await expect(nav.getByRole("link", { name: "Ostatnie 12 miesięcy" })).toHaveAttribute("aria-current", "true");
+  await nav.getByRole("link", { name: /^20\d\d$/ }).first().click();
+  await expect(page).toHaveURL(/period=20\d\d/);
+  await expect(page.getByRole("navigation", { name: "Okres" }).getByRole("link", { name: /^20\d\d$/ }).first()).toHaveAttribute("aria-current", "true");
 });

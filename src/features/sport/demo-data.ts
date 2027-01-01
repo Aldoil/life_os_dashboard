@@ -52,11 +52,10 @@ function between(rand: () => number, [min, max]: [number, number]) {
 }
 
 function buildActivities(today: string, rand: () => number): Activity[] {
-  const year = today.slice(0, 4);
-  const first = weekStartOf(`${year}-01-01`);
+  // From the start of last year, so year-boundary views (last 12 months, previous year) are never empty.
+  const first = weekStartOf(`${Number(today.slice(0, 4)) - 1}-01-01`);
   const activities: Activity[] = [];
   for (let date = first; date <= today; date = addDays(date, 1)) {
-    if (!date.startsWith(`${year}-`)) continue;
     const dow = (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
     for (const template of WEEK[dow]!) {
       if (rand() < template.skip) continue;
@@ -198,7 +197,7 @@ export function buildDemoSportDataset(today: string): SportDataset {
       running: { value: 54, observedAt: `${today}T06:00:00Z` },
       cycling: null,
     },
-    coverageFrom: `${today.slice(0, 4)}-01-01`,
+    coverageFrom: `${Number(today.slice(0, 4)) - 1}-01-01`,
     provenance: {
       source: "Synthetic demo data",
       asOf: `${today}T12:00:00Z`,

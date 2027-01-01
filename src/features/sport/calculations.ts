@@ -266,23 +266,55 @@ export function latestHealth(health: HealthDay[]): HealthDay | null {
   return [...health].sort((a, b) => b.localDate.localeCompare(a.localDate))[0] ?? null;
 }
 
-export function minutesPerDay(
-  activities: Activity[],
-  year: number,
-): Map<string, number> {
+/**
+ * An analytics window: a calendar year or the rolling last 12 months. `startMonth` (YYYY-MM) is the
+ * first of the twelve month buckets used by the per-month charts.
+ */
+export type Period = { from: string; toExclusive: string; startMonth: string };
+export type PeriodLike = number | Period;
+
+export const yearPeriod = (year: number): Period => ({
+  from: `${year}-01-01`,
+  toExclusive: `${year + 1}-01-01`,
+  startMonth: `${year}-01`,
+});
+
+/** The current month and the 11 before it (whole months, so the window ends at the end of this month). */
+export function last12Period(today: string): Period {
+  const thisMonth = today.slice(0, 7);
+  const startMonth = shiftMonth(thisMonth, -11);
+  return { from: `${startMonth}-01`, toExclusive: `${shiftMonth(thisMonth, 1)}-01`, startMonth };
+}
+
+const asPeriod = (p: PeriodLike): Period => (typeof p === "number" ? yearPeriod(p) : p);
+export const inPeriod = (date: string, p: PeriodLike): boolean => {
+  const { from, toExclusive } = asPeriod(p);
+  return date >= from && date < toExclusive;
+};
+/** Bucket 0..11 of a date inside the period. */
+export function periodMonthIndex(date: string, p: PeriodLike): number {
+  const { startMonth } = asPeriod(p);
+  const [sy, sm] = startMonth.split("-").map(Number);
+  return (Number(date.slice(0, 4)) - sy!) * 12 + (Number(date.slice(5, 7)) - sm!);
+}
+/** The twelve YYYY-MM buckets of a period. */
+export const periodMonths = (p: PeriodLike): string[] =>
+  Array.from({ length: 12 }, (_, i) => shiftMonth(asPeriod(p).startMonth, i));
+
+export function minutesPerDay(activities: Activity[], period: PeriodLike): Map<string, number> {
   const map = new Map<string, number>();
   for (const a of activities) {
-    if (!a.localDate.startsWith(`${year}-`) || a.elapsedSec == null) continue;
+    if (!inPeriod(a.localDate, period) || a.elapsedSec == null) continue;
     map.set(a.localDate, (map.get(a.localDate) ?? 0) + a.elapsedSec / 60);
   }
   return map;
 }
 
-export function hoursByMonth(activities: Activity[], year: number): number[] {
+export function hoursByMonth(activities: Activity[], period: PeriodLike): number[] {
   const months = Array<number>(12).fill(0);
   for (const a of activities) {
-    if (!a.localDate.startsWith(`${year}-`) || a.elapsedSec == null) continue;
-    months[Number(a.localDate.slice(5, 7)) - 1]! += a.elapsedSec / 3600;
+    if (!inPeriod(a.localDate, period) || a.elapsedSec == null) continue;
+    months[periodMonthIndex(a.localDate, period)]! += a.elapsedSec / 3600;
   }
   return months;
 }
@@ -334,11 +366,11 @@ export type KindStats = {
 export function kindStats(
   activities: Activity[],
   kind: string,
-  year: number,
+  period: PeriodLike,
   today: string,
 ): KindStats {
   const all = activities.filter((a) => activityKind(a) === kind);
-  const inYear = all.filter((a) => a.localDate.startsWith(`${year}-`));
+  const inYear = all.filter((a) => inPeriod(a.localDate, period));
   const sum = (values: Array<number | null>) => {
     const known = values.filter((v): v is number => v != null);
     return known.length ? known.reduce((x, y) => x + y, 0) : null;
@@ -380,7 +412,7 @@ export function kindStats(
     trainingLoad: sum(inYear.map((a) => a.trainingLoad)),
     paceSecPerKm: runLike && movingDistance > 0 ? movingSec / (movingDistance / 1000) : null,
     speedKmh: !runLike && movingDistance > 0 && movingSec > 0 ? movingDistance / 1000 / (movingSec / 3600) : null,
-    hoursByMonth: hoursByMonth(inYear.map((a) => a), year).map((h) => h),
+    hoursByMonth: hoursByMonth(inYear, period),
     weeks,
     weekdayCounts,
   };
@@ -456,13 +488,13 @@ export function readinessInputs(
 }
 
 /** Elapsed hours per activity kind and month (index 0 = January) for one year. */
-export function hoursByMonthAndKind(activities: Activity[], year: number): Map<string, number[]> {
+export function hoursByMonthAndKind(activities: Activity[], period: PeriodLike): Map<string, number[]> {
   const result = new Map<string, number[]>();
   for (const a of activities) {
-    if (!a.localDate.startsWith(`${year}-`) || a.elapsedSec == null) continue;
+    if (!inPeriod(a.localDate, period) || a.elapsedSec == null) continue;
     const key = activityKind(a);
     const months = result.get(key) ?? Array<number>(12).fill(0);
-    months[Number(a.localDate.slice(5, 7)) - 1]! += a.elapsedSec / 3600;
+    months[periodMonthIndex(a.localDate, period)]! += a.elapsedSec / 3600;
     result.set(key, months);
   }
   return result;

@@ -278,7 +278,7 @@
     "stress": "Stress (avg)",
     "avg7": "7-day average, N={n}",
     "avg28": "28-day average",
-    "analyticsEyebrow": "{year} · year in review",
+    "analyticsEyebrow": "{year} · period in review",
     "analyticsHeadline": "{count, plural, one {# session.} other {# sessions.}}",
     "analyticsHeadlineAccent": "{days} days moving.",
     "analyticsSub": "{hours} h total · {km} km of known distance",
@@ -345,7 +345,7 @@
     "noPhases": "No sleep-phase breakdown",
     "noActivitiesDay": "No activity",
     "bySportMonthly": "By sport — month over month",
-    "totalYear": "Total {year}",
+    "totalYear": "Total: {year}",
     "kinds": {
       "snowboard": "Snowboard",
       "ski": "Skiing",
@@ -375,7 +375,7 @@
       "boating": "Boating"
     },
     "sportStats": "Stats by sport",
-    "sportStatsSub": "Pick a sport to see details for {year}.",
+    "sportStatsSub": "Pick a sport to see details (period: {year}).",
     "statCount": "Activities",
     "statTime": "Total time",
     "statDistance": "Distance",
@@ -480,7 +480,9 @@
     "raceEdit": "Edit race",
     "raceEditTitle": "Edit race",
     "raceSave": "Save changes",
-    "raceCancel": "Cancel"
+    "raceCancel": "Cancel",
+    "periodLabel": "Period",
+    "periodLast12": "Last 12 months"
   },
   "planner": {
     "title": "Things to do",

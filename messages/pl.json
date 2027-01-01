@@ -278,7 +278,7 @@
     "stress": "Stres (śr.)",
     "avg7": "średnia 7 dni, N={n}",
     "avg28": "średnia 28 dni",
-    "analyticsEyebrow": "{year} · podsumowanie roku",
+    "analyticsEyebrow": "{year} · podsumowanie okresu",
     "analyticsHeadline": "{count, plural, one {# sesja.} few {# sesje.} many {# sesji.} other {# sesji.}}",
     "analyticsHeadlineAccent": "{days} dni w ruchu.",
     "analyticsSub": "{hours} h łącznie · {km} km znanego dystansu",
@@ -345,7 +345,7 @@
     "noPhases": "Brak podziału na fazy snu",
     "noActivitiesDay": "Brak aktywności",
     "bySportMonthly": "Wg sportu — miesiąc do miesiąca",
-    "totalYear": "Razem {year}",
+    "totalYear": "Razem: {year}",
     "kinds": {
       "snowboard": "Snowboard",
       "ski": "Narty",
@@ -375,7 +375,7 @@
       "boating": "Żeglarstwo / łódź"
     },
     "sportStats": "Statystyki wg sportu",
-    "sportStatsSub": "Wybierz sport, żeby zobaczyć szczegóły za {year}.",
+    "sportStatsSub": "Wybierz sport, żeby zobaczyć szczegóły (okres: {year}).",
     "statCount": "Aktywności",
     "statTime": "Łączny czas",
     "statDistance": "Dystans",
@@ -480,7 +480,9 @@
     "raceEdit": "Edytuj zawody",
     "raceEditTitle": "Edytuj zawody",
     "raceSave": "Zapisz zmiany",
-    "raceCancel": "Anuluj"
+    "raceCancel": "Anuluj",
+    "periodLabel": "Okres",
+    "periodLast12": "Ostatnie 12 miesięcy"
   },
   "planner": {
     "title": "Rzeczy do zrobienia",
