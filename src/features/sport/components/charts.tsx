@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { addDays } from "../calculations";
+import { addDays, daysBetween } from "../calculations";
 import { formatDuration } from "../format";
 import { BigNumber, GlassCard } from "@/components/ui/glass";
 
@@ -431,13 +431,16 @@ export function CompareBars({
 /** GitHub-style year heatmap, minutes per day, with hover tooltip. */
 export function YearHeatmap({
   minutesByDate,
-  year,
+  from,
+  toExclusive,
   label,
   minutesLabel = "min",
   noActivityLabel = "—",
 }: {
   minutesByDate: Map<string, number>;
-  year: number;
+  /** First day (inclusive) and end (exclusive) of the window, YYYY-MM-DD. */
+  from: string;
+  toExclusive: string;
   label: string;
   minutesLabel?: string;
   noActivityLabel?: string;
@@ -445,15 +448,14 @@ export function YearHeatmap({
   const [hover, setHover] = useState<{ date: string; col: number; row: number } | null>(null);
   const cell = 12;
   const gap = 3;
-  const first = `${year}-01-01`;
+  const first = from;
   const startDow = (new Date(`${first}T00:00:00Z`).getUTCDay() + 6) % 7;
-  const total = 366;
+  const total = Math.max(1, daysBetween(from, toExclusive));
   const weeks = Math.ceil((startDow + total) / 7);
   const max = Math.max(...minutesByDate.values(), 1);
   const cells: React.ReactNode[] = [];
   for (let i = 0; i < total; i += 1) {
     const date = addDays(first, i);
-    if (!date.startsWith(`${year}-`)) break;
     const col = Math.floor((i + startDow) / 7);
     const row = (i + startDow) % 7;
     const minutes = minutesByDate.get(date);

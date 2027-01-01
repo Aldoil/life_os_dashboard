@@ -3,6 +3,16 @@
 All notable decisions and deliverables per gate are recorded here, newest first. See
 `docs/08_ROADMAP.md` for gate scope and `docs/IMPLEMENTATION_STATUS.md` for current status/blockers.
 
+## [Sport] 2027-01-01 — Older years were hidden after New Year
+- Cause: the live reader loaded activities only from Jan 1 of *last* year (`today.year - 1`), so after the turn of the year 2025 was never loaded even though it was imported. It now reads all synced history (from `EARLIEST_SYNC_DATE`, paged), so the analytics period selector lists every year with data.
+
+## [Sport] 2027-01-01 — Analytics period: last 12 months or a chosen year
+- Analytics has a period selector at the top: "Last 12 months" (default, rolling, current month plus the 11 before) or any calendar year that has data. The heatmap, monthly bars (per sport), highlights and per-sport stats all follow the chosen period; the selection is kept in `?period=` (also when switching sport). Fixes the empty view right after New Year.
+- Demo data now starts at the beginning of last year so year-boundary views are never empty; the e2e date fragility at the turn of the year is fixed (calendar test no longer counts today's pressed day cell).
+
+## [Sport] 2027-01-01 — Edit races
+- A race can be edited (title, sport, date, place, distance, target, and the swim/bike/run legs with targets) from the pencil button next to each race on the Races view; it opens a dialog pre-filled with the saved values. API: `PATCH /api/v1/sport/races?id=` (owner check, same validation as create, full replace; 404 when not found). No migration.
+
 ## [Planner] 2026-12-30 — Routine description
 - A routine has an optional long description (up to 4000 chars, line breaks kept), e.g. the steps and products of a skin-care routine: one routine with a title, details in the description. Shown under the routine in the list and as a collapsible "Details" in today's checklist and the Today card. Migration `20261230230000_add_routine_notes.sql`.
 

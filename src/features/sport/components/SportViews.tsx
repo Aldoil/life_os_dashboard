@@ -13,7 +13,11 @@ import {
   calendarDays,
   lastNDays,
   latestHealth,
+  inPeriod,
+  last12Period,
   longestStreak,
+  periodMonths,
+  yearPeriod,
   minutesPerDay,
   monthWeeks,
   nextRace,
@@ -40,7 +44,7 @@ import { PageHero } from "@/components/ui/glass";
 import { kindEmoji } from "../sport-icons";
 import { ActivityCalendar, type CalendarDay } from "./ActivityCalendar";
 import { MonthSummary, type MonthKind } from "./MonthSummary";
-import { DeleteRaceButton, RaceForm } from "./RaceControls";
+import { DeleteRaceButton, EditRaceButton, RaceForm } from "./RaceControls";
 import { ReadinessCard } from "./ReadinessCard";
 import { StepsCard } from "./StepsCard";
 import {
@@ -64,6 +68,8 @@ export type SportViewProps = {
   href: (params: Record<string, string>) => string;
   selectedActivityId?: string;
   selectedKind?: string;
+  /** Analytics window: "last12" (default) or a year such as "2026". */
+  selectedPeriod?: string;
   /** Activities view: "list" (default) or "calendar". */
   activityMode?: string;
   /** Calendar month as YYYY-MM and pinned day as YYYY-MM-DD (both validated here). */
@@ -899,15 +905,23 @@ export async function RecoveryView({ data, today, locale }: SportViewProps) {
   );
 }
 
-export async function AnalyticsView({ data, today, locale, href, selectedKind }: SportViewProps) {
+export async function AnalyticsView({ data, today, locale, href, selectedKind, selectedPeriod }: SportViewProps) {
   const t = await getTranslations("sport");
   const source = await sourceLine(data, locale);
-  const year = Number(today.slice(0, 4));
-  const yearStart = `${year}-01-01`;
-  const yearEnd = `${year + 1}-01-01`;
+  const thisYear = Number(today.slice(0, 4));
+  const years = [...new Set([thisYear, ...data.activities.map((a) => Number(a.localDate.slice(0, 4)))])]
+    .filter((y) => Number.isInteger(y) && y <= thisYear)
+    .sort((a, b) => b - a);
+  const requested = Number(selectedPeriod);
+  const year = selectedPeriod !== "last12" && years.includes(requested) ? requested : null;
+  const period = year != null ? yearPeriod(year) : last12Period(today);
+  const periodKey = year != null ? String(year) : "last12";
+  const periodName = year != null ? String(year) : t("periodLast12");
+  const yearStart = period.from;
+  const yearEnd = period.toExclusive;
   const total = summarizeRange(data.activities, yearStart, yearEnd);
-  const days = minutesPerDay(data.activities, year);
-  const months = hoursByMonth(data.activities, year);
+  const days = minutesPerDay(data.activities, period);
+  const months = hoursByMonth(data.activities, period);
   const peak = Math.max(...months);
   const monthStart = `${today.slice(0, 7)}-01`;
   const nextMonthStart = addDays(monthStart, 32).slice(0, 7) + "-01";
@@ -919,25 +933,25 @@ export async function AnalyticsView({ data, today, locale, href, selectedKind }:
   const yearKinds = compareByKind(data.activities, [{ from: yearStart, toExclusive: yearEnd }]);
   const activeKind =
     selectedKind && yearKinds.some((k) => k.key === selectedKind) ? selectedKind : (yearKinds[0]?.key ?? null);
-  const stats = activeKind ? kindStats(data.activities, activeKind, year, today) : null;
+  const stats = activeKind ? kindStats(data.activities, activeKind, period, today) : null;
   const monthTotals = [0, 1].map((i) => kinds.reduce((sum, k) => sum + k.elapsedSec[i]!, 0));
   const monthName = (start: string) =>
     new Intl.DateTimeFormat(locale, { timeZone: "UTC", month: "long" }).format(new Date(`${start}T00:00:00Z`));
   const thisMonthName = monthName(monthStart);
   const lastMonthName = monthName(prevMonthStart);
-  const streak = longestStreak(data.activities.filter((a) => a.localDate.startsWith(`${year}-`)));
+  const streak = longestStreak(data.activities.filter((a) => inPeriod(a.localDate, period)));
   const weeks = new Map<string, number>();
   for (const a of data.activities) {
-    if (!a.localDate.startsWith(`${year}-`) || a.elapsedSec == null) continue;
+    if (!inPeriod(a.localDate, period) || a.elapsedSec == null) continue;
     const key = weekStartOf(a.localDate);
     weeks.set(key, (weeks.get(key) ?? 0) + a.elapsedSec);
   }
   const biggest = [...weeks.entries()].sort((a, b) => b[1] - a[1])[0];
   const runs = data.activities.filter(
-    (a) => a.localDate.startsWith(`${year}-`) && (a.sport === "running" || a.sport === "trail_running"),
+    (a) => inPeriod(a.localDate, period) && (a.sport === "running" || a.sport === "trail_running"),
   );
   const runPace = weightedPaceSecPerKm(runs);
-  const kindMonths = hoursByMonthAndKind(data.activities, year);
+  const kindMonths = hoursByMonthAndKind(data.activities, period);
   const rankedKinds = [...kindMonths.entries()].sort(
     (a, b) => b[1].reduce((x, y) => x + y, 0) - a[1].reduce((x, y) => x + y, 0),
   );
@@ -958,17 +972,14 @@ export async function AnalyticsView({ data, today, locale, href, selectedKind }:
     }
     return parts.filter((p) => p.value > 0);
   });
-  const monthNamesLong = Array.from({ length: 12 }, (_, i) =>
-    new Intl.DateTimeFormat(locale, { timeZone: "UTC", month: "long", year: "numeric" }).format(new Date(Date.UTC(year, i, 1))),
-  );
-  const monthLabels = Array.from({ length: 12 }, (_, i) =>
-    new Intl.DateTimeFormat(locale, { timeZone: "UTC", month: "short" }).format(new Date(Date.UTC(year, i, 1))),
-  );
+  const bucketDates = periodMonths(period).map((m) => new Date(`${m}-01T00:00:00Z`));
+  const monthNamesLong = bucketDates.map((d) => new Intl.DateTimeFormat(locale, { timeZone: "UTC", month: "long", year: "numeric" }).format(d));
+  const monthLabels = bucketDates.map((d) => new Intl.DateTimeFormat(locale, { timeZone: "UTC", month: "short" }).format(d));
 
   return (
     <>
       <PageHero
-        eyebrow={t("analyticsEyebrow", { year })}
+        eyebrow={t("analyticsEyebrow", { year: periodName })}
         headline={t("analyticsHeadline", { count: total.count })}
         accent={t("analyticsHeadlineAccent", { days: days.size })}
         sub={`${t("analyticsSub", {
@@ -976,9 +987,22 @@ export async function AnalyticsView({ data, today, locale, href, selectedKind }:
           km: formatKm(total.distanceM, 0),
         })} · ${source}`}
       />
+      <nav aria-label={t("periodLabel")} className="mb-4 flex max-w-full flex-wrap items-center gap-2">
+        <span className="text-[11px] uppercase tracking-[0.14em] text-foreground/55">{t("periodLabel")}</span>
+        {["last12", ...years.map(String)].map((key) => (
+          <a
+            key={key}
+            href={href({ view: "analytics", period: key })}
+            aria-current={key === periodKey ? "true" : undefined}
+            className={`rounded-full border px-3 py-1.5 text-xs ${key === periodKey ? "border-white bg-white text-slate-900" : "border-white/15 text-foreground/75 hover:bg-white/10"}`}
+          >
+            {key === "last12" ? t("periodLast12") : key}
+          </a>
+        ))}
+      </nav>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <GlassCard title={t("everyDay")} badge={t("minutesPerDay")} className="lg:col-span-3" footer={data.coverageFrom ? t("coverageFrom", { date: formatDate(data.coverageFrom, locale, "long") }) : t("coverageUnknown")}>
-          <YearHeatmap minutesByDate={days} year={year} label={t("everyDay")} noActivityLabel={t("noActivitiesDay")} />
+          <YearHeatmap minutesByDate={days} from={period.from} toExclusive={period.toExclusive} label={t("everyDay")} noActivityLabel={t("noActivitiesDay")} />
         </GlassCard>
         <GlassCard title={t("hoursByMonth")} badge={t("peak", { month: monthLabels[months.indexOf(peak)] ?? EMPTY, hours: Math.round(peak) })} className="lg:col-span-2">
           <BarColumns
@@ -1012,7 +1036,7 @@ export async function AnalyticsView({ data, today, locale, href, selectedKind }:
             {[
               [thisMonthName, monthTotals[0]!],
               [lastMonthName, monthTotals[1]!],
-              [t("totalYear", { year }), total.elapsedSec],
+              [t("totalYear", { year: periodName }), total.elapsedSec],
             ].map(([label, sec]) => (
               <div key={String(label)}>
                 <dt className="truncate text-[10px] uppercase tracking-wider text-foreground/45">{label}</dt>
@@ -1021,14 +1045,14 @@ export async function AnalyticsView({ data, today, locale, href, selectedKind }:
             ))}
           </dl>
         </GlassCard>
-        <GlassCard title={t("sportStats")} badge={String(year)} className="lg:col-span-3" footer={source}>
+        <GlassCard title={t("sportStats")} badge={periodName} className="lg:col-span-3" footer={source}>
           <div id="sport-stats" className="-mt-1 scroll-mt-24">
-            <p className="mb-3 text-xs text-foreground/55">{t("sportStatsSub", { year })}</p>
+            <p className="mb-3 text-xs text-foreground/55">{t("sportStatsSub", { year: periodName })}</p>
             <ul className="mb-5 flex flex-wrap gap-2">
               {yearKinds.map((k) => (
                 <li key={k.key}>
                   <a
-                    href={`${href({ view: "analytics", kind: k.key })}#sport-stats`}
+                    href={`${href({ view: "analytics", kind: k.key, period: periodKey })}#sport-stats`}
                     aria-current={k.key === activeKind ? "true" : undefined}
                     className={`inline-block rounded-full border px-3 py-1.5 text-xs ${
                       k.key === activeKind
@@ -1207,7 +1231,7 @@ export async function RacesView({ data, today, locale, editable }: SportViewProp
                           );
                         })()}
                         </span>
-                        {editable ? <DeleteRaceButton id={race.id} /> : null}
+                        {editable ? <span className="flex"><EditRaceButton race={race} /><DeleteRaceButton id={race.id} /></span> : null}
                       </span>
                     </li>
                   );

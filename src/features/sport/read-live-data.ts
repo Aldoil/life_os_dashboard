@@ -3,6 +3,7 @@ import "server-only";
 import { addDays } from "./calculations";
 import { RACE_LEG_SPORTS, SPORT_TYPES, type RaceLeg, type Activity, type HealthDay, type Race, type SportDataset, type SportType, type Vo2Max } from "./types";
 import { createClient } from "@/lib/supabase/server";
+import { EARLIEST_SYNC_DATE } from "./schemas";
 
 export type SyncStatus = {
   status: string | null;
@@ -115,8 +116,9 @@ export type LiveSportResult =
 /** Reads the owner's synced sport data through RLS-protected queries. */
 export async function readLiveSportData(today: string): Promise<LiveSportResult> {
   const supabase = await createClient();
-  const year = Number(today.slice(0, 4));
-  const activitiesFrom = `${year - 1}-01-01`;
+  // All synced history (the importer never goes before EARLIEST_SYNC_DATE), paged below.
+  // Limiting this to "last year" hid older years as soon as a new year began.
+  const activitiesFrom = EARLIEST_SYNC_DATE;
   const healthFrom = addDays(today, -120);
 
   const activityRows: Record<string, unknown>[] = [];

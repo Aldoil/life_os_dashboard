@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { formatTarget } from "../format";
 import { parseTargetTime } from "../schemas";
+import type { Race } from "../types";
 
 const RACE_SPORTS = [
   "multisport",
@@ -34,13 +36,25 @@ const TRI_PRESETS: Array<{ key: string; km: [string, string, string] }> = [
 
 const toNumber = (value: string) => Number(value.replace(",", "."));
 
-export function RaceForm() {
+const kmText = (m: number | null) => (m == null ? "" : String(Math.round(m) / 1000));
+const timeText = (sec: number | null) => (sec == null ? "" : formatTarget(sec));
+
+function legsFrom(race?: Race) {
+  const legs = emptyLegs();
+  for (const leg of race?.legs ?? []) {
+    legs[leg.sport] = { distance: kmText(leg.distanceM), target: timeText(leg.targetTimeSec) };
+  }
+  return legs;
+}
+
+/** Create a race, or edit one when `initial` is given (`onDone` runs after a successful save). */
+export function RaceForm({ initial, onDone }: { initial?: Race; onDone?: () => void } = {}) {
   const t = useTranslations("sport");
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const [sport, setSport] = useState<string>("multisport");
-  const [legs, setLegs] = useState(emptyLegs());
+  const [sport, setSport] = useState<string>(initial?.sport ?? "multisport");
+  const [legs, setLegs] = useState(() => legsFrom(initial));
   const isMulti = sport === "multisport";
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -75,8 +89,8 @@ export function RaceForm() {
     setBusy(true);
     setMessage(null);
     try {
-      const response = await fetch("/api/v1/sport/races", {
-        method: "POST",
+      const response = await fetch(initial ? `/api/v1/sport/races?id=${initial.id}` : "/api/v1/sport/races", {
+        method: initial ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title: form.get("title"),
@@ -89,10 +103,14 @@ export function RaceForm() {
         }),
       });
       if (!response.ok) throw new Error("save failed");
+      router.refresh();
+      if (initial) {
+        onDone?.();
+        return;
+      }
       (event.target as HTMLFormElement).reset();
       setLegs(emptyLegs());
       setMessage(t("raceSaved"));
-      router.refresh();
     } catch {
       setMessage(t("raceSaveError"));
     } finally {
@@ -107,7 +125,7 @@ export function RaceForm() {
     <form onSubmit={submit} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <label className="text-xs text-foreground/60 sm:col-span-2">
         {t("raceTitle")}
-        <input name="title" required maxLength={120} className={`${input} mt-1`} />
+        <input name="title" required maxLength={120} defaultValue={initial?.title ?? ""} className={`${input} mt-1`} />
       </label>
       <label className="text-xs text-foreground/60 sm:col-span-2">
         {t("raceSport")}
@@ -126,11 +144,11 @@ export function RaceForm() {
       </label>
       <label className="text-xs text-foreground/60">
         {t("raceDate")}
-        <input name="date" type="date" required className={`${input} mt-1`} />
+        <input name="date" type="date" required defaultValue={initial?.raceDate ?? ""} className={`${input} mt-1`} />
       </label>
       <label className="text-xs text-foreground/60">
         {t("raceLocation")}
-        <input name="location" maxLength={120} className={`${input} mt-1`} />
+        <input name="location" maxLength={120} defaultValue={initial?.location ?? ""} className={`${input} mt-1`} />
       </label>
       {isMulti ? (
         <fieldset className="rounded-2xl border border-white/10 p-3 sm:col-span-2">
@@ -186,11 +204,11 @@ export function RaceForm() {
       ) : null}
       <label className="text-xs text-foreground/60">
         {t("raceDistance")}
-        <input name="distance" inputMode="decimal" placeholder="21.1" className={`${input} mt-1`} />
+        <input name="distance" inputMode="decimal" placeholder="21.1" defaultValue={kmText(initial?.distanceM ?? null)} className={`${input} mt-1`} />
       </label>
       <label className="text-xs text-foreground/60">
         {t("raceTarget")}
-        <input name="target" placeholder="1:40" className={`${input} mt-1`} />
+        <input name="target" placeholder="1:40" defaultValue={timeText(initial?.targetTimeSec ?? null)} className={`${input} mt-1`} />
       </label>
       <div className="flex items-center gap-3 sm:col-span-2">
         <button
@@ -198,8 +216,13 @@ export function RaceForm() {
           disabled={busy}
           className="rounded-full bg-white/90 px-5 py-2 text-sm font-medium text-slate-900 hover:bg-white disabled:opacity-50"
         >
-          {t("raceAdd")}
+          {initial ? t("raceSave") : t("raceAdd")}
         </button>
+        {initial ? (
+          <button type="button" onClick={onDone} className="rounded-full border border-white/15 px-5 py-2 text-sm hover:bg-white/10">
+            {t("raceCancel")}
+          </button>
+        ) : null}
         {message ? (
           <p role="status" className="text-xs text-foreground/65">
             {message}
@@ -229,5 +252,37 @@ export function DeleteRaceButton({ id }: { id: string }) {
     >
       ✕
     </button>
+  );
+}
+
+/** Pencil button that opens the race in an edit dialog. */
+export function EditRaceButton({ race }: { race: Race }) {
+  const t = useTranslations("sport");
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        aria-label={t("raceEdit")}
+        onClick={() => setOpen(true)}
+        className="rounded-full px-2 py-1 text-xs text-foreground/45 hover:bg-white/10 hover:text-foreground"
+      >
+        ✎
+      </button>
+      {open ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("raceEditTitle")}
+          onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-sm"
+        >
+          <div className="my-8 w-full max-w-xl whitespace-normal rounded-3xl border border-white/10 bg-surface p-6 text-left shadow-2xl">
+            <h2 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/55">{t("raceEditTitle")}</h2>
+            <RaceForm initial={race} onDone={() => setOpen(false)} />
+          </div>
+        </div>
+      ) : null}
+    </>
   );
 }
