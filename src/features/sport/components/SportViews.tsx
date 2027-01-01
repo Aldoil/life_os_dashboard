@@ -40,7 +40,7 @@ import { PageHero } from "@/components/ui/glass";
 import { kindEmoji } from "../sport-icons";
 import { ActivityCalendar, type CalendarDay } from "./ActivityCalendar";
 import { MonthSummary, type MonthKind } from "./MonthSummary";
-import { DeleteRaceButton, RaceForm } from "./RaceControls";
+import { DeleteRaceButton, EditRaceButton, RaceForm } from "./RaceControls";
 import { ReadinessCard } from "./ReadinessCard";
 import { StepsCard } from "./StepsCard";
 import {
@@ -1207,7 +1207,7 @@ export async function RacesView({ data, today, locale, editable }: SportViewProp
                           );
                         })()}
                         </span>
-                        {editable ? <DeleteRaceButton id={race.id} /> : null}
+                        {editable ? <span className="flex"><EditRaceButton race={race} /><DeleteRaceButton id={race.id} /></span> : null}
                       </span>
                     </li>
                   );

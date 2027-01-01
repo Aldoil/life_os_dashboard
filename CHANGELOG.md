@@ -3,6 +3,9 @@
 All notable decisions and deliverables per gate are recorded here, newest first. See
 `docs/08_ROADMAP.md` for gate scope and `docs/IMPLEMENTATION_STATUS.md` for current status/blockers.
 
+## [Sport] 2027-01-01 — Edit races
+- A race can be edited (title, sport, date, place, distance, target, and the swim/bike/run legs with targets) from the pencil button next to each race on the Races view; it opens a dialog pre-filled with the saved values. API: `PATCH /api/v1/sport/races?id=` (owner check, same validation as create, full replace; 404 when not found). No migration.
+
 ## [Planner] 2026-12-30 — Routine description
 - A routine has an optional long description (up to 4000 chars, line breaks kept), e.g. the steps and products of a skin-care routine: one routine with a title, details in the description. Shown under the routine in the list and as a collapsible "Details" in today's checklist and the Today card. Migration `20261230230000_add_routine_notes.sql`.
 

@@ -476,7 +476,11 @@
     "monthFilterHint": "Kliknij sporty, aby filtrować",
     "monthFilterClear": "Wyczyść wybór",
     "bbEndOngoing": "Ostatni pomiar (dzień trwa)",
-    "bbOngoingNote": "Dzień trwa — pokazuję ostatni pomiar."
+    "bbOngoingNote": "Dzień trwa — pokazuję ostatni pomiar.",
+    "raceEdit": "Edytuj zawody",
+    "raceEditTitle": "Edytuj zawody",
+    "raceSave": "Zapisz zmiany",
+    "raceCancel": "Anuluj"
   },
   "planner": {
     "title": "Rzeczy do zrobienia",

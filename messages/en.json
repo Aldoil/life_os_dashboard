@@ -476,7 +476,11 @@
     "monthFilterHint": "Click sports to filter",
     "monthFilterClear": "Clear selection",
     "bbEndOngoing": "Latest sample (day in progress)",
-    "bbOngoingNote": "Day in progress — showing the latest sample."
+    "bbOngoingNote": "Day in progress — showing the latest sample.",
+    "raceEdit": "Edit race",
+    "raceEditTitle": "Edit race",
+    "raceSave": "Save changes",
+    "raceCancel": "Cancel"
   },
   "planner": {
     "title": "Things to do",
